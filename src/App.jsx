@@ -21,10 +21,349 @@ import {
   Loader2,
   Globe,
   FileAudio,
-  RotateCcw
+  RotateCcw,
+  Settings,
+  KeyRound,
+  Check
 } from 'lucide-react';
 
-// --- HELPER: Split long YouTube stories into optimal 1200-char chunks ---
+// --- MULTILINGUAL APP INTERFACE DICTIONARY (10 LANGUAGES) ---
+const UI_LANGUAGES = [
+  { id: 'hi', name: 'हिंदी', sub: 'Hindi' },
+  { id: 'en', name: 'English', sub: 'अंग्रेज़ी' },
+  { id: 'hr', name: 'हरियाणवी', sub: 'Desi Haryanvi' },
+  { id: 'pa', name: 'ਪੰਜਾਬੀ', sub: 'Punjabi' },
+  { id: 'mr', name: 'मराठी', sub: 'Marathi' },
+  { id: 'gu', name: 'ગુજરાતી', sub: 'Gujarati' },
+  { id: 'bn', name: 'বাংলা', sub: 'Bengali' },
+  { id: 'ta', name: 'தமிழ்', sub: 'Tamil' },
+  { id: 'te', name: 'తెలుగు', sub: 'Telugu' },
+  { id: 'ml', name: 'മലയാളം', sub: 'Malayalam' }
+];
+
+const UI_TEXT = {
+  hi: {
+    subtitle: 'कश्मीर से कन्याकुमारी • 18 भाषाएं • Smart Resume',
+    step1: '1. बोलने की भाषा / नैरेटर चुनें',
+    step2: '2. टेक्स्ट या पूरी कहानी पेस्ट करें',
+    placeholder: 'यहाँ किसी भी भारतीय भाषा में टेक्स्ट या लंबी YouTube कहानी पेस्ट करें...',
+    chars: 'अक्षर',
+    partsFast: 'बड़े भाग (Fast)',
+    clear: 'साफ़ करें',
+    sample: 'सैंपल',
+    voiceType: 'आवाज़ का प्रकार (AI Voice)',
+    male: 'पुरुष (Male)',
+    female: 'महिला (Female)',
+    dialectTitle: 'ऑटो देसी तड़का (Dialect Touch)',
+    dialectSub: 'हिंदी कहानी के लिए OFF रखें, ठेठ देसी रील्स के लिए ON करें',
+    pitch: 'भारीपन (Pitch)',
+    speed: 'रफ़्तार (Speed)',
+    speakNow: 'आवाज़ में सुनें (Speak Now)',
+    makeFullStory: 'पूरी कहानी बनाएं',
+    stopSpeak: 'बोलना रोकें (Stop)',
+    playAgain: 'फिर सुनें',
+    saveWav: 'WAV सेव',
+    editVoice: 'एडिट करें',
+    tabTts: 'बोलो (TTS)',
+    tabClone: 'वॉइस क्लोन',
+    tabEditor: 'एडिटर',
+    tabSettings: 'सेटिंग्स',
+    settingsTitle: 'ऐप सेटिंग्स और भाषा (Settings)',
+    uiLangLabel: '1. ऐप के बटन और मेनू की भाषा चुनें (App Language)',
+    apiKeyLabel: '2. अपनी खुद की Gemini API Key (Optional - तेज़ डायरेक्ट स्पीड)',
+    chunkModeLabel: '3. लंबी कहानी (Long Story) इंजन स्पीड',
+    cacheResetBtn: 'ऐप अपडेट / पुरानी Cache रीसेट करें'
+  },
+  en: {
+    subtitle: 'Kashmir to Kanyakumari • 18 Languages • Smart Resume',
+    step1: '1. Choose Speaking Language / Narrator',
+    step2: '2. Paste Script or Full YouTube Story',
+    placeholder: 'Type or paste text or a long YouTube story in any Indian language...',
+    chars: 'chars',
+    partsFast: 'parts (Fast)',
+    clear: 'Clear',
+    sample: 'Sample',
+    voiceType: 'AI Voice Gender',
+    male: 'Male',
+    female: 'Female',
+    dialectTitle: 'Auto Regional Dialect Touch',
+    dialectSub: 'Keep OFF for clean stories, turn ON for local desi slang',
+    pitch: 'Voice Pitch',
+    speed: 'Voice Speed',
+    speakNow: 'Generate & Speak Now',
+    makeFullStory: 'Generate Full Story',
+    stopSpeak: 'Stop Playing',
+    playAgain: 'Replay',
+    saveWav: 'Save WAV',
+    editVoice: 'Edit Audio',
+    tabTts: 'Speak (18)',
+    tabClone: 'Voice Clone',
+    tabEditor: 'Editor',
+    tabSettings: 'Settings',
+    settingsTitle: 'App Settings & Interface Language',
+    uiLangLabel: '1. Choose App Interface Language',
+    apiKeyLabel: '2. Personal Gemini API Key (Optional - Direct Fast Mode)',
+    chunkModeLabel: '3. Long Story Chunk Speed Mode',
+    cacheResetBtn: 'Force Refresh App & Clear Old Cache'
+  },
+  hr: {
+    subtitle: 'कश्मीर तै कन्याकुमारी • 18 बोली • कती फास्ट',
+    step1: '1. बोलण की बोली / आवाज़ चुन ले',
+    step2: '2. उरै पूरी कहानी या स्क्रिप्ट चेप दे',
+    placeholder: 'उरै किसी भी बोली में अपनी पूरी YouTube कहानी या रील की स्क्रिप्ट लिख...',
+    chars: 'अक्षर',
+    partsFast: 'हिस्से (फास्ट)',
+    clear: 'मिटा दे',
+    sample: 'सैंपल भर',
+    voiceType: 'किसकी आवाज़ चाइये?',
+    male: 'छोरा (Male)',
+    female: 'छोरी (Female)',
+    dialectTitle: 'देसी हरियाणवी तड़का',
+    dialectSub: 'हिंदी कहानी खातर OFF राखिये, देसी रील खातर ON कर ले',
+    pitch: 'भारीपन (Pitch)',
+    speed: 'रफ़्तार (Speed)',
+    speakNow: 'बुलवा के सुण (Speak)',
+    makeFullStory: 'पूरी कहानी बणा',
+    stopSpeak: 'चुप कर (Stop)',
+    playAgain: 'फेर सुण',
+    saveWav: 'WAV डाउनलोड',
+    editVoice: 'आवाज़ सेट कर',
+    tabTts: 'बुलवाओ',
+    tabClone: 'आवाज़ नकल',
+    tabEditor: 'मिक्सर',
+    tabSettings: 'सेटिंग्स',
+    settingsTitle: 'ऐप की सेटिंग और भाषा',
+    uiLangLabel: '1. ऐप के बटनां की भाषा बदल ले',
+    apiKeyLabel: '2. अपनी खुद की Gemini API Key (Optional)',
+    chunkModeLabel: '3. लंबी कहानी बणाण की स्पीड',
+    cacheResetBtn: 'पुरानी Cache साफ़ करके नया अपडेट लाओ'
+  },
+  pa: {
+    subtitle: 'ਕਸ਼ਮੀਰ ਤੋਂ ਕੰਨਿਆਕੁਮਾਰੀ • 18 ਭਾਸ਼ਾਵਾਂ • Smart Resume',
+    step1: '1. ਬੋਲਣ ਵਾਲੀ ਭਾਸ਼ਾ / ਆਵਾਜ਼ ਚੁਣੋ',
+    step2: '2. ਆਪਣੀ ਸਕ੍ਰਿਪਟ ਜਾਂ ਪੂਰੀ ਕਹਾਣੀ ਪੇਸਟ ਕਰੋ',
+    placeholder: 'ਇੱਥੇ ਕਿਸੇ ਵੀ ਭਾਰਤੀ ਭਾਸ਼ਾ ਵਿੱਚ ਟੈਕਸਟ ਜਾਂ ਲੰਬੀ ਕਹਾਣੀ ਲਿਖੋ...',
+    chars: 'ਅੱਖਰ',
+    partsFast: 'ਭਾਗ (Fast)',
+    clear: 'ਸਾਫ਼ ਕਰੋ',
+    sample: 'ਸੈਂਪਲ',
+    voiceType: 'ਆਵਾਜ਼ ਦੀ ਕਿਸਮ (AI Voice)',
+    male: 'ਪੁਰਸ਼ (Male)',
+    female: 'ਮਹਿਲਾ (Female)',
+    dialectTitle: 'ਦੇਸੀ ਲਹਿਜ਼ਾ ਤੜਕਾ',
+    dialectSub: 'ਕਹਾਣੀ ਲਈ OFF ਰੱਖੋ, ਦੇਸੀ ਰੀਲਾਂ ਲਈ ON ਕਰੋ',
+    pitch: 'ਭਾਰੀਪਣ (Pitch)',
+    speed: 'ਰਫ਼ਤਾਰ (Speed)',
+    speakNow: 'ਆਵਾਜ਼ ਵਿੱਚ ਸੁਣੋ',
+    makeFullStory: 'ਪੂਰੀ ਕਹਾਣੀ ਬਣਾਓ',
+    stopSpeak: 'ਰੋਕੋ (Stop)',
+    playAgain: 'ਦੁਬਾਰਾ ਸੁਣੋ',
+    saveWav: 'WAV ਸੇਵ',
+    editVoice: 'ਐਡਿਟ ਕਰੋ',
+    tabTts: 'ਬੋਲੋ (TTS)',
+    tabClone: 'ਵੌਇਸ ਕਲੋਨ',
+    tabEditor: 'ਐਡੀਟਰ',
+    tabSettings: 'ਸੈਟਿੰਗਾਂ',
+    settingsTitle: 'ਐਪ ਸੈਟਿੰਗਾਂ ਅਤੇ ਭਾਸ਼ਾ',
+    uiLangLabel: '1. ਐਪ ਇੰਟਰਫੇਸ ਦੀ ਭਾਸ਼ਾ ਚੁਣੋ',
+    apiKeyLabel: '2. ਆਪਣੀ Gemini API Key (Optional)',
+    chunkModeLabel: '3. ਲੰਬੀ ਕਹਾਣੀ ਸਪੀਡ ਮੋਡ',
+    cacheResetBtn: 'ਐਪ ਕੈਸ਼ ਰੀਸੈਟ ਅਤੇ ਅਪਡੇਟ ਕਰੋ'
+  },
+  mr: {
+    subtitle: 'काश्मीर ते कन्याकुमारी • १८ भाषा • Smart Resume',
+    step1: '1. बोलण्याची भाषा / आवाज निवडा',
+    step2: '2. मजकूर किंवा संपूर्ण कथा पेस्ट करा',
+    placeholder: 'येथे कोणत्याही भारतीय भाषेत मजकूर किंवा मोठी कथा पेस्ट करा...',
+    chars: 'अक्षरे',
+    partsFast: 'भाग (Fast)',
+    clear: 'पुसा',
+    sample: 'नमुना',
+    voiceType: 'आवाजाचा प्रकार',
+    male: 'पुरुष (Male)',
+    female: 'स्त्री (Female)',
+    dialectTitle: 'स्थानिक बोली तडका',
+    dialectSub: 'कथेसाठी OFF ठेवा, रील्ससाठी ON करा',
+    pitch: 'आवाज जाडी (Pitch)',
+    speed: 'वेग (Speed)',
+    speakNow: 'आवाजात ऐका',
+    makeFullStory: 'संपूर्ण कथा बनवा',
+    stopSpeak: 'थांबवा',
+    playAgain: 'पुन्हा ऐका',
+    saveWav: 'WAV सेव्ह',
+    editVoice: 'एडिट करा',
+    tabTts: 'बोला (TTS)',
+    tabClone: 'व्हॉइस क्लोन',
+    tabEditor: 'एडिटर',
+    tabSettings: 'सेटिंग्ज',
+    settingsTitle: 'ॲप सेटिंग्ज आणि भाषा',
+    uiLangLabel: '1. ॲपची भाषा निवडा (App Language)',
+    apiKeyLabel: '2. तुमची Gemini API Key (Optional)',
+    chunkModeLabel: '3. मोठी कथा स्पीड मोड',
+    cacheResetBtn: 'जुनी कॅश साफ करा आणि अपडेट करा'
+  },
+  gu: {
+    subtitle: 'કાશ્મીરથી કન્યાકુમારી • ૧૮ ભાષાઓ • Smart Resume',
+    step1: '1. બોલવાની ભાષા / અવાજ પસંદ કરો',
+    step2: '2. ટેક્સ્ટ અથવા આખી વાર્તા પેસ્ટ કરો',
+    placeholder: 'અહીં કોઈપણ ભારતીય ભાષામાં ટેક્સ્ટ અથવા લાંબી વાર્તા લખો...',
+    chars: 'અક્ષરો',
+    partsFast: 'ભાગ (Fast)',
+    clear: 'સાફ કરો',
+    sample: 'સેમ્પલ',
+    voiceType: 'અવાજનો પ્રકાર',
+    male: 'પુરુષ (Male)',
+    female: 'મહિલા (Female)',
+    dialectTitle: 'દેશી લહેજો (Dialect Touch)',
+    dialectSub: 'વાર્તા માટે OFF રાખો, રીલ્સ માટે ON કરો',
+    pitch: 'ભારેપણું (Pitch)',
+    speed: 'ઝડપ (Speed)',
+    speakNow: 'અવાજમાં સાંભળો',
+    makeFullStory: 'આખી વાર્તા બનાવો',
+    stopSpeak: 'રોકો (Stop)',
+    playAgain: 'ફરી સાંભળો',
+    saveWav: 'WAV સેવ',
+    editVoice: 'એડિટ કરો',
+    tabTts: 'બોલો (TTS)',
+    tabClone: 'વોઇસ ક્લોન',
+    tabEditor: 'એડિટર',
+    tabSettings: 'સેટિંગ્સ',
+    settingsTitle: 'એપ સેટિંગ્સ અને ભાષા',
+    uiLangLabel: '1. એપની ભાષા પસંદ કરો',
+    apiKeyLabel: '2. તમારી Gemini API Key (Optional)',
+    chunkModeLabel: '3. લાંબી વાર્તા સ્પીડ મોડ',
+    cacheResetBtn: 'કેશ સાફ કરો અને એપ અપડેટ કરો'
+  },
+  bn: {
+    subtitle: 'কাশ্মীর থেকে কন্যাকুমারী • ১৮টি ভাষা • Smart Resume',
+    step1: '1. ভয়েস এবং ভাষা নির্বাচন করুন',
+    step2: '2. টেক্সট বা সম্পূর্ণ গল্প পেস্ট করুন',
+    placeholder: 'যেকোনো ভারতীয় ভাষায় আপনার গল্প বা স্ক্রিপ্ট এখানে লিখুন...',
+    chars: 'অক্ষর',
+    partsFast: 'অংশ (Fast)',
+    clear: 'মুছুন',
+    sample: 'স্যাম্পল',
+    voiceType: 'কণ্ঠস্বরের ধরন',
+    male: 'পুরুষ (Male)',
+    female: 'মহিলা (Female)',
+    dialectTitle: 'আঞ্চলিক ডায়ালেক্ট টাচ',
+    dialectSub: 'গল্পের জন্য OFF রাখুন, রিলের জন্য ON করুন',
+    pitch: 'পিচ (Pitch)',
+    speed: 'গতি (Speed)',
+    speakNow: 'ভয়েস শুনুন',
+    makeFullStory: 'সম্পূর্ণ গল্প তৈরি করুন',
+    stopSpeak: 'থামুন',
+    playAgain: 'আবার শুনুন',
+    saveWav: 'WAV সেভ',
+    editVoice: 'এডিট',
+    tabTts: 'ভয়েস (TTS)',
+    tabClone: 'ভয়েস ক্লোন',
+    tabEditor: 'এডিটর',
+    tabSettings: 'সেটিংস',
+    settingsTitle: 'অ্যাপ সেটিংস এবং ভাষা',
+    uiLangLabel: '1. অ্যাপের ভাষা নির্বাচন করুন',
+    apiKeyLabel: '2. ব্যক্তিগত Gemini API Key (Optional)',
+    chunkModeLabel: '3. লং স্টোরি স্পিড মোড',
+    cacheResetBtn: 'ক্যাশে পরিষ্কার ও অ্যাপ আপডেট করুন'
+  },
+  ta: {
+    subtitle: 'காஷ்மீர் முதல் கன்னியாகுமரி வரை • 18 மொழிகள்',
+    step1: '1. பேசும் மொழி / குரலைத் தேர்ந்தெடுக்கவும்',
+    step2: '2. உரை அல்லது முழு கதையை ஒட்டவும்',
+    placeholder: 'எந்த இந்திய மொழியிலும் உங்கள் கதை அல்லது உரையை இங்கே உள்ளிடவும்...',
+    chars: 'எழுத்துக்கள்',
+    partsFast: 'பகுதிகள்',
+    clear: 'அழி',
+    sample: 'மாதிரி',
+    voiceType: 'குரல் வகை (AI Voice)',
+    male: 'ஆண் (Male)',
+    female: 'பெண் (Female)',
+    dialectTitle: 'வட்டார வழக்கு (Dialect)',
+    dialectSub: 'கதைகளுக்கு OFF வைக்கவும்',
+    pitch: 'சுருதி (Pitch)',
+    speed: 'வேகம் (Speed)',
+    speakNow: 'குரலில் கேளுங்கள்',
+    makeFullStory: 'முழு கதையை உருவாக்கு',
+    stopSpeak: 'நிறுத்து',
+    playAgain: 'மீண்டும் கேள்',
+    saveWav: 'WAV சேமி',
+    editVoice: 'எடிட்',
+    tabTts: 'பேசு (TTS)',
+    tabClone: 'குரல் குளோன்',
+    tabEditor: 'எடிட்டர்',
+    tabSettings: 'அமைப்புகள்',
+    settingsTitle: 'செயலி அமைப்புகள் & மொழி',
+    uiLangLabel: '1. செயலியின் மொழியைத் தேர்ந்தெடுக்கவும்',
+    apiKeyLabel: '2. உங்கள் Gemini API Key (Optional)',
+    chunkModeLabel: '3. நீண்ட கதை வேக முறை',
+    cacheResetBtn: 'பழைய கேட்சை நீக்கி புதுப்பிக்கவும்'
+  },
+  te: {
+    subtitle: 'కాశ్మీర్ నుండి కన్యాకుమారి వరకు • 18 భాషలు',
+    step1: '1. మాట్లాడే భాష / వాయిస్ ఎంచుకోండి',
+    step2: '2. టెక్స్ట్ లేదా పూర్తి కథను పేస్ట్ చేయండి',
+    placeholder: 'ఏదైనా భారతీయ భాషలో మీ కథ లేదా స్క్రిప్ట్‌ను ఇక్కడ పేస్ట్ చేయండి...',
+    chars: 'అక్షరాలు',
+    partsFast: 'భాగాలు',
+    clear: 'క్లియర్',
+    sample: 'శాంపిల్',
+    voiceType: 'వాయిస్ రకం (AI Voice)',
+    male: 'పురుషుడు (Male)',
+    female: 'మహిళ (Female)',
+    dialectTitle: 'యాస టచ్ (Dialect)',
+    dialectSub: 'కథల కోసం OFF ఉంచండి',
+    pitch: 'పిచ్ (Pitch)',
+    speed: 'వేగం (Speed)',
+    speakNow: 'వాయిస్ వినండి',
+    makeFullStory: 'పూర్తి కథను రూపొందించండి',
+    stopSpeak: 'ఆపండి',
+    playAgain: 'మళ్ళీ వినండి',
+    saveWav: 'WAV సేవ్',
+    editVoice: 'ఎడిట్',
+    tabTts: 'మాట్లాడు',
+    tabClone: 'వాయిస్ క్లోన్',
+    tabEditor: 'ఎడిటర్',
+    tabSettings: 'సెట్టింగ్స్',
+    settingsTitle: 'యాప్ సెట్టింగ్స్ & భాష',
+    uiLangLabel: '1. యాప్ ఇంటర్‌ఫేస్ భాషను ఎంచుకోండి',
+    apiKeyLabel: '2. మీ Gemini API Key (Optional)',
+    chunkModeLabel: '3. లాంగ్ స్టోరీ స్పీడ్ మోడ్',
+    cacheResetBtn: 'క్యాష్ క్లియర్ చేసి యాప్ అప్‌డేట్ చేయండి'
+  },
+  ml: {
+    subtitle: 'കാശ്മീർ മുതൽ കന്യാകുമാരി വരെ • 18 ഭാഷകൾ',
+    step1: '1. സംസാരിക്കുന്ന ഭാഷ / ശബ്ദം തിരഞ്ഞെടുക്കുക',
+    step2: '2. ടെക്സ്റ്റ് അല്ലെങ്കിൽ മുഴുവൻ കഥയും പേസ്റ്റ് ചെയ്യുക',
+    placeholder: 'ഏത് ഇന്ത്യൻ ഭാഷയിലും നിങ്ങളുടെ കഥ അല്ലെങ്കിൽ സ്ക്രിപ്റ്റ് ഇവിടെ ടൈപ്പ് ചെയ്യുക...',
+    chars: 'അക്ഷരങ്ങൾ',
+    partsFast: 'ഭാഗങ്ങൾ',
+    clear: 'മായ്ക്കുക',
+    sample: 'സാമ്പിൾ',
+    voiceType: 'ശബ്ദ തരം (AI Voice)',
+    male: 'പുരുഷൻ (Male)',
+    female: 'സ്ത്രീ (Female)',
+    dialectTitle: 'പ്രാദേശിക ശൈലി',
+    dialectSub: 'കഥകൾക്ക് OFF ആയി വയ്ക്കുക',
+    pitch: 'പിച്ച് (Pitch)',
+    speed: 'വേഗത (Speed)',
+    speakNow: 'ശബ്ദത്തിൽ കേൾക്കുക',
+    makeFullStory: 'മുഴുവൻ കഥയും നിർമ്മിക്കുക',
+    stopSpeak: 'നിർത്തുക',
+    playAgain: 'വീണ്ടും കേൾക്കുക',
+    saveWav: 'WAV സേവ്',
+    editVoice: 'എഡിറ്റ്',
+    tabTts: 'സംസാരിക്കൂ',
+    tabClone: 'വോയ്സ് ക്ലോൺ',
+    tabEditor: 'എഡിറ്റർ',
+    tabSettings: 'സെറ്റിംഗ്സ്',
+    settingsTitle: 'ആപ്പ് സെറ്റിംഗ്സ് & ഭാഷ',
+    uiLangLabel: '1. ആപ്പിന്റെ ഭാഷ തിരഞ്ഞെടുക്കുക',
+    apiKeyLabel: '2. നിങ്ങളുടെ Gemini API Key (Optional)',
+    chunkModeLabel: '3. ലോംഗ് സ്റ്റോറി സ്പീഡ് മോഡ്',
+    cacheResetBtn: 'ക്യാഷ് ക്ലിയർ ചെയ്ത് അപ്ഡേറ്റ് ചെയ്യുക'
+  }
+};
+
 function splitStoryIntoChunks(rawText, maxChunkLength = 1200) {
   const cleaned = rawText
     .replace(/[\u200B-\u200D\uFEFF]/g, '')
@@ -76,7 +415,6 @@ function splitStoryIntoChunks(rawText, maxChunkLength = 1200) {
   return chunks;
 }
 
-// --- HELPER: Merge multiple AudioBuffers into one seamless full-story AudioBuffer ---
 function mergeAudioBuffers(buffers, audioCtx, pauseSec = 0.28) {
   if (!buffers || buffers.length === 0) return null;
   if (buffers.length === 1) return buffers[0];
@@ -102,7 +440,6 @@ function mergeAudioBuffers(buffers, audioCtx, pauseSec = 0.28) {
   return merged;
 }
 
-// --- HELPER: Convert Base64 PCM16 (from Gemini TTS API) to Web AudioBuffer ---
 function base64Pcm16ToAudioBuffer(base64Data, sampleRate, audioCtx) {
   const binaryString = window.atob(base64Data);
   const len = binaryString.length;
@@ -119,11 +456,52 @@ function base64Pcm16ToAudioBuffer(base64Data, sampleRate, audioCtx) {
   return audioBuffer;
 }
 
-// --- HELPER: Fetch Gemini Neural TTS with Smart Quota Wait (21s for 3 RPM Free Tier) ---
-async function fetchGeminiNeuralTTS(promptText, voiceName = 'Charon', onCooldown) {
+async function fetchGeminiNeuralTTS(promptText, voiceName = 'Charon', onCooldown, directUserKey = '') {
   const retryDelays = [21000, 25000];
-  let lastProdErr = null;
 
+  // Optional Direct Personal API Key from Settings (bypasses server timeout completely!)
+  if (directUserKey && directUserKey.trim().startsWith('AIza')) {
+    const cleanKey = directUserKey.trim();
+    const directUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${cleanKey}`;
+    for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
+      const res = await fetch(directUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
+          },
+          model: 'gemini-2.5-flash-preview-tts'
+        })
+      });
+      if (res.ok) {
+        const result = await res.json();
+        const part = result?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData);
+        const audioData = part?.inlineData?.data;
+        const mimeType = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
+        if (!audioData) throw new Error('No audio returned');
+        const rateMatch = mimeType.match(/rate=(\d+)/);
+        return { audioData, sampleRate: rateMatch ? parseInt(rateMatch[1], 10) : 24000 };
+      }
+      const errTxt = await res.text();
+      if (errTxt.includes('PerDay') || errTxt.includes('DAILY')) {
+        throw new Error('इस API Key का आज का Free कोटा (15 रिक्वेस्ट/दिन) पूरा हो गया है!');
+      }
+      if ((res.status === 429 || res.status >= 500) && attempt < retryDelays.length) {
+        const waitSec = Math.round(retryDelays[attempt] / 1000);
+        for (let s = waitSec; s > 0; s--) {
+          if (onCooldown) onCooldown(s);
+          await new Promise((r) => setTimeout(r, 1000));
+        }
+        continue;
+      }
+      throw new Error(`API Error (${res.status})`);
+    }
+  }
+
+  let lastProdErr = null;
   for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
     try {
       const prodRes = await fetch('/api/tts', {
@@ -149,7 +527,7 @@ async function fetchGeminiNeuralTTS(promptText, voiceName = 'Charon', onCooldown
 
       if (isDailyQuota) {
         throw new Error(
-          'आज का Google Free API कोटा (15 रिक्वेस्ट/दिन) पूरा हो गया है! नई API Key जोड़ें या कल/Billing ऑन करके Resume दबाएं।'
+          'आज का Google Free API कोटा (15 रिक्वेस्ट/दिन) पूरा हो गया है! Settings टैब में नई API Key डालें या कल Resume दबाएं।'
         );
       }
 
@@ -176,7 +554,6 @@ async function fetchGeminiNeuralTTS(promptText, voiceName = 'Charon', onCooldown
   throw lastProdErr || new Error('TTS request failed');
 }
 
-// --- HELPER: Convert AudioBuffer to downloadable WAV Blob ---
 function audioBufferToWav(buffer) {
   const numOfChan = buffer.numberOfChannels;
   const length = buffer.length * numOfChan * 2 + 44;
@@ -229,7 +606,6 @@ function audioBufferToWav(buffer) {
   return new Blob([outBuffer], { type: 'audio/wav' });
 }
 
-// --- ALL-INDIA LANGUAGES & DIALECTS (KASHMIR TO KANYAKUMARI - 18 PRESETS) ---
 const REGION_FILTERS = [
   { id: 'all', label: '🇮🇳 All India (18)' },
   { id: 'north', label: '🏔️ North & Desi' },
@@ -590,6 +966,25 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('tts');
   const [toast, setToast] = useState(null);
 
+  // --- MULTILINGUAL UI & SETTINGS STATE ---
+  const [uiLang, setUiLang] = useState(() => {
+    try {
+      return localStorage.getItem('desivoice_ui_lang') || 'hi';
+    } catch {
+      return 'hi';
+    }
+  });
+  const [customApiKey, setCustomApiKey] = useState(() => {
+    try {
+      return localStorage.getItem('desivoice_custom_key') || '';
+    } catch {
+      return '';
+    }
+  });
+  const [chunkSizeLimit, setChunkSizeLimit] = useState(1200);
+
+  const ui = UI_TEXT[uiLang] || UI_TEXT.hi;
+
   const [regionFilter, setRegionFilter] = useState('all');
   const [ttsText, setTtsText] = useState(ACCENT_PRESETS[0].sample);
   const [selectedAccent, setSelectedAccent] = useState('hindi');
@@ -653,6 +1048,40 @@ export default function App() {
   const showToast = (msg, type = 'info') => {
     setToast({ msg, type });
     setTimeout(() => setToast(null), 5000);
+  };
+
+  const handleChangeUiLang = (langId) => {
+    setUiLang(langId);
+    try {
+      localStorage.setItem('desivoice_ui_lang', langId);
+    } catch {}
+    const found = UI_LANGUAGES.find((l) => l.id === langId);
+    showToast(`App Language: ${found ? found.name : langId} ✅`, 'success');
+  };
+
+  const handleSaveCustomKey = (val) => {
+    setCustomApiKey(val);
+    try {
+      localStorage.setItem('desivoice_custom_key', val);
+    } catch {}
+  };
+
+  const handleForceCacheRefresh = async () => {
+    try {
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        for (const r of regs) {
+          await r.unregister();
+        }
+      }
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        for (const k of keys) {
+          await caches.delete(k);
+        }
+      }
+    } catch {}
+    window.location.reload();
   };
 
   const acquireWakeLock = async () => {
@@ -843,7 +1272,7 @@ export default function App() {
     const chunks =
       isResuming && resumeState?.chunks
         ? resumeState.chunks
-        : splitStoryIntoChunks(processedText, 1200);
+        : splitStoryIntoChunks(processedText, chunkSizeLimit);
     const generatedBuffers =
       isResuming && resumeState?.buffers ? [...resumeState.buffers] : [];
     const startIndex = isResuming && resumeState ? resumeState.nextIndex : 0;
@@ -879,7 +1308,8 @@ export default function App() {
               total: chunks.length,
               status: `Google Free Limit कूलडाउन: ${waitSec}s में भाग ${i + 1}/${chunks.length} बनेगा...`
             });
-          }
+          },
+          customApiKey
         );
 
         const partBuffer = base64Pcm16ToAudioBuffer(audioData, sampleRate, ctx);
@@ -1344,7 +1774,8 @@ export default function App() {
   const clonePresetObj =
     ACCENT_PRESETS.find((p) => p.id === cloneBaseAccent) || ACCENT_PRESETS[0];
 
-  const estimatedChunks = splitStoryIntoChunks(ttsText, 1200).length;
+  const estimatedChunks = splitStoryIntoChunks(ttsText, chunkSizeLimit).length;
+  const currentUiLangObj = UI_LANGUAGES.find((l) => l.id === uiLang) || UI_LANGUAGES[0];
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex justify-center items-start sm:py-6 font-sans selection:bg-amber-500 selection:text-slate-950">
@@ -1356,26 +1787,35 @@ export default function App() {
             </span>
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-semibold">
-                ● 60s Turbo + Auto-Resume
+                ● 60s Turbo + Resume
               </span>
             </div>
           </div>
 
-          <header className="px-5 py-4 bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800 border-b border-slate-800/80 flex items-center justify-between">
+          <header className="px-5 py-3.5 bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800 border-b border-slate-800/80 flex items-center justify-between gap-2">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-orange-600/25">
-                <Radio className="w-6 h-6 text-white" />
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-orange-600/25 shrink-0">
+                <Radio className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h1 className="text-lg font-bold tracking-tight text-white flex items-center gap-1.5">
+                <h1 className="text-base font-bold tracking-tight text-white flex items-center gap-1.5">
                   DesiVoice AI
                   <span className="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-md font-semibold">
                     BHARAT 2.0
                   </span>
                 </h1>
-                <p className="text-xs text-slate-400">कश्मीर से कन्याकुमारी • 18 भाषाएं • Smart Resume</p>
+                <p className="text-[11px] text-slate-400 line-clamp-1">{ui.subtitle}</p>
               </div>
             </div>
+
+            <button
+              onClick={() => setActiveTab('settings')}
+              className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-amber-300 flex items-center gap-1.5 shrink-0"
+            >
+              <Globe className="w-3.5 h-3.5" />
+              <span>{currentUiLangObj.name}</span>
+              <Settings className="w-3.5 h-3.5 text-slate-400" />
+            </button>
           </header>
         </div>
 
@@ -1400,13 +1840,13 @@ export default function App() {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <label className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                    <Globe className="w-3.5 h-3.5 text-amber-400" /> 1. भारत की भाषा / बोली चुनें
+                    <Globe className="w-3.5 h-3.5 text-amber-400" /> {ui.step1}
                   </label>
                   <button
                     onClick={() => setActiveTab('clone')}
                     className="text-xs text-amber-400 hover:text-amber-300 font-medium flex items-center gap-1"
                   >
-                    <Plus className="w-3.5 h-3.5" /> वॉइस क्लोन
+                    <Plus className="w-3.5 h-3.5" /> {ui.tabClone}
                   </button>
                 </div>
 
@@ -1463,7 +1903,7 @@ export default function App() {
                 {clonedVoices.length > 0 && (
                   <div className="pt-2.5">
                     <p className="text-[11px] text-slate-400 mb-1.5 flex items-center gap-1">
-                      <UserCheck className="w-3.5 h-3.5 text-emerald-400" /> आपकी क्लोन की हुई आवाज़ें:
+                      <UserCheck className="w-3.5 h-3.5 text-emerald-400" /> Cloned Voices:
                     </p>
                     <div className="space-y-1.5">
                       {clonedVoices.map((cv) => {
@@ -1505,7 +1945,7 @@ export default function App() {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    2. टेक्स्ट या पूरी कहानी पेस्ट करें
+                    {ui.step2}
                   </label>
                   {activePresetObj && (
                     <button
@@ -1515,7 +1955,7 @@ export default function App() {
                       }}
                       className="text-[10px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-medium"
                     >
-                      ✨ {activePresetObj.name.split(' ')[0]} सैंपल
+                      ✨ {activePresetObj.name.split(' ')[0]} {ui.sample}
                     </button>
                   )}
                 </div>
@@ -1528,16 +1968,16 @@ export default function App() {
                       setTtsText(e.target.value);
                       setResumeState(null);
                     }}
-                    placeholder="यहाँ किसी भी भारतीय भाषा में टेक्स्ट या लंबी YouTube कहानी पेस्ट करें..."
+                    placeholder={ui.placeholder}
                     className="w-full rounded-2xl bg-slate-950/90 border border-slate-800 focus:border-amber-500 focus:outline-none p-3.5 pb-8 text-sm text-slate-100 placeholder-slate-500 resize-y leading-relaxed"
                   />
                   <div className="absolute bottom-2.5 left-3.5 right-3 flex items-center justify-between text-[10px] text-slate-400">
                     <span className="flex items-center gap-1">
                       <FileAudio className="w-3 h-3 text-amber-400" />
-                      {ttsText.trim().length} अक्षर
+                      {ttsText.trim().length} {ui.chars}
                       {estimatedChunks > 1 && (
                         <span className="text-emerald-400 font-semibold">
-                          • सिर्फ {estimatedChunks} बड़े भाग (Fast)
+                          • {estimatedChunks} {ui.partsFast}
                         </span>
                       )}
                     </span>
@@ -1549,7 +1989,7 @@ export default function App() {
                         }}
                         className="text-slate-400 hover:text-rose-400 flex items-center gap-1 bg-slate-900/95 px-2 py-0.5 rounded-md border border-slate-800"
                       >
-                        <Trash2 className="w-3 h-3" /> साफ़ करें
+                        <Trash2 className="w-3 h-3" /> {ui.clear}
                       </button>
                     )}
                   </div>
@@ -1559,7 +1999,7 @@ export default function App() {
               <div className="p-3.5 rounded-2xl bg-slate-800/40 border border-slate-800 space-y-3">
                 <div className="flex items-center justify-between pb-2.5 border-b border-slate-800">
                   <span className="text-xs font-semibold text-white">
-                    आवाज़ का प्रकार (AI Voice)
+                    {ui.voiceType}
                   </span>
                   <div className="flex gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
                     <button
@@ -1570,7 +2010,7 @@ export default function App() {
                           : 'text-slate-400 hover:text-white'
                       }`}
                     >
-                      पुरुष (Male)
+                      {ui.male}
                     </button>
                     <button
                       onClick={() => setSelectedGenderVoice('female')}
@@ -1580,7 +2020,7 @@ export default function App() {
                           : 'text-slate-400 hover:text-white'
                       }`}
                     >
-                      महिला (Female)
+                      {ui.female}
                     </button>
                   </div>
                 </div>
@@ -1588,10 +2028,10 @@ export default function App() {
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-xs font-semibold text-white flex items-center gap-1.5">
-                      <Wand2 className="w-3.5 h-3.5 text-amber-400" /> ऑटो देसी तड़का (Dialect Touch)
+                      <Wand2 className="w-3.5 h-3.5 text-amber-400" /> {ui.dialectTitle}
                     </div>
                     <p className="text-[11px] text-slate-400">
-                      हिंदी कहानी के लिए OFF रखें, ठेठ देसी रील्स के लिए ON करें
+                      {ui.dialectSub}
                     </p>
                   </div>
                   <button
@@ -1611,7 +2051,7 @@ export default function App() {
                 <div className="grid grid-cols-2 gap-3 pt-1 border-t border-slate-800">
                   <div>
                     <div className="flex justify-between text-[11px] text-slate-300 mb-1">
-                      <span>भारीपन (Pitch)</span>
+                      <span>{ui.pitch}</span>
                       <span className="text-amber-400 font-semibold">{ttsPitch}x</span>
                     </div>
                     <input
@@ -1626,7 +2066,7 @@ export default function App() {
                   </div>
                   <div>
                     <div className="flex justify-between text-[11px] text-slate-300 mb-1">
-                      <span>रफ़्तार (Speed)</span>
+                      <span>{ui.speed}</span>
                       <span className="text-amber-400 font-semibold">{ttsRate}x</span>
                     </div>
                     <input
@@ -1670,7 +2110,7 @@ export default function App() {
                     )}
                     <div className="flex items-center justify-between pt-0.5">
                       <span className="text-[10px] text-slate-400">
-                        हर तैयार भाग अपने आप सेव हो रहा है (कहानी कभी गायब नहीं होगी)
+                        हर तैयार भाग अपने आप सेव हो रहा है
                       </span>
                       {chunkProgress.current >= 1 && (
                         <button
@@ -1709,7 +2149,7 @@ export default function App() {
                       disabled
                       className="flex-1 py-3.5 px-5 rounded-2xl bg-amber-500/70 text-slate-950 font-bold text-sm shadow-lg flex items-center justify-center gap-2 cursor-wait"
                     >
-                      <Loader2 className="w-5 h-5 animate-spin" /> आवाज़ बन रही है...
+                      <Loader2 className="w-5 h-5 animate-spin" /> AI Voice...
                     </button>
                   ) : !isSpeaking ? (
                     <button
@@ -1718,15 +2158,15 @@ export default function App() {
                     >
                       <Volume2 className="w-5 h-5" />
                       {estimatedChunks > 1
-                        ? `पूरी कहानी बनाएं (${estimatedChunks} भाग)`
-                        : 'आवाज़ में सुनें (Speak Now)'}
+                        ? `${ui.makeFullStory} (${estimatedChunks})`
+                        : ui.speakNow}
                     </button>
                   ) : (
                     <button
                       onClick={handleStopSpeak}
                       className="flex-1 py-3.5 px-5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-lg shadow-rose-600/25 flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
                     >
-                      <Square className="w-4 h-4 fill-current" /> बोलना रोकें (Stop)
+                      <Square className="w-4 h-4 fill-current" /> {ui.stopSpeak}
                     </button>
                   )}
                 </div>
@@ -1737,7 +2177,7 @@ export default function App() {
                       <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
                         <div className="text-[10px] text-emerald-400 font-semibold mb-1.5 flex items-center justify-between">
                           <span>
-                            🔊 तैयार ऑडियो ({Math.round(lastTtsBuffer.duration)} सेकंड)
+                            🔊 Audio ({Math.round(lastTtsBuffer.duration)}s)
                           </span>
                           <span>{audioSourceLabel}</span>
                         </div>
@@ -1760,13 +2200,13 @@ export default function App() {
                         }
                         className="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-300 flex items-center justify-center gap-1.5"
                       >
-                        <Play className="w-3.5 h-3.5 fill-current" /> फिर सुनें
+                        <Play className="w-3.5 h-3.5 fill-current" /> {ui.playAgain}
                       </button>
                       <button
                         onClick={handleDownloadTtsWav}
                         className="py-2.5 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-xs font-bold text-amber-300 flex items-center justify-center gap-1.5"
                       >
-                        <Download className="w-3.5 h-3.5" /> WAV सेव
+                        <Download className="w-3.5 h-3.5" /> {ui.saveWav}
                       </button>
                       <button
                         onClick={() => {
@@ -1776,7 +2216,7 @@ export default function App() {
                         }}
                         className="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-sky-300 flex items-center justify-center gap-1.5"
                       >
-                        <Sliders className="w-3.5 h-3.5" /> एडिट करें
+                        <Sliders className="w-3.5 h-3.5" /> {ui.editVoice}
                       </button>
                     </div>
                   </div>
@@ -1792,7 +2232,7 @@ export default function App() {
                   <Sparkles className="w-4 h-4" /> AI वॉइस क्लोनिंग (18 भारतीय भाषाएं)
                 </h2>
                 <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                  अपनी पसंद की भारतीय भाषा चुनें, माइक दबाकर सैंपल बोलें या अपनी ऑडियो फ़ाइल अपलोड करें। ऐप आपकी आवाज़ की टोन स्कैन करके क्लोन तैयार कर देगा!
+                  अपनी पसंद की भारतीय भाषा चुनें, माइक दबाकर सैंपल बोलें या अपनी ऑडियो फ़ाइल अपलोड करें।
                 </p>
               </div>
 
@@ -2111,6 +2551,109 @@ export default function App() {
             </div>
           )}
 
+          {activeTab === 'settings' && (
+            <div className="space-y-4">
+              <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-950/50 to-slate-900 border border-amber-700/40">
+                <h2 className="text-sm font-bold text-amber-300 flex items-center gap-2">
+                  <Settings className="w-4 h-4" /> {ui.settingsTitle}
+                </h2>
+                <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                  यहाँ से आप पूरी ऐप के बटन व मेनू की भाषा (10 भारतीय भाषाएं + English) बदल सकते हैं और अपनी एक्स्ट्रा API Key भी लगा सकते हैं।
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-slate-800/40 border border-slate-800 space-y-2.5">
+                <label className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <Globe className="w-3.5 h-3.5 text-amber-400" /> {ui.uiLangLabel}
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {UI_LANGUAGES.map((lang) => {
+                    const active = uiLang === lang.id;
+                    return (
+                      <button
+                        key={lang.id}
+                        onClick={() => handleChangeUiLang(lang.id)}
+                        className={`p-2.5 rounded-xl border text-left flex items-center justify-between transition-all ${
+                          active
+                            ? 'bg-amber-500/20 border-amber-500 text-white shadow-md'
+                            : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-700'
+                        }`}
+                      >
+                        <div>
+                          <div className="text-xs font-bold">{lang.name}</div>
+                          <div className="text-[10px] text-slate-400">{lang.sub}</div>
+                        </div>
+                        {active && <Check className="w-4 h-4 text-amber-400 shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-slate-800/40 border border-slate-800 space-y-2">
+                <label className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <KeyRound className="w-3.5 h-3.5 text-emerald-400" /> {ui.apiKeyLabel}
+                </label>
+                <p className="text-[11px] text-slate-400 leading-relaxed">
+                  अगर सर्वर कोटा खत्म हो जाए, तो यहाँ नई फ्री Gemini API Key (`AIza...`) डाल दें—ऐप बिना सर्वर टाइमआउट के सीधा सुपरफ़ास्ट चलेगी!
+                </p>
+                <input
+                  type="password"
+                  value={customApiKey}
+                  onChange={(e) => handleSaveCustomKey(e.target.value)}
+                  placeholder="AIzaSy... (खाली छोड़ने पर Vercel सर्वर Key चलेगी)"
+                  className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none text-xs text-white"
+                />
+                {customApiKey && (
+                  <div className="flex items-center justify-between text-[11px] text-emerald-400 pt-1">
+                    <span>✅ Direct Personal Key Active</span>
+                    <button
+                      onClick={() => handleSaveCustomKey('')}
+                      className="text-rose-400 underline"
+                    >
+                      हटाएं (Use Server Key)
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-slate-800/40 border border-slate-800 space-y-2">
+                <label className="text-xs font-bold text-white block">
+                  {ui.chunkModeLabel}
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => setChunkSizeLimit(1200)}
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold ${
+                      chunkSizeLimit === 1200
+                        ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
+                        : 'bg-slate-950 border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    ⚡ Turbo (1200 अक्षर/भाग)
+                  </button>
+                  <button
+                    onClick={() => setChunkSizeLimit(700)}
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold ${
+                      chunkSizeLimit === 700
+                        ? 'bg-amber-500/20 border-amber-500 text-amber-300'
+                        : 'bg-slate-950 border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    🛡️ Safe (700 अक्षर/भाग)
+                  </button>
+                </div>
+              </div>
+
+              <button
+                onClick={handleForceCacheRefresh}
+                className="w-full py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 flex items-center justify-center gap-2"
+              >
+                <RefreshCw className="w-4 h-4" /> {ui.cacheResetBtn}
+              </button>
+            </div>
+          )}
+
           <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-start gap-2.5 text-[11px] text-slate-400">
             <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
             <span>
@@ -2119,41 +2662,53 @@ export default function App() {
           </div>
         </main>
 
-        <nav className="bg-slate-950/95 border-t border-slate-800 px-3 py-2.5 grid grid-cols-3 gap-2">
+        <nav className="bg-slate-950/95 border-t border-slate-800 px-2 py-2.5 grid grid-cols-4 gap-1.5">
           <button
             onClick={() => setActiveTab('tts')}
-            className={`py-2 px-3 rounded-2xl flex flex-col items-center gap-1 transition-all ${
+            className={`py-2 px-1.5 rounded-2xl flex flex-col items-center gap-1 transition-all ${
               activeTab === 'tts'
                 ? 'bg-amber-500/15 text-amber-400 font-bold'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
             <Volume2 className="w-5 h-5" />
-            <span className="text-[11px]">बोलो (18 भाषा)</span>
+            <span className="text-[10px] truncate">{ui.tabTts}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('clone')}
-            className={`py-2 px-3 rounded-2xl flex flex-col items-center gap-1 transition-all ${
+            className={`py-2 px-1.5 rounded-2xl flex flex-col items-center gap-1 transition-all ${
               activeTab === 'clone'
                 ? 'bg-emerald-500/15 text-emerald-400 font-bold'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
             <Mic className="w-5 h-5" />
-            <span className="text-[11px]">वॉइस क्लोन</span>
+            <span className="text-[10px] truncate">{ui.tabClone}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('editor')}
-            className={`py-2 px-3 rounded-2xl flex flex-col items-center gap-1 transition-all ${
+            className={`py-2 px-1.5 rounded-2xl flex flex-col items-center gap-1 transition-all ${
               activeTab === 'editor'
                 ? 'bg-sky-500/15 text-sky-400 font-bold'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
             <Sliders className="w-5 h-5" />
-            <span className="text-[11px]">वॉइस एडिटर</span>
+            <span className="text-[10px] truncate">{ui.tabEditor}</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('settings')}
+            className={`py-2 px-1.5 rounded-2xl flex flex-col items-center gap-1 transition-all ${
+              activeTab === 'settings'
+                ? 'bg-purple-500/15 text-purple-300 font-bold'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Settings className="w-5 h-5" />
+            <span className="text-[10px] truncate">{ui.tabSettings}</span>
           </button>
         </nav>
       </div>
