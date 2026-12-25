@@ -1,4 +1,3 @@
-// Vercel फ्री प्लान में 10 सेकंड की जगह पूरे 60 सेकंड का टाइमआउट चालू करें
 export const maxDuration = 60;
 
 export default async function handler(req, res) {
