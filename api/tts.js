@@ -15,7 +15,6 @@ export default async function handler(req, res) {
   }
 
   const rawKeys = process.env.GEMINI_API_KEY || '';
-  // कॉमा (,) से अलग की गई एक या एक से ज़्यादा API Keys सपोर्ट
   const apiKeys = rawKeys
     .split(',')
     .map((k) => k.trim())
@@ -36,7 +35,6 @@ export default async function handler(req, res) {
     let lastErrorText = 'TTS API Error';
     let lastStatus = 500;
 
-    // अगर एक Key पर 429 कोटा खत्म हो जाए, तो अपने आप अगली Key आज़माएं
     for (let i = 0; i < apiKeys.length; i++) {
       const currentKey = apiKeys[i];
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${currentKey}`;
@@ -77,7 +75,6 @@ export default async function handler(req, res) {
       lastStatus = response.status;
       lastErrorText = await response.text();
 
-      // अगर 429 (Quota limit) है और हमारे पास दूसरी Key है, तो अगली Key ट्राई करें
       if (response.status === 429 && i < apiKeys.length - 1) {
         continue;
       }
