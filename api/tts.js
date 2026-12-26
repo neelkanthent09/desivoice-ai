@@ -13,14 +13,17 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Only POST requests allowed' });
   }
 
-  // स्मार्ट Key स्कैनर: कॉमा, स्पेस, नई लाइन या चिपकी हुई Keys में से भी हर असली AIza... Key अलग निकाल लेगा!
+  // AQ... और AIza... दोनों तरह की सारी Keys (कॉमा, स्पेस या नई लाइन से अलग की हुई) स्मार्ट तरीके से निकालें
   const rawKeys = process.env.GEMINI_API_KEY || '';
-  const matchedKeys = rawKeys.match(/AIza[0-9A-Za-z_-]{33,42}/g) || [];
-  const apiKeys = [...new Set(matchedKeys)];
+  const parsedKeys = rawKeys
+    .split(/[\s,;]+/)
+    .map((k) => k.trim().replace(/^["']+|["']+$/g, ''))
+    .filter((k) => k.length >= 16);
+  const apiKeys = [...new Set(parsedKeys)];
 
   if (apiKeys.length === 0) {
     return res.status(500).json({
-      error: 'Vercel Server par GEMINI_API_KEY nahi mili! Settings -> Environment Variables check karein aur Redeploy dabayein.'
+      error: 'Vercel Server par GEMINI_API_KEY nahi mili! Settings -> Environment Variables check karein.'
     });
   }
 
@@ -31,7 +34,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       totalKeys: apiKeys.length,
-      maskedKeys: apiKeys.map((k, idx) => `Key #${idx + 1}: ${k.slice(0, 8)}...${k.slice(-4)}`)
+      maskedKeys: apiKeys.map((k, idx) => `Key #${idx + 1}: ${k.slice(0, 6)}...${k.slice(-4)}`)
     });
   }
 
@@ -51,14 +54,14 @@ export default async function handler(req, res) {
       : Math.floor(Math.random() * apiKeys.length);
 
   for (let offset = 0; offset < apiKeys.length; offset++) {
-    // Vercel के 60s टाइमआउट से बचने के लिए 48s के बाद सुरक्षित बाहर आएं ताकि ऐप अगली कॉल में अगली Key ले सके
+    // Vercel के 60s टाइमआउट से बचने के लिए 46s के बाद सुरक्षित बाहर आएं
     if (Date.now() - startTime > 46000) {
       break;
     }
 
     const keyIdx = (startIdx + offset) % apiKeys.length;
     const currentKey = apiKeys[keyIdx];
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${currentKey}`;
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(currentKey)}`;
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 34000);
@@ -111,7 +114,7 @@ export default async function handler(req, res) {
       const errBody = await response.text();
       lastErrorText = `Key #${keyIdx + 1} (${response.status}): ${errBody.slice(0, 180)}`;
 
-      // कोई भी Key फेल हो (429 कोटा, 400 गलत Key, 403 या 503 सर्वर बिज़ी) — रुको मत, तुरंत अगली Key ट्राई करो!
+      // कोई भी Key फेल हो तो रुको मत, तुरंत अगली Key ट्राई करो!
       continue;
     } catch (err) {
       clearTimeout(timer);
