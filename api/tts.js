@@ -13,18 +13,19 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Only POST requests allowed' });
   }
 
+  // कॉमा (,), स्पेस या नई लाइन से अलग की गईं सभी 10-50+ API Keys सुरक्षित रूप से पढ़ें
   const rawKeys = process.env.GEMINI_API_KEY || '';
   const apiKeys = rawKeys
-    .split(',')
-    .map((k) => k.trim())
-    .filter(Boolean);
+    .split(/[\n,]+/)
+    .map((k) => k.replace(/['"\s]/g, '').trim())
+    .filter((k) => k.startsWith('AIza'));
 
   if (apiKeys.length === 0) {
-    return res.status(500).json({ error: 'Server par GEMINI_API_KEY set nahi hai' });
+    return res.status(500).json({ error: 'Server par sahi GEMINI_API_KEY set nahi hai' });
   }
 
   try {
-    const { promptText, voiceName = 'Charon' } = req.body || {};
+    const { promptText, voiceName = 'Charon', chunkIndex = 0 } = req.body || {};
 
     if (!promptText || typeof promptText !== 'string') {
       return res.status(400).json({ error: 'Text dena zaroori hai' });
@@ -34,8 +35,15 @@ export default async function handler(req, res) {
     let lastErrorText = 'TTS API Error';
     let lastStatus = 500;
 
-    for (let i = 0; i < apiKeys.length; i++) {
-      const currentKey = apiKeys[i];
+    // हर भाग (chunkIndex) के लिए अगली API Key से शुरुआत करें (Key 1 -> Key 2 -> Key 3 ... -> Key 13)
+    const startIdx =
+      typeof chunkIndex === 'number' && chunkIndex >= 0
+        ? chunkIndex % apiKeys.length
+        : Math.floor(Math.random() * apiKeys.length);
+
+    for (let offset = 0; offset < apiKeys.length; offset++) {
+      const keyIdx = (startIdx + offset) % apiKeys.length;
+      const currentKey = apiKeys[keyIdx];
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${currentKey}`;
 
       const response = await fetch(apiUrl, {
@@ -68,13 +76,22 @@ export default async function handler(req, res) {
         const rateMatch = mimeType.match(/rate=(\d+)/);
         const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
 
-        return res.status(200).json({ audioData, sampleRate });
+        return res.status(200).json({
+          audioData,
+          sampleRate,
+          usedKeySlot: keyIdx + 1,
+          totalKeys: apiKeys.length
+        });
       }
 
       lastStatus = response.status;
       lastErrorText = await response.text();
 
-      if (response.status === 429 && i < apiKeys.length - 1) {
+      // अगर किसी 1 Key का कोटा खत्म हो या लिमिट आए, तो बिना रुके तुरंत अगली Key आज़माएं!
+      if (
+        (response.status === 429 || response.status === 403 || response.status >= 500) &&
+        offset < apiKeys.length - 1
+      ) {
         continue;
       }
       break;
