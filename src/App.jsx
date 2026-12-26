@@ -37,6 +37,18 @@ const ADMIN_SECRET_PIN = '1407';
 const FREE_DAILY_WORD_LIMIT = 500;
 const FREE_ALLOWED_ACCENTS = ['hindi', 'haryanvi', 'indian_english'];
 
+// --- HELPER: Parse AQ... and AIza... keys cleanly ---
+function extractCleanApiKeys(rawInput = '') {
+  return [
+    ...new Set(
+      (rawInput || '')
+        .split(/[\s,;]+/)
+        .map((k) => k.trim().replace(/^["']+|["']+$/g, ''))
+        .filter((k) => k.length >= 16)
+    )
+  ];
+}
+
 // --- MULTILINGUAL APP INTERFACE DICTIONARY (10 LANGUAGES) ---
 const UI_LANGUAGES = [
   { id: 'hi', name: 'हिंदी', sub: 'Hindi' },
@@ -85,7 +97,6 @@ const BASE_EN = {
   tabClone: 'Voice Clone',
   tabEditor: 'Editor',
   tabSettings: 'Settings',
-  // Clone Tab
   cloneBannerTitle: 'AI Voice Sample Scanner 2.0 (Real Hz + EQ Clone)',
   cloneBannerDesc: 'Tap mic & speak clearly for 5–10 seconds or upload an audio clip. The engine measures your real vocal frequency (Hz), warmth & clarity to build a permanent clone!',
   cloneStep1: '1. Choose Base Language / Accent for Clone:',
@@ -98,7 +109,6 @@ const BASE_EN = {
   cloneStep3: '3. Name Your Cloned Voice:',
   cloneNamePlaceholder: 'e.g. My YouTube Story Voice',
   cloneSaveBtn: 'Save Cloned Voice Permanently',
-  // Editor Tab
   editorTitle: 'Enhance & Edit Your Voice',
   editorLoaded: 'Loaded',
   editorRecordBtn: 'Record Live Voice',
@@ -114,21 +124,20 @@ const BASE_EN = {
   editorPlayBtn: 'Play Enhanced Audio',
   editorMp3Btn: 'Download MP3',
   editorWavBtn: 'Download WAV',
-  // Settings Tab
   settingsTitle: 'App Settings & Interface Language',
   settingsDesc: 'Switch the app interface language (English + 9 Indian languages), test your Vercel server API keys, or add extra personal Gemini keys.',
   uiLangLabel: '1. Choose App Interface Language',
   serverCheckTitle: '2. Check Vercel Server API Keys Status',
   serverCheckBtn: 'Test Server API Keys Now',
   apiKeyLabel: '3. Extra Personal Gemini API Keys (Optional • Comma-separated)',
-  apiKeyHint: 'Leave empty to automatically use your Vercel server keys. Or paste 1 to 15+ keys separated by commas.',
+  apiKeyHint: 'Leave empty to automatically use your Vercel server keys (AQ... or AIza...). Or paste extra keys separated by commas.',
   chunkModeLabel: '4. Long Story Speed & Stability Mode',
   cacheResetBtn: 'Force Refresh App & Clear Old Cache',
   adminBoxTitle: 'Owner Admin VIP Mode (Unlimited Access)',
   adminPinPlaceholder: 'Enter 4-digit Admin PIN',
   adminActiveMsg: 'All 18 languages, Voice Clone & Unlimited Stories unlocked.',
   adminTestFreeBtn: 'Test Free Mode',
-  bottomTip: 'BHARAT 3.1 Tip: 750-char Fast Mode prevents server timeouts and rotates across all your API keys automatically!'
+  bottomTip: 'BHARAT 3.2 Tip: Supports all AQ... & AIza... keys with 750-char Fast Mode so stories generate non-stop without timeouts!'
 };
 
 const BASE_HI = {
@@ -165,7 +174,6 @@ const BASE_HI = {
   tabClone: 'वॉइस क्लोन',
   tabEditor: 'एडिटर',
   tabSettings: 'सेटिंग्स',
-  // Clone Tab
   cloneBannerTitle: 'AI वॉइस सैंपल स्कैनर 2.0 (Real Hz + EQ Clone)',
   cloneBannerDesc: 'माइक दबाकर 5 से 10 सेकंड तक साफ़ आवाज़ में बोलें या रिकॉर्डिंग अपलोड करें। नया इंजन आपकी असली फ्रीक्वेंसी (Hz), बेस और क्लैरिटी नापकर परमानेंट क्लोन तैयार करेगा!',
   cloneStep1: '1. क्लोन आवाज़ की भाषा / लहजा चुनें:',
@@ -178,7 +186,6 @@ const BASE_HI = {
   cloneStep3: '3. क्लोन आवाज़ का नाम रखें:',
   cloneNamePlaceholder: 'जैसे: मेरी यूट्यूब स्टोरी आवाज़',
   cloneSaveBtn: 'क्लोन आवाज़ परमानेंट सेव करें',
-  // Editor Tab
   editorTitle: 'अपनी आवाज़ एडिट और बेहतर करें',
   editorLoaded: 'लोडेड ऑडियो',
   editorRecordBtn: 'अपनी आवाज़ रिकॉर्ड करें',
@@ -194,21 +201,20 @@ const BASE_HI = {
   editorPlayBtn: 'एडिटेड आवाज़ सुनें',
   editorMp3Btn: 'MP3 डाउनलोड',
   editorWavBtn: 'WAV डाउनलोड',
-  // Settings Tab
   settingsTitle: 'ऐप सेटिंग्स और भाषा (Settings)',
   settingsDesc: 'यहाँ से पूरी ऐप की भाषा (English + 9 भारतीय भाषाएं) बदलें, Vercel सर्वर की API Keys चेक करें या अपनी एक्स्ट्रा Keys जोड़ें।',
   uiLangLabel: '1. ऐप के बटन और मेनू की भाषा चुनें (App Language)',
   serverCheckTitle: '2. Vercel सर्वर की API Keys चेक करें',
   serverCheckBtn: 'सर्वर की सारी Keys अभी चेक करें',
   apiKeyLabel: '3. एक्स्ट्रा पर्सनल Gemini API Keys (Optional • कॉमा लगाकर)',
-  apiKeyHint: 'खाली छोड़ने पर Vercel सर्वर की सारी Keys ऑटो-रोटेशन से चलेंगी। चाहें तो यहाँ भी Keys डाल सकते हैं।',
+  apiKeyHint: 'खाली छोड़ने पर Vercel सर्वर की सारी Keys (AQ... व AIza...) ऑटो-रोटेशन से चलेंगी। चाहें तो यहाँ भी Keys डाल सकते हैं।',
   chunkModeLabel: '4. लंबी कहानी (Long Story) इंजन स्पीड',
   cacheResetBtn: 'ऐप अपडेट / पुरानी Cache रीसेट करें',
   adminBoxTitle: 'ओनर Admin VIP मोड (Unlimited Access)',
   adminPinPlaceholder: '4-अंकों का Admin PIN डालें',
   adminActiveMsg: 'सभी 18 भाषाएं, क्लोन व अनलिमिटेड स्टोरी अनलॉक हैं।',
   adminTestFreeBtn: 'Free मोड टेस्ट करें',
-  bottomTip: 'BHARAT 3.1 टिप: 750-अक्षर Fast मोड में सर्वर टाइमआउट नहीं होता और हर भाग अगली API Key से सुपरफ़ास्ट बनता है!'
+  bottomTip: 'BHARAT 3.2 टिप: अब AQ... और AIza... दोनों तरह की सारी Keys ऑटो-रोटेशन में चलती हैं!'
 };
 
 const UI_TEXT = {
@@ -232,103 +238,15 @@ const UI_TEXT = {
     tabEditor: 'मिक्सर',
     tabSettings: 'सेटिंग्स'
   },
-  pa: {
-    ...BASE_EN,
-    subtitle: 'ਕਸ਼ਮੀਰ ਤੋਂ ਕੰਨਿਆਕੁਮਾਰੀ • 18 ਭਾਸ਼ਾਵਾਂ • MP3/WAV',
-    step1: '1. ਬੋਲਣ ਵਾਲੀ ਭਾਸ਼ਾ / ਆਵਾਜ਼ ਚੁਣੋ',
-    step2: '2. ਆਪਣੀ ਸਕ੍ਰਿਪਟ ਜਾਂ ਪੂਰੀ ਕਹਾਣੀ ਪੇਸਟ ਕਰੋ',
-    clear: 'ਸਾਫ਼ ਕਰੋ',
-    sample: 'ਸੈਂਪਲ',
-    speakNow: 'ਆਵਾਜ਼ ਵਿੱਚ ਸੁਣੋ',
-    makeFullStory: 'ਪੂਰੀ ਕਹਾਣੀ ਬਣਾਓ',
-    stopSpeak: 'ਰੋਕੋ (Stop)',
-    playAgain: 'ਦੁਬਾਰਾ ਸੁਣੋ',
-    saveWav: 'WAV ਸੇਵ',
-    saveMp3: 'MP3 ਸੇਵ',
-    tabTts: 'ਬੋਲੋ (TTS)',
-    tabClone: 'ਵੌਇਸ ਕਲੋਨ',
-    tabEditor: 'ਐਡੀਟਰ',
-    tabSettings: 'ਸੈਟਿੰਗਾਂ'
-  },
-  mr: {
-    ...BASE_EN,
-    subtitle: 'काश्मीर ते कन्याकुमारी • १८ भाषा • MP3/WAV',
-    step1: '1. बोलण्याची भाषा / आवाज निवडा',
-    step2: '2. मजकूर किंवा संपूर्ण कथा पेस्ट करा',
-    clear: 'पुसा',
-    sample: 'नमुना',
-    speakNow: 'आवाजात ऐका',
-    makeFullStory: 'संपूर्ण कथा बनवा',
-    saveWav: 'WAV सेव्ह',
-    saveMp3: 'MP3 सेव्ह',
-    tabTts: 'बोला (TTS)',
-    tabClone: 'व्हॉइस क्लोन',
-    tabEditor: 'एडिटर',
-    tabSettings: 'सेटिंग्ज'
-  },
-  gu: {
-    ...BASE_EN,
-    subtitle: 'કાશ્મીરથી કન્યાકુમારી • ૧૮ ભાષાઓ • MP3/WAV',
-    step1: '1. બોલવાની ભાષા / અવાજ પસંદ કરો',
-    step2: '2. ટેક્સ્ટ અથવા આખી વાર્તા પેસ્ટ કરો',
-    speakNow: 'અવાજમાં સાંભળો',
-    makeFullStory: 'આખી વાર્તા બનાવો',
-    tabTts: 'બોલો (TTS)',
-    tabClone: 'વોઇસ ક્લોન',
-    tabEditor: 'એડિટર',
-    tabSettings: 'સેટિંગ્સ'
-  },
-  bn: {
-    ...BASE_EN,
-    subtitle: 'কাশ্মীর থেকে কন্যাকুমারী • ১৮টি ভাষা • MP3/WAV',
-    step1: '1. ভয়েস এবং ভাষা নির্বাচন করুন',
-    step2: '2. টেক্সট বা সম্পূর্ণ গল্প পেস্ট করুন',
-    speakNow: 'ভয়েস শুনুন',
-    makeFullStory: 'সম্পূর্ণ গল্প তৈরি করুন',
-    tabTts: 'ভয়েস (TTS)',
-    tabClone: 'ভয়েস ক্লোন',
-    tabEditor: 'এডিটর',
-    tabSettings: 'সেটিংস'
-  },
-  ta: {
-    ...BASE_EN,
-    subtitle: 'காஷ்மீர் முதல் கன்னியாகுமரி வரை • 18 மொழிகள்',
-    step1: '1. பேசும் மொழி / குரலைத் தேர்ந்தெடுக்கவும்',
-    step2: '2. உரை அல்லது முழு கதையை ஒட்டவும்',
-    speakNow: 'குரலில் கேளுங்கள்',
-    makeFullStory: 'முழு கதையை உருவாக்கு',
-    tabTts: 'பேசு (TTS)',
-    tabClone: 'குரல் குளோன்',
-    tabEditor: 'எடிட்டர்',
-    tabSettings: 'அமைப்புகள்'
-  },
-  te: {
-    ...BASE_EN,
-    subtitle: 'కాశ్మీర్ నుండి కన్యాకుమారి వరకు • 18 భాషలు',
-    step1: '1. మాట్లాడే భాష / వాయిస్ ఎంచుకోండి',
-    step2: '2. టెక్స్ట్ లేదా పూర్తి కథను పేస్ట్ చేయండి',
-    speakNow: 'వాయిస్ వినండి',
-    makeFullStory: 'పూర్తి కథను రూపొందించండి',
-    tabTts: 'మాట్లాడు',
-    tabClone: 'వాయిస్ క్లోన్',
-    tabEditor: 'ఎడిటర్',
-    tabSettings: 'సెట్టింగ్స్'
-  },
-  ml: {
-    ...BASE_EN,
-    subtitle: 'കാശ്മീർ മുതൽ കന്യാകുമാരി വരെ • 18 ഭാഷകൾ',
-    step1: '1. സംസാരിക്കുന്ന ഭാഷ / ശബ്ദം തിരഞ്ഞെടുക്കുക',
-    step2: '2. ടെക്സ്റ്റ് അല്ലെങ്കിൽ മുഴുവൻ കഥയും പേസ്റ്റ് ചെയ്യുക',
-    speakNow: 'ശബ്ദത്തിൽ കേൾക്കുക',
-    makeFullStory: 'മുഴുവൻ കഥയും നിർമ്മിക്കുക',
-    tabTts: 'സംസാരിക്കൂ',
-    tabClone: 'വോയ്സ് ക്ലോൺ',
-    tabEditor: 'എഡിറ്റർ',
-    tabSettings: 'സെറ്റിംഗ്സ്'
-  }
+  pa: { ...BASE_EN, step1: '1. ਬੋਲਣ ਵਾਲੀ ਭਾਸ਼ਾ / ਆਵਾਜ਼ ਚੁਣੋ', step2: '2. ਆਪਣੀ ਸਕ੍ਰਿਪਟ ਜਾਂ ਪੂਰੀ ਕਹਾਣੀ ਪੇਸਟ ਕਰੋ', speakNow: 'ਆਵਾਜ਼ ਵਿੱਚ ਸੁਣੋ', makeFullStory: 'ਪੂਰੀ ਕਹਾਣੀ ਬਣਾਓ', tabTts: 'ਬੋਲੋ (TTS)', tabClone: 'ਵੌਇਸ ਕਲੋਨ', tabEditor: 'ਐਡੀਟਰ', tabSettings: 'ਸੈਟਿੰਗਾਂ' },
+  mr: { ...BASE_EN, step1: '1. बोलण्याची भाषा / आवाज निवडा', step2: '2. मजकूर किंवा संपूर्ण कथा पेस्ट करा', speakNow: 'आवाजात ऐका', makeFullStory: 'संपूर्ण कथा बनवा', tabTts: 'बोला (TTS)', tabClone: 'व्हॉइस क्लोन', tabEditor: 'एडिटर', tabSettings: 'सेटिंग्ज' },
+  gu: { ...BASE_EN, step1: '1. બોલવાની ભાષા / અવાજ પસંદ કરો', step2: '2. ટેક્સ્ટ અથવા આખી વાર્તા પેસ્ટ કરો', speakNow: 'અવાજમાં સાંભળો', makeFullStory: 'આખી વાર્તા બનાવો', tabTts: 'બોલો (TTS)', tabClone: 'વોઇસ ક્લોન', tabEditor: 'એડિટર', tabSettings: 'સેટિંગ્સ' },
+  bn: { ...BASE_EN, step1: '1. ভয়েস এবং ভাষা নির্বাচন করুন', step2: '2. টেক্সট বা সম্পূর্ণ গল্প পেস্ট করুন', speakNow: 'ভয়েস শুনুন', makeFullStory: 'সম্পূর্ণ গল্প তৈরি করুন', tabTts: 'ভয়েস (TTS)', tabClone: 'ভয়েস ক্লোন', tabEditor: 'এডিটর', tabSettings: 'সেটিংস' },
+  ta: { ...BASE_EN, step1: '1. பேசும் மொழி / குரலைத் தேர்ந்தெடுக்கவும்', step2: '2. உரை அல்லது முழு கதையை ஒட்டவும்', speakNow: 'குரலில் கேளுங்கள்', makeFullStory: 'முழு கதையை உருவாக்கு', tabTts: 'பேசு (TTS)', tabClone: 'குரல் குளோன்', tabEditor: 'எடிட்டர்', tabSettings: 'அமைப்புகள்' },
+  te: { ...BASE_EN, step1: '1. మాట్లాడే భాష / వాయిస్ ఎంచుకోండి', step2: '2. టెక్స్ట్ లేదా పూర్తి కథను పేస్ట్ చేయండి', speakNow: 'వాయిస్ వినండి', makeFullStory: 'పూర్తి కథను రూపొందించండి', tabTts: 'మాట్లాడు', tabClone: 'వాయిస్ క్లోన్', tabEditor: 'ఎడిటర్', tabSettings: 'సెట్టింగ్స్' },
+  ml: { ...BASE_EN, step1: '1. സംസാരിക്കുന്ന ഭാഷ / ശബ്ദം തിരഞ്ഞെടുക്കുക', step2: '2. ടെക്സ്റ്റ് അല്ലെങ്കിൽ മുഴുവൻ കഥയും പേസ്റ്റ് ചെയ്യുക', speakNow: 'ശബ്ദത്തിൽ കേൾക്കുക', makeFullStory: 'മുഴുവൻ കഥയും നിർമ്മിക്കുക', tabTts: 'സംസാരിക്കൂ', tabClone: 'വോയ്സ് ക്ലോൺ', tabEditor: 'എഡിറ്റർ', tabSettings: 'സെറ്റിംഗ്സ്' }
 };
 
-// --- HELPER: Timeout-proof chunk splitter (Default 750 chars = ~12s per part!) ---
 function splitStoryIntoChunks(rawText, maxChunkLength = 750) {
   const cleaned = rawText
     .replace(/[\u200B-\u200D\uFEFF]/g, '')
@@ -421,7 +339,7 @@ function base64Pcm16ToAudioBuffer(base64Data, sampleRate, audioCtx) {
   return audioBuffer;
 }
 
-// --- SMART MULTI-KEY FETCHER (Extracts clean AIza keys & rotates fast) ---
+// --- SMART MULTI-KEY FETCHER (Supports AQ... & AIza... keys!) ---
 async function fetchGeminiNeuralTTS(
   promptText,
   voiceName = 'Charon',
@@ -429,7 +347,7 @@ async function fetchGeminiNeuralTTS(
   directUserKeysRaw = '',
   chunkIndex = 0
 ) {
-  const directKeys = [...new Set((directUserKeysRaw || '').match(/AIza[0-9A-Za-z_-]{33,42}/g) || [])];
+  const directKeys = extractCleanApiKeys(directUserKeysRaw);
 
   if (directKeys.length > 0) {
     let lastDirectErr = 'API Error';
@@ -439,7 +357,7 @@ async function fetchGeminiNeuralTTS(
 
       for (let offset = 0; offset < directKeys.length; offset++) {
         const cleanKey = directKeys[(startIdx + offset) % directKeys.length];
-        const directUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${cleanKey}`;
+        const directUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(cleanKey)}`;
         try {
           const res = await fetch(directUrl, {
             method: 'POST',
@@ -488,7 +406,6 @@ async function fetchGeminiNeuralTTS(
     throw new Error(`Personal API Keys Error: ${lastDirectErr}`);
   }
 
-  // Server multi-key rotation: jump key slots immediately before waiting!
   let lastProdErr = null;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -511,12 +428,10 @@ async function fetchGeminiNeuralTTS(
       const errMsg = prodData?.error || `HTTP ${prodRes.status}`;
       lastProdErr = new Error(errMsg);
 
-      // If 504 timeout or 5xx, immediately jump to next key slot without 21s wait!
       if (prodRes.status >= 500 && attempt < 2) {
         continue;
       }
 
-      // Only wait 16s if ALL keys returned 429 rate-limit
       if (prodRes.status === 429 && attempt < 2) {
         for (let s = 16; s > 0; s--) {
           if (onCooldown) onCooldown(s);
@@ -1182,7 +1097,6 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [inlineError, setInlineError] = useState('');
 
-  // --- PLAN, FREE WORD METER & SECRET ADMIN PIN (1407) STATE ---
   const [isAdminUnlocked, setIsAdminUnlocked] = useState(() => {
     try {
       return localStorage.getItem('desivoice_admin_vip') === 'true';
@@ -1223,7 +1137,6 @@ export default function App() {
     setTimeout(() => setToast(null), 5000);
   };
 
-  // --- MULTILINGUAL UI & SETTINGS STATE ---
   const [uiLang, setUiLang] = useState(() => {
     try {
       return localStorage.getItem('desivoice_ui_lang') || 'hi';
@@ -1238,7 +1151,6 @@ export default function App() {
       return '';
     }
   });
-  // Default 750 chars prevents Vercel 60s timeout & rotates across 11+ keys smoothly!
   const [chunkSizeLimit, setChunkSizeLimit] = useState(750);
 
   const ui = UI_TEXT[uiLang] || UI_TEXT.hi;
@@ -1293,7 +1205,7 @@ export default function App() {
           totalKeys: data.totalKeys,
           maskedKeys: data.maskedKeys || []
         });
-        showToast(`✅ Vercel Server: ${data.totalKeys} Valid API Keys Active!`, 'success');
+        showToast(`✅ Vercel Server: ${data.totalKeys} API Keys Ready!`, 'success');
       } else {
         setServerKeyStatus({
           ok: false,
@@ -1815,7 +1727,6 @@ export default function App() {
     }
   };
 
-  // --- VOICE CLONING 2.0 ---
   const processCloneAudioSample = (decodedBuffer, sourceLabel) => {
     setCloneSampleBuffer(decodedBuffer);
     setAudioBuffer(decodedBuffer);
@@ -2284,7 +2195,7 @@ export default function App() {
 
   const estimatedChunks = splitStoryIntoChunks(ttsText, chunkSizeLimit).length;
   const currentUiLangObj = UI_LANGUAGES.find((l) => l.id === uiLang) || UI_LANGUAGES[0];
-  const personalKeyCount = (customApiKey.match(/AIza[0-9A-Za-z_-]{33,42}/g) || []).length;
+  const personalKeyCount = extractCleanApiKeys(customApiKey).length;
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex justify-center items-start sm:py-6 font-sans selection:bg-amber-500 selection:text-slate-950">
@@ -2319,7 +2230,7 @@ export default function App() {
                 <h1 className="text-base font-bold tracking-tight text-white flex items-center gap-1.5">
                   DesiVoice AI
                   <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-md font-semibold">
-                    BHARAT 3.1
+                    BHARAT 3.2
                   </span>
                 </h1>
                 <p className="text-[11px] text-slate-400 line-clamp-1">{ui.subtitle}</p>
@@ -3241,7 +3152,7 @@ export default function App() {
                     {serverKeyStatus.ok ? (
                       <div>
                         <div className="font-bold">
-                          ✅ Server Loaded {serverKeyStatus.totalKeys} Valid Gemini Keys!
+                          ✅ Server Loaded {serverKeyStatus.totalKeys} Gemini Keys!
                         </div>
                         <div className="text-[10px] text-slate-300 mt-1">
                           {serverKeyStatus.maskedKeys.join(' • ')}
@@ -3265,7 +3176,7 @@ export default function App() {
                   rows={2}
                   value={customApiKey}
                   onChange={(e) => handleSaveCustomKey(e.target.value)}
-                  placeholder="AIzaKey1, AIzaKey2... (Leave empty to use Vercel Server Keys)"
+                  placeholder="AQ..., AQ... (Leave empty to use Vercel Server Keys)"
                   className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none text-xs text-white resize-y"
                 />
                 {personalKeyCount > 0 && (
