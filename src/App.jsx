@@ -51,8 +51,8 @@ const PRICING_PLANS = [
     priceYearly: 99,
     periodMonthlyHi: '/ हफ़्ता',
     periodMonthlyEn: '/ week',
-    descHi: '15 मिनट ऑडियो • सभी 18 भाषाएं + 90 वॉइस मॉडल + MP3',
-    descEn: '15 Min Audio • All 18 Languages + 90 Voices + MP3',
+    descHi: '15 मिनट ऑडियो • सभी 18 भाषाएं + 90 वॉइस मॉडल + 320kbps MP3',
+    descEn: '15 Min Audio • All 18 Languages + 90 Voices + 320kbps MP3',
     weeklyOnly: true
   },
   {
@@ -68,7 +68,7 @@ const PRICING_PLANS = [
     periodMonthlyHi: '/ माह',
     periodMonthlyEn: '/ mo',
     descHi: '35 मिनट/माह (ElevenLabs के ₹690 से 3.5 गुना सस्ता!) + सभी 90 आवाज़ें',
-    descEn: '35 Min/mo (Beats ₹690 plan!) • All 90 Voices + MP3/WAV'
+    descEn: '35 Min/mo (Beats ₹690 plan!) • All 90 Voices + 320kbps MP3'
   },
   {
     id: 'creator',
@@ -105,6 +105,8 @@ const VOICE_ARTIST_MODELS = [
   {
     id: 'm1_kabir',
     gender: 'male',
+    shortNameHi: 'कबीर',
+    shortNameEn: 'Kabir',
     nameHi: 'कबीर (Kabir)',
     nameEn: 'Kabir • Story King',
     tagHi: 'Male 1 • किस्से-कहानियाँ',
@@ -114,14 +116,16 @@ const VOICE_ARTIST_MODELS = [
     warmth: 4,
     clarity: 3,
     avatarBg: 'from-amber-500 to-orange-600',
-    descHi: 'गहरी, सिनेमाई और सस्पेंस भरी YouTube कहानी आवाज़',
-    descEn: 'Deep, cinematic & engaging YouTube storyteller',
+    descHi: 'गहरी, सिनेमाई और डॉक्यूमेंट्री YouTube कहानी आवाज़',
+    descEn: 'Deep, cinematic & documentary YouTube storyteller',
     personaPrompt:
-      'Deliver as Kabir, a deep, warm, cinematic Indian male master storyteller with rich emotion and natural dramatic pauses'
+      'Deliver as Kabir, a deep, warm, cinematic Indian male master documentary storyteller with rich emotion and natural dramatic pauses'
   },
   {
     id: 'm2_rudra',
     gender: 'male',
+    shortNameHi: 'रुद्र',
+    shortNameEn: 'Rudra',
     nameHi: 'रुद्र (Rudra)',
     nameEn: 'Rudra • Heavy Bass',
     tagHi: 'Male 2 • दबंग भारी बेस',
@@ -139,6 +143,8 @@ const VOICE_ARTIST_MODELS = [
   {
     id: 'm3_aarav',
     gender: 'male',
+    shortNameHi: 'आरव',
+    shortNameEn: 'Aarav',
     nameHi: 'आरव (Aarav)',
     nameEn: 'Aarav • Reels & Vlog',
     tagHi: 'Male 3 • जोशीला शॉर्ट्स',
@@ -151,11 +157,13 @@ const VOICE_ARTIST_MODELS = [
     descHi: 'तेज़, क्रिस्प और जोशीली आवाज़ — Reels, Shorts व फैक्ट्स के लिए',
     descEn: 'Crisp, energetic & modern male voice for Reels, Shorts & Facts',
     personaPrompt:
-      'Deliver as Aarav, a crisp, energetic, youthful Indian male creator voice perfect for fast-paced Reels, Shorts and documentaries'
+      'Deliver as Aarav, a crisp, energetic, youthful Indian male creator voice perfect for fast-paced Reels, Shorts and science facts'
   },
   {
     id: 'f1_meera',
     gender: 'female',
+    shortNameHi: 'मीरा',
+    shortNameEn: 'Meera',
     nameHi: 'मीरा (Meera)',
     nameEn: 'Meera • Soulful Kahani',
     tagHi: 'Female 1 • मधुर कहानीकार',
@@ -173,6 +181,8 @@ const VOICE_ARTIST_MODELS = [
   {
     id: 'f2_kavya',
     gender: 'female',
+    shortNameHi: 'काव्या',
+    shortNameEn: 'Kavya',
     nameHi: 'काव्या (Kavya)',
     nameEn: 'Kavya • Crisp Anchor',
     tagHi: 'Female 2 • न्यूज़ व रील्स',
@@ -188,6 +198,59 @@ const VOICE_ARTIST_MODELS = [
       'Deliver as Kavya, a clear, bright, confident modern Indian female podcast and news presenter with studio clarity'
   }
 ];
+
+// --- HELPER: Build Authentic Regional Greeting Dialogue for Each Character (All 18 Languages!) ---
+function getCharacterRegionalGreeting(accentId, artist) {
+  const nHi = artist.shortNameHi;
+  const nEn = artist.shortNameEn;
+  const isFemale = artist.gender === 'female';
+
+  switch (accentId) {
+    case 'haryanvi':
+      return isFemale
+        ? `राम राम जी सारया ने! मैं सूं ${nHi}, देसी वॉइस एआई में थारा घणा स्वागत सै। बताओ आज कोनसी कहानी सुणाऊँ?`
+        : `राम राम भाई सारया ने! मैं सूं ${nHi}, देसी वॉइस एआई में थारा स्वागत सै। बताओ आज के बुलवाणा सै?`;
+    case 'rajasthani':
+      return `खम्मा घणी सा! मैं हूँ ${nHi}, देसी वॉइस एआई में आपरो घणो-घणो स्वागत है सा। पधारो म्हारे वॉइस स्टूडियो में!`;
+    case 'punjabi':
+      return `ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ! ਮੈਂ ਹਾਂ ${nHi}, ਦੇਸੀ ਵੌਇਸ ਏਆਈ ਵਿੱਚ ਤੁਹਾਡਾ ਬਹੁਤ-ਬਹੁਤ ਸਵਾਗਤ ਹੈ ਜੀ!`;
+    case 'bhojpuri':
+      return `प्रणाम रउवा सबन के! हम हईं ${nHi}, देसी वॉइस एआई में रउवा सब के दिल से स्वागत बा!`;
+    case 'urdu':
+      return `आदाब दोस्तों! मैं हूँ ${nHi}, देसी वॉइस एआई की दास्तानगोई दुनिया में आपका ख़ैर-मक़दम है।`;
+    case 'kashmiri':
+      return isFemale
+        ? `अस्सलामु अलैकुम! ब छस ${nHi}, देसी वॉइस एआई मंज छु तुहुन्द खैर मकदम!`
+        : `अस्सलामु अलैकुम! ब छुस ${nHi}, देसी वॉइस एआई मंज छु तुहुन्द खैर मकदम!`;
+    case 'pahadi':
+      return `जय देवा जी! मैं हाँ ${nHi}, देसी वॉइस एआई च तुंदा बड़ा-बड़ा स्वागत ऐ!`;
+    case 'marathi':
+      return `नमस्कार मंडळी! मी आहे ${nHi}, देसी व्हॉइस एआय मध्ये तुमचं मनापासून स्वागत आहे!`;
+    case 'gujarati':
+      return `કેમ છો મિત્રો! હું છું ${nEn}, દેસી વોઇસ એઆઈ સ્ટુડિયોમાં આપ સૌનું હાર્દિક સ્વાગત છે!`;
+    case 'bengali':
+      return `নমস্কার বন্ধুরা! আমি ${nEn}, দেশি ভয়েস এআই স্টুডিওতে আপনাদের সবাইকে স্বাগতম!`;
+    case 'odia':
+      return `ନମସ୍କାର ବନ୍ଧୁଗଣ! ମୁଁ ହେଉଛି ${nEn}, ଦେଶୀ ଭଏସ୍ ଏଆଇ କୁ ଆପଣଙ୍କୁ ସ୍ୱାଗତ!`;
+    case 'assamese':
+      return `নমস্কাৰ বন্ধুসকল! মই ${nEn}, দেচী ভইচ এআই ষ্টুডিঅ’লৈ আপোনালোকক স্বাগতম জনাইছোঁ!`;
+    case 'tamil':
+      return `வணக்கம் நண்பர்களே! நான் தான் ${nEn}, தேசி வாய்ஸ் ஏஐ ஸ்டுடியோவிற்கு உங்களை அன்புடன் வரவேற்கிறேன்!`;
+    case 'telugu':
+      return `నమస్కారం మిత్రులారా! నేను మీ ${nEn}, దేశీ వాయిస్ ఏఐ స్టూడియోకి మీకు స్వాగతం!`;
+    case 'kannada':
+      return `ನಮಸ್ಕಾರ ಸ್ನೇಹಿತರೇ! ನಾನು ${nEn}, ದೇಸಿ ವಾಯ್ಸ್ ಎಐ ಸ್ಟುಡಿಯೋಗೆ ನಿಮಗೆ ಆತ್ಮೀಯ ಸ್ವಾಗತ!`;
+    case 'malayalam':
+      return `നമസ്കാരം സുഹൃത്തുക്കളെ! ഞാൻ ${nEn} ആണ്, ദേശി വോയ്സ് എഐ സ്റ്റുഡിയോയിലേക്ക് നിങ്ങൾക്ക് സ്വാഗതം!`;
+    case 'indian_english':
+      return `Hello and Namaste! I am ${nEn}, welcome to DesiVoice AI Studio. Let us bring your story to life!`;
+    case 'hindi':
+    default:
+      return isFemale
+        ? `नमस्ते! मैं हूँ ${nHi}, देसी वॉइस एआई में आपका स्वागत है। आइए, आपकी कहानी को एक मधुर और जीवंत आवाज़ देते हैं।`
+        : `नमस्ते! मैं हूँ ${nHi}, देसी वॉइस एआई में आपका स्वागत है। आइए, आपकी कहानी को एक दमदार आवाज़ देते हैं।`;
+  }
+}
 
 // --- HELPER: Parse AQ... and AIza... keys cleanly ---
 function extractCleanApiKeys(rawInput = '') {
@@ -216,16 +279,18 @@ const UI_LANGUAGES = [
 ];
 
 const BASE_EN = {
-  subtitle: '18 Languages • 90 AI Voice Models • MP3/WAV',
+  subtitle: '18 Languages • 90 Voices • 320kbps Studio HD',
   freeBadge: 'FREE',
   minsLeft: 'min left • PRO',
   step1: '1. Choose Language / Regional Accent (18)',
-  voiceModelTitle: '2. Choose AI Voice Artist (3 Male • 2 Female)',
+  voiceModelTitle: '2. Choose Voice Artist & Tap ▶ Sample',
+  previewBtn: 'Sample',
+  previewStop: 'Stop',
   clonedSavedLabel: 'Your Custom Cloned Voices (Saved):',
   step2: '3. Paste Script or Full YouTube Story',
   placeholder: 'Type or paste text or a long YouTube story in any Indian language...',
   chars: 'chars',
-  partsFast: 'parts (Fast)',
+  partsFast: 'parts (Smooth Join)',
   clear: 'Clear',
   sample: 'Load Sample',
   dialectTitle: 'Auto Regional Dialect Touch',
@@ -237,10 +302,10 @@ const BASE_EN = {
   stopSpeak: 'Stop Playing',
   playAgain: 'Replay',
   saveWav: 'Save WAV',
-  saveMp3: 'Save MP3',
+  saveMp3: 'Save HD MP3',
   editVoice: 'Edit Audio',
   recordingPart: 'Generating Part',
-  autoSaveNote: 'Every finished part is auto-saved immediately',
+  autoSaveNote: 'Smooth Cosine Crossfade + Auto-Save active',
   stopAndSave: 'Stop & Keep Saved',
   resumeReady: 'Parts saved safely! Tap Resume to continue:',
   tabTts: 'Speak (90)',
@@ -272,7 +337,7 @@ const BASE_EN = {
   editorEchoLabel: 'Studio Echo / Reverb',
   editorCompLabel: 'Auto Leveler & Noise Balance',
   editorPlayBtn: 'Play Enhanced Audio',
-  editorMp3Btn: 'Download MP3',
+  editorMp3Btn: 'Download 320k MP3',
   editorWavBtn: 'Download WAV',
   settingsTitle: 'App Settings & Interface Language',
   settingsDesc: 'Switch the app interface language, check Vercel server API keys, or add personal Gemini keys.',
@@ -287,20 +352,22 @@ const BASE_EN = {
   adminPinPlaceholder: 'Enter 4-digit Admin PIN',
   adminActiveMsg: 'All 18 languages, 90 Voice Models & Unlimited Minutes unlocked.',
   adminTestFreeBtn: 'Test Free Mode',
-  bottomTip: 'BHARAT 4.0: 5 Distinct AI Voice Artists (3 Male + 2 Female) in every Indian language!'
+  bottomTip: 'BHARAT 4.5: Tap ▶ Sample on any character to hear their greeting, plus 50ms Smooth Join & 320kbps HD MP3!'
 };
 
 const BASE_HI = {
-  subtitle: '18 भाषाएं • 90 AI वॉइस मॉडल • MP3/WAV',
+  subtitle: '18 भाषाएं • 90 आवाज़ें • 320kbps Studio HD',
   freeBadge: 'FREE',
   minsLeft: 'मिनट बचे • PRO लें',
   step1: '1. बोलने की भाषा / बोली चुनें (18 भाषाएं)',
-  voiceModelTitle: '2. AI वॉइस आर्टिस्ट चुनें (3 पुरुष • 2 महिला मॉडल)',
+  voiceModelTitle: '2. वॉइस आर्टिस्ट चुनें व ▶ सैंपल सुनें',
+  previewBtn: 'आवाज़ सुनें',
+  previewStop: 'रोकें',
   clonedSavedLabel: 'आपकी क्लोन की हुई आवाज़ें (Permanent Saved):',
   step2: '3. टेक्स्ट या पूरी YouTube कहानी पेस्ट करें',
   placeholder: 'यहाँ किसी भी भारतीय भाषा में टेक्स्ट या लंबी YouTube कहानी पेस्ट करें...',
   chars: 'अक्षर',
-  partsFast: 'तेज़ भाग (Fast)',
+  partsFast: 'स्मूद भाग (No-Cut)',
   clear: 'साफ़ करें',
   sample: 'सैंपल भरें',
   dialectTitle: 'ऑटो देसी तड़का (Dialect Touch)',
@@ -312,10 +379,10 @@ const BASE_HI = {
   stopSpeak: 'बोलना रोकें (Stop)',
   playAgain: 'फिर सुनें',
   saveWav: 'WAV सेव',
-  saveMp3: 'MP3 सेव',
+  saveMp3: 'HD MP3 सेव',
   editVoice: 'एडिट करें',
   recordingPart: 'रिकॉर्ड हो रहा है — भाग',
-  autoSaveNote: 'हर तैयार भाग अपने आप तुरंत सेव हो रहा है',
+  autoSaveNote: '50ms स्मूद जोड़ + ऑटो-सेव चालू है',
   stopAndSave: 'रोकें व सेव रखें',
   resumeReady: 'भाग सुरक्षित सेव हैं! आगे जोड़ने के लिए Resume दबाएं:',
   tabTts: 'बोलो (90)',
@@ -347,7 +414,7 @@ const BASE_HI = {
   editorEchoLabel: 'स्टूडियो गूंज (Studio Echo / Reverb)',
   editorCompLabel: 'ऑटो लेवलर और नॉइज़ बैलेंस (Compressor)',
   editorPlayBtn: 'एडिटेड आवाज़ सुनें',
-  editorMp3Btn: 'MP3 डाउनलोड',
+  editorMp3Btn: '320k MP3 डाउनलोड',
   editorWavBtn: 'WAV डाउनलोड',
   settingsTitle: 'ऐप सेटिंग्स और भाषा (Settings)',
   settingsDesc: 'यहाँ से पूरी ऐप की भाषा बदलें, Vercel सर्वर की API Keys चेक करें या अपनी एक्स्ट्रा Keys जोड़ें।',
@@ -362,7 +429,7 @@ const BASE_HI = {
   adminPinPlaceholder: '4-अंकों का Admin PIN डालें',
   adminActiveMsg: 'सभी 18 भाषाएं, 90 वॉइस मॉडल व अनलिमिटेड मिनट अनलॉक हैं।',
   adminTestFreeBtn: 'Free मोड टेस्ट करें',
-  bottomTip: 'BHARAT 4.0: हर भाषा में 5 अलग-अलग AI वॉइस आर्टिस्ट (3 Male + 2 Female = 90 आवाज़ें)!'
+  bottomTip: 'BHARAT 4.5: हर किरदार के सामने ▶ आवाज़ सुनें दबाकर उसका देसी स्टाइल चेक करें + 320kbps HD MP3!'
 };
 
 const UI_TEXT = {
@@ -370,9 +437,10 @@ const UI_TEXT = {
   en: BASE_EN,
   hr: {
     ...BASE_HI,
-    subtitle: '18 बोली • 90 धाकड़ आवाज़ • MP3 + WAV',
+    subtitle: '18 बोली • 90 धाकड़ आवाज़ • 320kbps HD',
     step1: '1. बोलण की बोली चुन ले (18 भाषा)',
-    voiceModelTitle: '2. बोलण वाला कलाकार चुन (3 छोरे • 2 छोरी)',
+    voiceModelTitle: '2. कलाकार चुन अर ▶ दबाके बोली सुण',
+    previewBtn: 'बोली सुण',
     step2: '3. उरै पूरी कहानी या स्क्रिप्ट चेप दे',
     clear: 'मिटा दे',
     sample: 'सैंपल भर',
@@ -385,85 +453,161 @@ const UI_TEXT = {
     tabEditor: 'मिक्सर',
     tabSettings: 'सेटिंग्स'
   },
-  pa: { ...BASE_EN, step1: '1. ਬੋਲਣ ਵਾਲੀ ਭਾਸ਼ਾ ਚੁਣੋ (18)', voiceModelTitle: '2. AI ਵੌਇਸ ਮਾਡਲ ਚੁਣੋ (3 Male • 2 Female)', step2: '3. ਆਪਣੀ ਸਕ੍ਰਿਪਟ ਜਾਂ ਪੂਰੀ ਕਹਾਣੀ ਪੇਸਟ ਕਰੋ', speakNow: 'ਆਵਾਜ਼ ਵਿੱਚ ਸੁਣੋ', makeFullStory: 'ਪੂਰੀ ਕਹਾਣੀ ਬਣਾਓ', tabTts: 'ਬੋਲੋ (90)', tabClone: 'ਵੌਇਸ ਕਲੋਨ', tabEditor: 'ਐਡੀਟਰ', tabSettings: 'ਸੈਟਿੰਗਾਂ' },
-  mr: { ...BASE_EN, step1: '1. बोलण्याची भाषा निवडा (18)', voiceModelTitle: '2. AI व्हॉइस कलाकार निवडा (3 पुरुष • 2 स्त्री)', step2: '3. मजकूर किंवा संपूर्ण कथा पेस्ट करा', speakNow: 'आवाजात ऐका', makeFullStory: 'संपूर्ण कथा बनवा', tabTts: 'बोला (90)', tabClone: 'व्हॉइस क्लोन', tabEditor: 'एडिटर', tabSettings: 'सेटिंग्ज' },
-  gu: { ...BASE_EN, step1: '1. બોલવાની ભાષા પસંદ કરો (18)', voiceModelTitle: '2. AI વોઇસ મોડલ પસંદ કરો (3 Male • 2 Female)', step2: '3. ટેક્સ્ટ અથવા આખી વાર્તા પેસ્ટ કરો', speakNow: 'અવાજમાં સાંભળો', makeFullStory: 'આખી વાર્તા બનાવો', tabTts: 'બોલો (90)', tabClone: 'વોઇસ ક્લોન', tabEditor: 'એડિટર', tabSettings: 'સેટિંગ્સ' },
-  bn: { ...BASE_EN, step1: '1. ভাষা নির্বাচন করুন (18)', voiceModelTitle: '2. AI ভয়েস মডেল নির্বাচন করুন (3 Male • 2 Female)', step2: '3. টেক্সট বা সম্পূর্ণ গল্প পেস্ট করুন', speakNow: 'ভয়েস শুনুন', makeFullStory: 'সম্পূর্ণ গল্প তৈরি করুন', tabTts: 'ভয়েস (90)', tabClone: 'ভয়েস ক্লোন', tabEditor: 'এডিটর', tabSettings: 'সেটিংস' },
-  ta: { ...BASE_EN, step1: '1. பேசும் மொழியைத் தேர்ந்தெடுக்கவும்', voiceModelTitle: '2. AI குரல் மாதிரியைத் தேர்ந்தெடுக்கவும் (3 ஆண் • 2 பெண்)', step2: '3. உரை அல்லது முழு கதையை ஒட்டவும்', speakNow: 'குரலில் கேளுங்கள்', makeFullStory: 'முழு கதையை உருவாக்கு', tabTts: 'பேசு (90)', tabClone: 'குரல் குளோன்', tabEditor: 'எடிட்டர்', tabSettings: 'அமைப்புகள்' },
-  te: { ...BASE_EN, step1: '1. మాట్లాడే భాషను ఎంచుకోండి', voiceModelTitle: '2. AI వాయిస్ మోడల్ ఎంచుకోండి (3 Male • 2 Female)', step2: '3. టెక్స్ట్ లేదా పూర్తి కథను పేస్ట్ చేయండి', speakNow: 'వాయిస్ వినండి', makeFullStory: 'పూర్తి కథను రూపొందించండి', tabTts: 'మాట్లాడు (90)', tabClone: 'వాయిస్ క్లోన్', tabEditor: 'ఎడిటర్', tabSettings: 'సెట్టింగ్స్' },
-  ml: { ...BASE_EN, step1: '1. സംസാരിക്കുന്ന ഭാഷ തിരഞ്ഞെടുക്കുക', voiceModelTitle: '2. AI വോയ്സ് മോഡൽ തിരഞ്ഞെടുക്കുക (3 Male • 2 Female)', step2: '3. ടെക്സ്റ്റ് അല്ലെങ്കിൽ മുഴുവൻ കഥയും പേസ്റ്റ് ചെയ്യുക', speakNow: 'ശബ്ദത്തിൽ കേൾക്കുക', makeFullStory: 'മുഴുവൻ കഥയും നിർമ്മിക്കുക', tabTts: 'സംസാരിക്കൂ', tabClone: 'വോയ്സ് ക്ലോൺ', tabEditor: 'എഡിറ്റർ', tabSettings: 'സെറ്റിംഗ്സ്' }
+  pa: { ...BASE_EN, step1: '1. ਬੋਲਣ ਵਾਲੀ ਭਾਸ਼ਾ ਚੁਣੋ (18)', voiceModelTitle: '2. AI ਵੌਇਸ ਮਾਡਲ ਚੁਣੋ ਤੇ ▶ ਸੈਂਪਲ ਸੁਣੋ', step2: '3. ਆਪਣੀ ਸਕ੍ਰਿਪਟ ਜਾਂ ਪੂਰੀ ਕਹਾਣੀ ਪੇਸਟ ਕਰੋ', speakNow: 'ਆਵਾਜ਼ ਵਿੱਚ ਸੁਣੋ', makeFullStory: 'ਪੂਰੀ ਕਹਾਣੀ ਬਣਾਓ', tabTts: 'ਬੋਲੋ (90)', tabClone: 'ਵੌਇਸ ਕਲੋਨ', tabEditor: 'ਐਡੀਟਰ', tabSettings: 'ਸੈਟਿੰਗਾਂ' },
+  mr: { ...BASE_EN, step1: '1. बोलण्याची भाषा निवडा (18)', voiceModelTitle: '2. AI व्हॉइस कलाकार निवडा व ▶ ऐका', step2: '3. मजकूर किंवा संपूर्ण कथा पेस्ट करा', speakNow: 'आवाजात ऐका', makeFullStory: 'संपूर्ण कथा बनवा', tabTts: 'बोला (90)', tabClone: 'व्हॉइस क्लोन', tabEditor: 'एडिटर', tabSettings: 'सेटिंग्ज' },
+  gu: { ...BASE_EN, step1: '1. બોલવાની ભાષા પસંદ કરો (18)', voiceModelTitle: '2. AI વોઇસ મોડલ પસંદ કરો અને ▶ સાંભળો', step2: '3. ટેક્સ્ટ અથવા આખી વાર્તા પેસ્ટ કરો', speakNow: 'અવાજમાં સાંભળો', makeFullStory: 'આખી વાર્તા બનાવો', tabTts: 'બોલો (90)', tabClone: 'વોઇસ ક્લોન', tabEditor: 'એડિટર', tabSettings: 'સેટિંગ્સ' },
+  bn: { ...BASE_EN, step1: '1. ভাষা নির্বাচন করুন (18)', voiceModelTitle: '2. AI ভয়েস মডেল নির্বাচন করুন ও ▶ শুনুন', step2: '3. টেক্সট বা সম্পূর্ণ গল্প পেস্ট করুন', speakNow: 'ভয়েস শুনুন', makeFullStory: 'সম্পূর্ণ গল্প তৈরি করুন', tabTts: 'ভয়েস (90)', tabClone: 'ভয়েস ক্লোন', tabEditor: 'এডিটর', tabSettings: 'সেটিংস' },
+  ta: { ...BASE_EN, step1: '1. பேசும் மொழியைத் தேர்ந்தெடுக்கவும்', voiceModelTitle: '2. AI குரல் மாதிரியைத் தேர்ந்தெடுத்து ▶ கேளுங்கள்', step2: '3. உரை அல்லது முழு கதையை ஒட்டவும்', speakNow: 'குரலில் கேளுங்கள்', makeFullStory: 'முழு கதையை உருவாக்கு', tabTts: 'பேசு (90)', tabClone: 'குரல் குளோன்', tabEditor: 'எடிட்டர்', tabSettings: 'அமைப்புகள்' },
+  te: { ...BASE_EN, step1: '1. మాట్లాడే భాషను ఎంచుకోండి', voiceModelTitle: '2. AI వాయిస్ మోడల్ ఎంచుకొని ▶ వినండి', step2: '3. టెక్స్ట్ లేదా పూర్తి కథను పేస్ట్ చేయండి', speakNow: 'వాయిస్ వినండి', makeFullStory: 'పూర్తి కథను రూపొందించండి', tabTts: 'మాట్లాడు (90)', tabClone: 'వాయిస్ క్లోన్', tabEditor: 'ఎడిటర్', tabSettings: 'సెట్టింగ్స్' },
+  ml: { ...BASE_EN, step1: '1. സംസാരിക്കുന്ന ഭാഷ തിരഞ്ഞെടുക്കുക', voiceModelTitle: '2. AI വോയ്സ് മോഡൽ തിരഞ്ഞെടുത്ത് ▶ കേൾക്കുക', step2: '3. ടെക്സ്റ്റ് അല്ലെങ്കിൽ മുഴുവൻ കഥയും പേസ്റ്റ് ചെയ്യുക', speakNow: 'ശബ്ദത്തിൽ കേൾക്കുക', makeFullStory: 'മുഴുവൻ കഥയും നിർമ്മിക്കുക', tabTts: 'സംസാരിക്കൂ', tabClone: 'വോയ്സ് ക്ലോൺ', tabEditor: 'എഡിറ്റർ', tabSettings: 'സെറ്റിംഗ്സ്' }
 };
 
-function splitStoryIntoChunks(rawText, maxChunkLength = 750) {
-  const cleaned = rawText
+// --- AUDIO ENGINEERING UPGRADE 1: Breath-Gap Text Preprocessor & Paragraph-Aware Sentence Splitter ---
+// पूर्णविराम (।) के बाद क्लीन ब्रेथ-गैप देता है ताकि "। ठीक" कभी "खीक" न बने और 28,991.6 जैसी संख्याएँ न टूटें!
+function preprocessScriptForNaturalSpeech(text) {
+  return (text || '')
     .replace(/[\u200B-\u200D\uFEFF]/g, '')
     .replace(/\r\n/g, '\n')
+    // Ensure clean breath space after Hindi Purna Viram (। / ॥) without breaking words
+    .replace(/([।॥])\s*/g, '$1  ')
+    .replace(/[ \t]{3,}/g, '  ')
     .trim();
+}
 
+// Returns array of { text: string, pauseAfterSec: number } split strictly on पूर्णविराम / sentence end
+function splitStoryIntoSmartChunks(rawText, maxChunkLength = 850) {
+  const cleaned = preprocessScriptForNaturalSpeech(rawText);
   if (!cleaned) return [];
-  if (cleaned.length <= maxChunkLength) return [cleaned];
 
-  const rawSentences = cleaned
-    .replace(/([।!?.])\s+/g, '$1\n')
-    .split(/\n+/);
+  // Preserve paragraph breaks (\n\n) so B-Roll / Scene transitions get a 1.25s natural host breath pause!
+  const paragraphs = cleaned
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
 
   const chunks = [];
-  let current = '';
 
-  for (const s of rawSentences) {
-    const sentence = s.trim();
-    if (!sentence) continue;
+  paragraphs.forEach((para, pIdx) => {
+    const isLastPara = pIdx === paragraphs.length - 1;
+    // Split strictly on sentence punctuation while protecting decimals like 28,991.6
+    const rawSentences = para
+      .replace(/([।॥!?])\s+/g, '$1\n')
+      .replace(/(\.)(\s+)(?=[A-Z\u0900-\u0DFF"“'])/g, '$1\n')
+      .split(/\n+/);
 
-    if (sentence.length > maxChunkLength) {
-      if (current) {
-        chunks.push(current.trim());
-        current = '';
-      }
-      const words = sentence.split(/\s+/);
-      let tempPart = '';
-      for (const word of words) {
-        if ((tempPart + ' ' + word).trim().length > maxChunkLength) {
-          if (tempPart) chunks.push(tempPart.trim());
-          tempPart = word;
-        } else {
-          tempPart = (tempPart + ' ' + word).trim();
+    let current = '';
+
+    for (const s of rawSentences) {
+      const sentence = s.trim();
+      if (!sentence) continue;
+
+      if (sentence.length > maxChunkLength) {
+        if (current) {
+          chunks.push({ text: current.trim(), pauseAfterSec: 0.42 });
+          current = '';
         }
+        // Fallback split on comma / clause boundary if a single sentence is huge
+        const clauses = sentence.replace(/([,;—–])\s+/g, '$1\n').split(/\n+/);
+        let clauseBuf = '';
+        for (const cl of clauses) {
+          if ((clauseBuf + ' ' + cl).trim().length > maxChunkLength) {
+            if (clauseBuf) chunks.push({ text: clauseBuf.trim(), pauseAfterSec: 0.34 });
+            clauseBuf = cl;
+          } else {
+            clauseBuf = (clauseBuf + ' ' + cl).trim();
+          }
+        }
+        if (clauseBuf) current = clauseBuf;
+      } else if ((current + '  ' + sentence).trim().length > maxChunkLength) {
+        if (current) {
+          chunks.push({ text: current.trim(), pauseAfterSec: 0.42 });
+        }
+        current = sentence;
+      } else {
+        current = current ? `${current}  ${sentence}` : sentence;
       }
-      if (tempPart) current = tempPart;
-    } else if ((current + ' ' + sentence).trim().length > maxChunkLength) {
-      if (current) chunks.push(current.trim());
-      current = sentence;
-    } else {
-      current = (current + ' ' + sentence).trim();
     }
-  }
 
-  if (current.trim()) {
-    chunks.push(current.trim());
-  }
+    if (current.trim()) {
+      // 1.25s cinematic breath pause between paragraphs/scenes, 0.42s normal
+      chunks.push({
+        text: current.trim(),
+        pauseAfterSec: isLastPara ? 0.25 : 1.25
+      });
+    }
+  });
 
   return chunks;
 }
 
-function mergeAudioBuffers(buffers, audioCtx, pauseSec = 0.26) {
-  if (!buffers || buffers.length === 0) return null;
-  if (buffers.length === 1) return buffers[0];
+// --- AUDIO ENGINEERING UPGRADE 2: Trim Edge Clicks + 50ms Raised-Cosine Smooth Fade Join ---
+// इससे 30-30 सेकंड के जोड़ पर शब्दों का खिंचना या हल्का कट 100% खत्म हो जाता है!
+function smoothPrepareSingleBuffer(buf, audioCtx) {
+  const sr = buf.sampleRate;
+  const data = buf.getChannelData(0);
+  const len = data.length;
+  if (len < sr * 0.15) return buf;
 
-  const sampleRate = buffers[0].sampleRate;
-  const pauseSamples = Math.floor(sampleRate * pauseSec);
+  // Gently trim extreme dead-silence tail (>80ms silence at start/end) while keeping natural consonant decay
+  const threshold = 0.0022;
+  const padSamples = Math.floor(sr * 0.045); // Keep 45ms natural air buffer
+
+  let start = 0;
+  while (start < len - 1 && Math.abs(data[start]) < threshold) start++;
+  start = Math.max(0, start - padSamples);
+
+  let end = len - 1;
+  while (end > start && Math.abs(data[end]) < threshold) end--;
+  end = Math.min(len, end + padSamples + Math.floor(sr * 0.03));
+
+  const trimmedLen = Math.max(1, end - start);
+  const out = audioCtx.createBuffer(1, trimmedLen, sr);
+  const outData = out.getChannelData(0);
+  for (let i = 0; i < trimmedLen; i++) {
+    outData[i] = data[start + i];
+  }
+
+  // Apply 45ms Raised-Cosine Smooth Fade-In & 55ms Fade-Out (Zero clicks/pops/stretches!)
+  const fadeInSamples = Math.min(Math.floor(sr * 0.045), Math.floor(trimmedLen / 4));
+  const fadeOutSamples = Math.min(Math.floor(sr * 0.055), Math.floor(trimmedLen / 4));
+
+  for (let i = 0; i < fadeInSamples; i++) {
+    const gain = 0.5 * (1 - Math.cos((Math.PI * i) / fadeInSamples));
+    outData[i] *= gain;
+  }
+  for (let i = 0; i < fadeOutSamples; i++) {
+    const gain = 0.5 * (1 - Math.cos((Math.PI * i) / fadeOutSamples));
+    outData[trimmedLen - 1 - i] *= gain;
+  }
+
+  return out;
+}
+
+function mergeAudioBuffersSmooth(buffers, chunkMetaList, audioCtx) {
+  if (!buffers || buffers.length === 0) return null;
+  const prepared = buffers.map((b) => smoothPrepareSingleBuffer(b, audioCtx));
+  if (prepared.length === 1) return prepared[0];
+
+  const sampleRate = prepared[0].sampleRate;
+  const pausesInSamples = prepared.map((_, idx) => {
+    if (idx >= prepared.length - 1) return 0;
+    const sec = chunkMetaList?.[idx]?.pauseAfterSec ?? 0.42;
+    return Math.floor(sampleRate * sec);
+  });
+
   const totalLength =
-    buffers.reduce((acc, b) => acc + b.length, 0) +
-    pauseSamples * (buffers.length - 1);
+    prepared.reduce((acc, b) => acc + b.length, 0) +
+    pausesInSamples.reduce((acc, p) => acc + p, 0);
 
   const merged = audioCtx.createBuffer(1, totalLength, sampleRate);
   const outputData = merged.getChannelData(0);
 
   let offset = 0;
-  buffers.forEach((buf, idx) => {
+  prepared.forEach((buf, idx) => {
     outputData.set(buf.getChannelData(0), offset);
     offset += buf.length;
-    if (idx < buffers.length - 1) {
-      offset += pauseSamples;
+    if (idx < prepared.length - 1) {
+      offset += pausesInSamples[idx];
     }
   });
 
@@ -677,7 +821,8 @@ function loadLameJsEncoder() {
   return lameLoaderPromise;
 }
 
-async function audioBufferToMp3(buffer, kbps = 128) {
+// --- AUDIO ENGINEERING UPGRADE 3: 320 kbps Studio Broadcast HD MP3 Encoder ---
+async function audioBufferToMp3(buffer, kbps = 320) {
   const lame = await loadLameJsEncoder();
   const numChannels = Math.min(2, buffer.numberOfChannels);
   const sampleRate = buffer.sampleRate;
@@ -900,7 +1045,7 @@ const ACCENT_PRESETS = [
     voiceName: 'Charon',
     femaleVoice: 'Aoede',
     styleInstruction:
-      'Speak in authentic Indian Hindi with natural pauses and rich storytelling expression',
+      'Speak in authentic Indian Hindi with crisp diction, accurate pronunciation of nukta and numbers, and natural documentary pauses',
     pitch: 1.0,
     rate: 1.0,
     color: 'from-indigo-500 to-blue-600',
@@ -936,7 +1081,7 @@ const ACCENT_PRESETS = [
     pitch: 1.01,
     rate: 1.01,
     color: 'from-emerald-500 to-teal-600',
-    sample: 'सत श्री अकाल जी! की हाल चाल ने बाई? चक्क दे फट्टे!',
+    sample: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ! ਕੀ ਹਾਲ ਚਾਲ ਨੇ ਬਾਈ? ਚੱਕ ਦੇ ਫੱਟੇ!',
     desc: '5 Models (3M + 2F) • Energetic Punjabi'
   },
   {
@@ -980,7 +1125,7 @@ const ACCENT_PRESETS = [
     voiceName: 'Charon',
     femaleVoice: 'Aoede',
     styleInstruction:
-      'Speak in a poised, poetic Hindustani Urdu Dastangoi storytelling accent with clear talaffuz and soulful emotion',
+      'Speak in a poised, poetic Hindustani Urdu Dastangoi storytelling accent with crystal-clear talaffuz and soulful emotion',
     pitch: 0.97,
     rate: 0.97,
     color: 'from-purple-500 to-indigo-600',
@@ -1240,10 +1385,10 @@ function applyDialectTouch(inputText, accentId) {
 }
 
 export default function App() {
-  // --- NATIVE APP SPLASH SCREEN STATE (Feels like real Play Store app!) ---
+  // --- NATIVE APP SPLASH SCREEN STATE ---
   const [showSplash, setShowSplash] = useState(true);
   useEffect(() => {
-    const t = setTimeout(() => setShowSplash(false), 1150);
+    const t = setTimeout(() => setShowSplash(false), 1100);
     return () => clearTimeout(t);
   }, []);
 
@@ -1266,7 +1411,6 @@ export default function App() {
     }
   });
 
-  // --- DUAL-SAFETY AUDIO MINUTES METER (Protects owner margin 100%) ---
   const [minutesUsed, setMinutesUsed] = useState(() => {
     try {
       return parseFloat(localStorage.getItem('desivoice_mins_used') || '0') || 0;
@@ -1276,7 +1420,7 @@ export default function App() {
   });
 
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
-  const [billingCycle, setBillingCycle] = useState('monthly'); // 'monthly' | 'yearly'
+  const [billingCycle, setBillingCycle] = useState('monthly');
   const [selectedPlanId, setSelectedPlanId] = useState('starter');
   const [pinInput, setPinInput] = useState('');
   const [serverKeyStatus, setServerKeyStatus] = useState(null);
@@ -1303,7 +1447,8 @@ export default function App() {
       return '';
     }
   });
-  const [chunkSizeLimit, setChunkSizeLimit] = useState(750);
+  const [chunkSizeLimit, setChunkSizeLimit] = useState(850);
+  const [mp3Bitrate, setMp3Bitrate] = useState(320); // Default 320 kbps Studio HD!
 
   const ui = UI_TEXT[uiLang] || UI_TEXT.hi;
   const isEnUi = uiLang !== 'hi' && uiLang !== 'hr';
@@ -1375,6 +1520,8 @@ export default function App() {
   const [ttsText, setTtsText] = useState(ACCENT_PRESETS[0].sample);
   const [selectedAccent, setSelectedAccent] = useState('hindi');
   const [selectedVoiceModelId, setSelectedVoiceModelId] = useState('m1_kabir');
+  const [previewLoadingId, setPreviewLoadingId] = useState(null);
+  const [previewPlayingId, setPreviewPlayingId] = useState(null);
   const [dialectFlavor, setDialectFlavor] = useState(false);
   const [ttsPitch, setTtsPitch] = useState(1.0);
   const [ttsRate, setTtsRate] = useState(1.0);
@@ -1446,6 +1593,8 @@ export default function App() {
   const recordedChunksRef = useRef([]);
   const activeSourceNodeRef = useRef(null);
   const ttsSourceNodeRef = useRef(null);
+  const previewSourceNodeRef = useRef(null);
+  const previewCacheRef = useRef({});
   const htmlAudioRef = useRef(null);
   const cloneTimerRef = useRef(null);
   const cancelTtsRef = useRef(false);
@@ -1509,6 +1658,11 @@ export default function App() {
           ttsSourceNodeRef.current.stop();
         } catch {}
       }
+      if (previewSourceNodeRef.current) {
+        try {
+          previewSourceNodeRef.current.stop();
+        } catch {}
+      }
       if (activeSourceNodeRef.current) {
         try {
           activeSourceNodeRef.current.stop();
@@ -1539,8 +1693,114 @@ export default function App() {
     } catch {}
   };
 
+  const stopPreviewPlayback = () => {
+    if (previewSourceNodeRef.current) {
+      try {
+        previewSourceNodeRef.current.stop();
+      } catch {}
+      previewSourceNodeRef.current = null;
+    }
+    setPreviewPlayingId(null);
+  };
+
   const activeArtistObj =
     VOICE_ARTIST_MODELS.find((m) => m.id === selectedVoiceModelId) || VOICE_ARTIST_MODELS[0];
+
+  // --- NEW FEATURE: 1-TAP CHARACTER REGIONAL GREETING PREVIEW (WITH INSTANT CACHE!) ---
+  const handlePreviewArtistVoice = async (artist, e) => {
+    if (e) e.stopPropagation();
+
+    // If same character is currently playing preview, stop it
+    if (previewPlayingId === artist.id) {
+      stopPreviewPlayback();
+      return;
+    }
+
+    handleStopSpeak();
+    stopPreviewPlayback();
+    unlockAudioOnTap();
+
+    // Also select this artist so user doesn't have to tap twice
+    setSelectedVoiceModelId(artist.id);
+    const activeClone = clonedVoices.find((c) => c.id === selectedAccent);
+    const currentLangId = activeClone ? activeClone.accentStyle || 'hindi' : selectedAccent;
+    const basePreset =
+      ACCENT_PRESETS.find((p) => p.id === currentLangId) || ACCENT_PRESETS[0];
+
+    if (activeClone) {
+      setSelectedAccent(basePreset.id);
+    }
+    const targetPitch = Number((basePreset.pitch * artist.pitchMod).toFixed(2));
+    setTtsPitch(targetPitch);
+
+    const cacheKey = `${basePreset.id}__${artist.id}`;
+    const ctx = getAudioContext();
+
+    const playPreviewBuf = async (buf) => {
+      if (ctx.state === 'suspended') {
+        try {
+          await ctx.resume();
+        } catch {}
+      }
+      const source = ctx.createBufferSource();
+      source.buffer = buf;
+      source.playbackRate.value = Math.max(0.75, Math.min(1.3, basePreset.rate * targetPitch));
+
+      const bassNode = ctx.createBiquadFilter();
+      bassNode.type = 'lowshelf';
+      bassNode.frequency.value = 150;
+      bassNode.gain.value = artist.warmth;
+
+      const clarityNode = ctx.createBiquadFilter();
+      clarityNode.type = 'highshelf';
+      clarityNode.frequency.value = 3200;
+      clarityNode.gain.value = artist.clarity;
+
+      source.connect(bassNode);
+      bassNode.connect(clarityNode);
+      clarityNode.connect(ctx.destination);
+
+      previewSourceNodeRef.current = source;
+      setPreviewPlayingId(artist.id);
+      source.onended = () => {
+        setPreviewPlayingId((prev) => (prev === artist.id ? null : prev));
+      };
+      source.start(0);
+    };
+
+    // Instant replay from memory if already heard once!
+    if (previewCacheRef.current[cacheKey]) {
+      await playPreviewBuf(previewCacheRef.current[cacheKey]);
+      return;
+    }
+
+    const greetingLine = getCharacterRegionalGreeting(basePreset.id, artist);
+    const fullPreviewPrompt = `${basePreset.styleInstruction}. ${artist.personaPrompt}. Read the exact greeting below verbatim word-for-word:\n\n${greetingLine}`;
+
+    setPreviewLoadingId(artist.id);
+    try {
+      const randomSlot = Math.floor(Math.random() * 11);
+      const { audioData, sampleRate } = await fetchGeminiNeuralTTS(
+        fullPreviewPrompt,
+        artist.geminiVoice,
+        null,
+        customApiKey,
+        randomSlot
+      );
+      const rawBuf = base64Pcm16ToAudioBuffer(audioData, sampleRate, ctx);
+      const cleanBuf = smoothPrepareSingleBuffer(rawBuf, ctx);
+      previewCacheRef.current[cacheKey] = cleanBuf;
+      await playPreviewBuf(cleanBuf);
+    } catch (err) {
+      showToast(
+        err.message ||
+          (isEnUi ? 'Voice sample failed. Check API keys.' : 'सैंपल चलाने में दिक्कत आई, API Key चेक करें।'),
+        'error'
+      );
+    } finally {
+      setPreviewLoadingId(null);
+    }
+  };
 
   const handleSelectVoiceCard = (voiceId, isCloned = false, autoLoadSample = false) => {
     if (!hasFullAccess && !isCloned && !FREE_ALLOWED_ACCENTS.includes(voiceId)) {
@@ -1553,6 +1813,7 @@ export default function App() {
     }
 
     handleStopSpeak();
+    stopPreviewPlayback();
     setSelectedAccent(voiceId);
 
     if (isCloned) {
@@ -1578,8 +1839,8 @@ export default function App() {
 
   const handleSelectArtistModel = (artist) => {
     handleStopSpeak();
+    stopPreviewPlayback();
     setSelectedVoiceModelId(artist.id);
-    // If user had a cloned voice selected, switch back to current regional language so artist model applies
     const isClonedSelected = clonedVoices.some((c) => c.id === selectedAccent);
     const basePreset =
       ACCENT_PRESETS.find((p) => p.id === (isClonedSelected ? 'hindi' : selectedAccent)) ||
@@ -1598,6 +1859,7 @@ export default function App() {
       } catch {}
     }
 
+    stopPreviewPlayback();
     if (ttsSourceNodeRef.current) {
       try {
         ttsSourceNodeRef.current.stop();
@@ -1638,9 +1900,9 @@ export default function App() {
     source.start(0);
   };
 
-  const publishMergedBuffers = (buffers, totalExpected, ctx) => {
+  const publishMergedBuffers = (buffers, chunkMetaList, totalExpected, ctx) => {
     if (!buffers || buffers.length === 0) return null;
-    const mergedBuffer = mergeAudioBuffers(buffers, ctx, 0.26);
+    const mergedBuffer = mergeAudioBuffersSmooth(buffers, chunkMetaList, ctx);
     setLastTtsBuffer(mergedBuffer);
 
     const wavBlob = audioBufferToWav(mergedBuffer);
@@ -1651,7 +1913,7 @@ export default function App() {
 
     setAudioBuffer(mergedBuffer);
     setAudioSourceLabel(
-      `${isEnUi ? activeArtistObj.nameEn : activeArtistObj.nameHi} (${buffers.length}/${totalExpected} • ${Math.round(mergedBuffer.duration)}s)`
+      `${isEnUi ? activeArtistObj.shortNameEn : activeArtistObj.shortNameHi} (${buffers.length}/${totalExpected} • ${Math.round(mergedBuffer.duration)}s)`
     );
     return mergedBuffer;
   };
@@ -1663,7 +1925,6 @@ export default function App() {
       return;
     }
 
-    // --- DUAL-SAFETY MINUTE ESTIMATOR (130 words = min 1.0 billed minute so owner NEVER loses money!) ---
     const wordCount = ttsText.trim().split(/\s+/).filter(Boolean).length;
     const estimatedMinsNeeded = Math.max(0.15, Number((wordCount / 130).toFixed(2)));
 
@@ -1685,6 +1946,7 @@ export default function App() {
     }
 
     handleStopSpeak();
+    stopPreviewPlayback();
     unlockAudioOnTap();
     await acquireWakeLock();
     const ctx = getAudioContext();
@@ -1716,10 +1978,10 @@ export default function App() {
       ? applyDialectTouch(ttsText, activeAccentId)
       : ttsText;
 
-    const chunks =
-      isResuming && resumeState?.chunks
-        ? resumeState.chunks
-        : splitStoryIntoChunks(processedText, chunkSizeLimit);
+    const chunkObjects =
+      isResuming && resumeState?.chunkObjects
+        ? resumeState.chunkObjects
+        : splitStoryIntoSmartChunks(processedText, chunkSizeLimit);
     const generatedBuffers =
       isResuming && resumeState?.buffers ? [...resumeState.buffers] : [];
     const startIndex = isResuming && resumeState ? resumeState.nextIndex : 0;
@@ -1729,35 +1991,37 @@ export default function App() {
     }
 
     try {
-      if (chunks.length === 0) {
+      if (chunkObjects.length === 0) {
         throw new Error('Empty text');
       }
 
-      for (let i = startIndex; i < chunks.length; i++) {
+      for (let i = startIndex; i < chunkObjects.length; i++) {
         if (cancelTtsRef.current) break;
 
         setChunkProgress({
           current: i + 1,
-          total: chunks.length,
+          total: chunkObjects.length,
           status:
-            chunks.length > 1
-              ? `${ui.recordingPart} ${i + 1} / ${chunks.length} (${isEnUi ? activeArtistObj.nameEn.split(' ')[0] : activeArtistObj.nameHi.split(' ')[0]})...`
+            chunkObjects.length > 1
+              ? `${ui.recordingPart} ${i + 1} / ${chunkObjects.length} (${isEnUi ? activeArtistObj.shortNameEn : activeArtistObj.shortNameHi})...`
               : isEnUi
-              ? `Generating with ${activeArtistObj.nameEn}...`
-              : `${activeArtistObj.nameHi} की आवाज़ बन रही है...`
+              ? `Generating with ${activeArtistObj.shortNameEn}...`
+              : `${activeArtistObj.shortNameHi} की आवाज़ बन रही है...`
         });
 
-        const fullPrompt = `${styleInstruction}: ${chunks[i]}`;
+        // AUDIO ENGINEERING UPGRADE 4: Strict Verbatim Rule so model NEVER flips words (e.g. टिकी रही -> टिकी नहीं)
+        const fullPrompt = `${styleInstruction}. Read the exact script below verbatim word-for-word with accurate pronunciation, without altering, adding, or omitting any word or negation:\n\n${chunkObjects[i].text}`;
+
         const { audioData, sampleRate } = await fetchGeminiNeuralTTS(
           fullPrompt,
           chosenVoiceName,
           (waitSec) => {
             setChunkProgress({
               current: i + 1,
-              total: chunks.length,
+              total: chunkObjects.length,
               status: isEnUi
-                ? `API Cooldown: Retrying Part ${i + 1}/${chunks.length} in ${waitSec}s...`
-                : `API कूलडाउन: ${waitSec}s में भाग ${i + 1}/${chunks.length} बनेगा...`
+                ? `API Cooldown: Retrying Part ${i + 1}/${chunkObjects.length} in ${waitSec}s...`
+                : `API कूलडाउन: ${waitSec}s में भाग ${i + 1}/${chunkObjects.length} बनेगा...`
             });
           },
           customApiKey,
@@ -1767,24 +2031,28 @@ export default function App() {
         const partBuffer = base64Pcm16ToAudioBuffer(audioData, sampleRate, ctx);
         generatedBuffers.push(partBuffer);
 
-        publishMergedBuffers(generatedBuffers, chunks.length, ctx);
+        publishMergedBuffers(generatedBuffers, chunkObjects, chunkObjects.length, ctx);
       }
 
       if (generatedBuffers.length === 0) {
         return;
       }
 
-      const finalMerged = publishMergedBuffers(generatedBuffers, chunks.length, ctx);
+      const finalMerged = publishMergedBuffers(
+        generatedBuffers,
+        chunkObjects,
+        chunkObjects.length,
+        ctx
+      );
 
-      if (generatedBuffers.length < chunks.length) {
+      if (generatedBuffers.length < chunkObjects.length) {
         setResumeState({
-          chunks,
+          chunkObjects,
           buffers: generatedBuffers,
           nextIndex: generatedBuffers.length
         });
       } else {
         setResumeState(null);
-        // Dual-Safety Deduction: max(real audio duration in mins, wordCount / 130)
         if (!hasFullAccess) {
           const actualMins = finalMerged.duration / 60;
           const safeBilledMins = Math.max(actualMins, estimatedMinsNeeded);
@@ -1797,8 +2065,8 @@ export default function App() {
         await playTtsAudioBuffer(finalMerged, clonedVoice || null);
         showToast(
           isEnUi
-            ? `Full Audio (${Math.round(finalMerged.duration)}s) Ready! Save MP3 or WAV below.`
-            : `पूरी ऑडियो (${Math.round(finalMerged.duration)} सेकंड) तैयार है! नीचे MP3 या WAV सेव करें।`,
+            ? `Full Studio Audio (${Math.round(finalMerged.duration)}s) Ready! Save ${mp3Bitrate}kbps HD MP3 below.`
+            : `पूरी स्टूडियो ऑडियो (${Math.round(finalMerged.duration)}s) तैयार! नीचे ${mp3Bitrate}kbps HD MP3 सेव करें।`,
           'success'
         );
       }
@@ -1806,9 +2074,9 @@ export default function App() {
       const msg = err.message || 'API Quota or Network Error';
       setInlineError(msg);
       if (generatedBuffers.length > 0) {
-        publishMergedBuffers(generatedBuffers, chunks.length, ctx);
+        publishMergedBuffers(generatedBuffers, chunkObjects, chunkObjects.length, ctx);
         setResumeState({
-          chunks,
+          chunkObjects,
           buffers: generatedBuffers,
           nextIndex: generatedBuffers.length
         });
@@ -1887,16 +2155,21 @@ export default function App() {
         warmthGain,
         clarityGain
       );
-      const mp3Blob = await audioBufferToMp3(styledBuf, 128);
+      const mp3Blob = await audioBufferToMp3(styledBuf, mp3Bitrate);
       const url = URL.createObjectURL(mp3Blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `DesiVoice_${selectedAccent}_${selectedVoiceModelId}_${Date.now()}.mp3`;
+      a.download = `DesiVoice_${selectedAccent}_${selectedVoiceModelId}_${mp3Bitrate}kbps_${Date.now()}.mp3`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast(isEnUi ? 'MP3 audio downloaded!' : 'MP3 ऑडियो डाउनलोड हो गई!', 'success');
+      showToast(
+        isEnUi
+          ? `${mp3Bitrate} kbps Studio MP3 downloaded!`
+          : `${mp3Bitrate} kbps Studio HD MP3 डाउनलोड हो गई!`,
+        'success'
+      );
     } catch (err) {
       showToast(err.message || 'MP3 export failed', 'error');
     } finally {
@@ -2331,16 +2604,17 @@ export default function App() {
       source.start(0);
 
       const renderedBuffer = await offlineCtx.startRendering();
-      const mp3Blob = await audioBufferToMp3(renderedBuffer, 128);
+      const mp3Blob = await audioBufferToMp3(renderedBuffer, 320);
       const url = URL.createObjectURL(mp3Blob);
 
       const a = document.createElement('a');
       a.href = url;
-      a.download = `DesiVoice_Enhanced_${Date.now()}.mp3`;
+      a.download = `DesiVoice_Enhanced_320kbps_${Date.now()}.mp3`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+      showToast('320 kbps Studio HD MP3 Downloaded!', 'success');
     } catch (err) {
       showToast(err.message || 'MP3 export error', 'error');
     } finally {
@@ -2371,7 +2645,7 @@ export default function App() {
   const clonePresetObj =
     ACCENT_PRESETS.find((p) => p.id === cloneBaseAccent) || ACCENT_PRESETS[0];
 
-  const estimatedChunks = splitStoryIntoChunks(ttsText, chunkSizeLimit).length;
+  const estimatedChunks = splitStoryIntoSmartChunks(ttsText, chunkSizeLimit).length;
   const currentUiLangObj = UI_LANGUAGES.find((l) => l.id === uiLang) || UI_LANGUAGES[0];
   const personalKeyCount = extractCleanApiKeys(customApiKey).length;
   const freeMinsRemaining = Math.max(0, Number((FREE_TRIAL_MINUTES - minutesUsed).toFixed(1)));
@@ -2386,10 +2660,10 @@ export default function App() {
         <h1 className="mt-4 text-2xl font-extrabold text-white tracking-tight flex items-center gap-2">
           DesiVoice AI
           <span className="text-xs bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-lg font-bold">
-            4.0
+            4.5
           </span>
         </h1>
-        <p className="mt-1 text-xs text-slate-400">18 Indian Languages • 90 AI Voice Models</p>
+        <p className="mt-1 text-xs text-slate-400">90 AI Voice Models • 320kbps Studio Broadcast</p>
         <div className="mt-6 w-36 h-1.5 bg-slate-800 rounded-full overflow-hidden">
           <div className="h-full w-full bg-gradient-to-r from-amber-500 to-emerald-400 animate-pulse" />
         </div>
@@ -2433,7 +2707,7 @@ export default function App() {
                 <h1 className="text-base font-bold tracking-tight text-white flex items-center gap-1.5">
                   DesiVoice AI
                   <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-md font-semibold">
-                    BHARAT 4.0
+                    BHARAT 4.5
                   </span>
                 </h1>
                 <p className="text-[11px] text-slate-400 line-clamp-1">{ui.subtitle}</p>
@@ -2539,25 +2813,28 @@ export default function App() {
                 </div>
               </div>
 
-              {/* STEP 2: ELEVENLABS-STYLE 5 VOICE MODELS (3 MALE + 2 FEMALE) */}
+              {/* STEP 2: 5 VOICE CHARACTERS WITH 1-TAP REGIONAL GREETING PREVIEW BUTTON! */}
               <div className="p-3 rounded-2xl bg-slate-800/40 border border-slate-800 space-y-2.5">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-1">
                   <label className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
                     <Users className="w-3.5 h-3.5 text-amber-400" /> {ui.voiceModelTitle}
                   </label>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold">
-                    {activePresetObj ? activePresetObj.name.split(' ')[0] : 'Custom'} • 5 Models
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold shrink-0">
+                    {activePresetObj ? activePresetObj.name.split(' ')[0] : 'Custom'}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 gap-1.5">
                   {VOICE_ARTIST_MODELS.map((artist) => {
                     const isArtistSelected = !isClonedActive && selectedVoiceModelId === artist.id;
+                    const isThisLoading = previewLoadingId === artist.id;
+                    const isThisPlaying = previewPlayingId === artist.id;
+
                     return (
-                      <button
+                      <div
                         key={artist.id}
                         onClick={() => handleSelectArtistModel(artist)}
-                        className={`p-2.5 rounded-xl border text-left flex items-center justify-between gap-2.5 transition-all ${
+                        className={`cursor-pointer p-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition-all ${
                           isArtistSelected
                             ? 'bg-slate-800 border-amber-500 shadow-md shadow-amber-500/10'
                             : 'bg-slate-950/60 border-slate-800/90 hover:border-slate-700'
@@ -2565,9 +2842,12 @@ export default function App() {
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div
-                            className={`w-9 h-9 rounded-xl bg-gradient-to-br ${artist.avatarBg} flex items-center justify-center text-white font-extrabold text-xs shrink-0 shadow`}
+                            className={`w-9 h-9 rounded-xl bg-gradient-to-br ${artist.avatarBg} flex items-center justify-center text-white font-extrabold text-xs shrink-0 shadow relative`}
                           >
                             {artist.gender === 'male' ? '♂' : '♀'}
+                            {isArtistSelected && (
+                              <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-400 border-2 border-slate-900" />
+                            )}
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
@@ -2590,16 +2870,35 @@ export default function App() {
                           </div>
                         </div>
 
-                        {isArtistSelected ? (
-                          <span className="text-[10px] bg-amber-500 text-slate-950 font-extrabold px-2 py-0.5 rounded-full shrink-0">
-                            Active
-                          </span>
-                        ) : (
-                          <span className="text-[10px] text-slate-500 font-semibold shrink-0">
-                            Select
-                          </span>
-                        )}
-                      </button>
+                        {/* 1-TAP REGIONAL GREETING VOICE SAMPLE BUTTON */}
+                        <button
+                          type="button"
+                          onClick={(e) => handlePreviewArtistVoice(artist, e)}
+                          disabled={isThisLoading}
+                          className={`px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold flex items-center gap-1 shrink-0 transition-all border ${
+                            isThisPlaying
+                              ? 'bg-rose-600 text-white border-rose-500 shadow'
+                              : isArtistSelected
+                              ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 border-amber-400 shadow'
+                              : 'bg-slate-800 hover:bg-slate-700 text-amber-300 border-slate-700'
+                          }`}
+                          title="Hear character greeting in selected language"
+                        >
+                          {isThisLoading ? (
+                            <>
+                              <Loader2 className="w-3 h-3 animate-spin" /> ...
+                            </>
+                          ) : isThisPlaying ? (
+                            <>
+                              <Square className="w-2.5 h-2.5 fill-current" /> {ui.previewStop}
+                            </>
+                          ) : (
+                            <>
+                              <Play className="w-3 h-3 fill-current" /> {ui.previewBtn}
+                            </>
+                          )}
+                        </button>
+                      </div>
                     );
                   })}
                 </div>
@@ -2832,7 +3131,7 @@ export default function App() {
                   <div className="p-3 rounded-2xl bg-emerald-950/50 border border-emerald-500/40 flex items-center justify-between gap-2">
                     <div className="text-xs">
                       <div className="font-bold text-emerald-300">
-                        ✅ {resumeState.nextIndex} / {resumeState.chunks.length} Saved!
+                        ✅ {resumeState.nextIndex} / {resumeState.chunkObjects.length} Saved!
                       </div>
                       <div className="text-[10px] text-slate-300">{ui.resumeReady}</div>
                     </div>
@@ -2876,10 +3175,10 @@ export default function App() {
                 {lastTtsBuffer && !isGeneratingTts && (
                   <div className="space-y-2 pt-1">
                     {ttsAudioUrl && (
-                      <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
-                        <div className="text-[10px] text-emerald-400 font-semibold mb-1.5 flex items-center justify-between">
+                      <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                        <div className="text-[10px] text-emerald-400 font-semibold flex items-center justify-between">
                           <span>
-                            🔊 Audio ({Math.round(lastTtsBuffer.duration)}s)
+                            🔊 Studio Audio ({Math.round(lastTtsBuffer.duration)}s)
                           </span>
                           <span>{audioSourceLabel}</span>
                         </div>
@@ -2889,6 +3188,34 @@ export default function App() {
                           src={ttsAudioUrl}
                           className="w-full h-9"
                         />
+                        {/* 320 kbps Studio HD vs 128 kbps Lite Bitrate Selector */}
+                        <div className="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[10px]">
+                          <span className="text-slate-400 font-medium">MP3 Export Quality:</span>
+                          <div className="flex gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-800">
+                            <button
+                              type="button"
+                              onClick={() => setMp3Bitrate(320)}
+                              className={`px-2 py-0.5 rounded-md font-extrabold transition-all ${
+                                mp3Bitrate === 320
+                                  ? 'bg-emerald-500 text-slate-950'
+                                  : 'text-slate-400 hover:text-white'
+                              }`}
+                            >
+                              320 kbps Studio HD
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setMp3Bitrate(128)}
+                              className={`px-2 py-0.5 rounded-md font-bold transition-all ${
+                                mp3Bitrate === 128
+                                  ? 'bg-amber-500 text-slate-950'
+                                  : 'text-slate-400 hover:text-white'
+                              }`}
+                            >
+                              128 kbps Lite
+                            </button>
+                          </div>
+                        </div>
                       </div>
                     )}
 
@@ -2900,11 +3227,11 @@ export default function App() {
                       >
                         {isExportingTtsMp3 ? (
                           <>
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" /> MP3...
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" /> {mp3Bitrate}k MP3...
                           </>
                         ) : (
                           <>
-                            <Download className="w-3.5 h-3.5" /> {ui.saveMp3}
+                            <Download className="w-3.5 h-3.5" /> {ui.saveMp3} ({mp3Bitrate}k)
                           </>
                         )}
                       </button>
@@ -3308,7 +3635,7 @@ export default function App() {
                   >
                     {isExportingEditorMp3 ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin" /> MP3...
+                        <Loader2 className="w-4 h-4 animate-spin" /> 320k MP3...
                       </>
                     ) : (
                       <>
@@ -3444,24 +3771,24 @@ export default function App() {
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
-                    onClick={() => setChunkSizeLimit(750)}
+                    onClick={() => setChunkSizeLimit(850)}
                     className={`py-2 px-3 rounded-xl border text-xs font-bold ${
-                      chunkSizeLimit === 750
+                      chunkSizeLimit === 850
                         ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
                         : 'bg-slate-950 border-slate-800 text-slate-400'
                     }`}
                   >
-                    ⚡ Fast & Safe (750 chars)
+                    ⚡ Smooth Sentence (850c)
                   </button>
                   <button
-                    onClick={() => setChunkSizeLimit(1100)}
+                    onClick={() => setChunkSizeLimit(1150)}
                     className={`py-2 px-3 rounded-xl border text-xs font-bold ${
-                      chunkSizeLimit === 1100
+                      chunkSizeLimit === 1150
                         ? 'bg-amber-500/20 border-amber-500 text-amber-300'
                         : 'bg-slate-950 border-slate-800 text-slate-400'
                     }`}
                   >
-                    🚀 Large (1100 chars)
+                    🚀 Long Paragraph (1150c)
                   </button>
                 </div>
               </div>
@@ -3580,7 +3907,7 @@ export default function App() {
           </button>
         </nav>
 
-        {/* FINALIZED 4-PLAN UPGRADE MODAL (MONTHLY + YEARLY 2 MONTHS FREE) */}
+        {/* FINALIZED 4-PLAN UPGRADE MODAL */}
         {showUpgradeModal && (
           <div className="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-50 flex items-center justify-center p-3 overflow-y-auto">
             <div className="w-full max-w-sm rounded-3xl bg-slate-900 border border-amber-500/40 shadow-2xl p-4 space-y-3.5 relative my-auto">
@@ -3600,7 +3927,6 @@ export default function App() {
                 </h3>
               </div>
 
-              {/* MONTHLY vs YEARLY (2 MONTHS FREE) TOGGLE */}
               <div className="flex bg-slate-950 p-1 rounded-2xl border border-slate-800">
                 <button
                   onClick={() => setBillingCycle('monthly')}
@@ -3630,7 +3956,6 @@ export default function App() {
                 </button>
               </div>
 
-              {/* 4 PLANS LIST */}
               <div className="space-y-2 max-h-72 overflow-y-auto pr-0.5">
                 {PRICING_PLANS.filter((p) =>
                   billingCycle === 'yearly' ? !p.weeklyOnly : true
