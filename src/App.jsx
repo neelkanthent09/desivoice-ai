@@ -1496,9 +1496,6 @@ export default function App() {
     }
 
     try {
-            // Vercel API (/api/order) से असली Razorpay order_id बनाएं
-      let serverOrderId = undefined;
-      try {
               // Vercel API (/api/order) से असली Razorpay order_id बनाएं (एरर सीधे स्क्रीन पर दिखाएगा)
       const orderRes = await fetch('/api/order', {
         method: 'POST',
