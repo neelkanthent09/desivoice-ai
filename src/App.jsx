@@ -1496,10 +1496,28 @@ export default function App() {
     }
 
     try {
+            // Vercel API (/api/order) से असली Razorpay order_id बनाएं
+      let serverOrderId = undefined;
+      try {
+        const orderRes = await fetch('/api/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            amount: amountInINR,
+            planId: chosenPlan.id,
+            billingCycle
+          })
+        });
+        const orderData = await orderRes.json().catch(() => ({}));
+        if (orderRes.ok && orderData?.orderId) {
+          serverOrderId = orderData.orderId;
+        }
+      } catch {}
       const options = {
         key: RAZORPAY_KEY_ID,
         amount: amountInINR * 100,
         currency: 'INR',
+        ...(serverOrderId ? { order_id: serverOrderId } : {}),
         name: 'DesiVoice AI',
         description: `${chosenPlan.nameEn} (${minsGranted} Min Audio)`,
         theme: { color: '#f59e0b' },
