@@ -1499,20 +1499,23 @@ export default function App() {
             // Vercel API (/api/order) से असली Razorpay order_id बनाएं
       let serverOrderId = undefined;
       try {
-        const orderRes = await fetch('/api/order', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            amount: amountInINR,
-            planId: chosenPlan.id,
-            billingCycle
-          })
-        });
-        const orderData = await orderRes.json().catch(() => ({}));
-        if (orderRes.ok && orderData?.orderId) {
-          serverOrderId = orderData.orderId;
-        }
-      } catch {}
+              // Vercel API (/api/order) से असली Razorpay order_id बनाएं (एरर सीधे स्क्रीन पर दिखाएगा)
+      const orderRes = await fetch('/api/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: amountInINR,
+          planId: chosenPlan.id,
+          billingCycle
+        })
+      });
+      const orderData = await orderRes.json().catch(() => ({}));
+      if (!orderRes.ok || !orderData?.orderId) {
+        setIsProcessingPayment(false);
+        showToast(orderData?.error || `Order API Error: HTTP ${orderRes.status}`, 'error');
+        return;
+      }
+      const serverOrderId = orderData.orderId;
       const options = {
         key: RAZORPAY_KEY_ID,
         amount: amountInINR * 100,
