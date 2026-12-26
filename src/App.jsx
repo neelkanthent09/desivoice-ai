@@ -29,13 +29,165 @@ import {
   Crown,
   ShieldCheck,
   X,
-  AlertTriangle
+  AlertTriangle,
+  Users
 } from 'lucide-react';
 
-// --- LAUNCH MONETIZATION & ADMIN CONFIG ---
+// --- LAUNCH MONETIZATION, MINUTE SAFETY GUARD & ADMIN CONFIG ---
 const ADMIN_SECRET_PIN = '1407';
-const FREE_DAILY_WORD_LIMIT = 500;
+const FREE_TRIAL_MINUTES = 2.0; // नए यूज़र के लिए 2 मिनट का डेमो ट्रायल (~260 शब्द)
 const FREE_ALLOWED_ACCENTS = ['hindi', 'haryanvi', 'indian_english'];
+
+// तेरे फाइनल लॉक किए हुए 4 प्लान (Monthly + Yearly 2 Months Free)
+const PRICING_PLANS = [
+  {
+    id: 'weekly',
+    badge: '7-DAY PASS',
+    nameHi: '🔥 वीकली ट्रायल पास',
+    nameEn: '🔥 Weekly Starter Pass',
+    minsMonthly: 15,
+    minsYearly: 15,
+    priceMonthly: 99,
+    priceYearly: 99,
+    periodMonthlyHi: '/ हफ़्ता',
+    periodMonthlyEn: '/ week',
+    descHi: '15 मिनट ऑडियो • सभी 18 भाषाएं + 90 वॉइस मॉडल + MP3',
+    descEn: '15 Min Audio • All 18 Languages + 90 Voices + MP3',
+    weeklyOnly: true
+  },
+  {
+    id: 'starter',
+    badge: 'BESTSELLER',
+    popular: true,
+    nameHi: '⭐ स्टार्टर प्लान (Starter)',
+    nameEn: '⭐ Starter Creator Plan',
+    minsMonthly: 35,
+    minsYearly: 420,
+    priceMonthly: 199,
+    priceYearly: 1999,
+    periodMonthlyHi: '/ माह',
+    periodMonthlyEn: '/ mo',
+    descHi: '35 मिनट/माह (ElevenLabs के ₹690 से 3.5 गुना सस्ता!) + सभी 90 आवाज़ें',
+    descEn: '35 Min/mo (Beats ₹690 plan!) • All 90 Voices + MP3/WAV'
+  },
+  {
+    id: 'creator',
+    badge: 'YOUTUBER PRO',
+    nameHi: '🚀 क्रिएटर PRO प्लान',
+    nameEn: '🚀 Creator PRO Plan',
+    minsMonthly: 100,
+    minsYearly: 1200,
+    priceMonthly: 499,
+    priceYearly: 4999,
+    periodMonthlyHi: '/ माह',
+    periodMonthlyEn: '/ mo',
+    descHi: '100 मिनट/माह (6-7 लंबी कहानियाँ) + AI वॉइस क्लोन + कमर्शियल राइट्स',
+    descEn: '100 Min/mo • AI Voice Cloning + Commercial YouTube Rights'
+  },
+  {
+    id: 'studio',
+    badge: 'STUDIO MAX',
+    nameHi: '👑 स्टूडियो MAX प्लान',
+    nameEn: '👑 Studio MAX Plan',
+    minsMonthly: 250,
+    minsYearly: 3000,
+    priceMonthly: 999,
+    priceYearly: 9999,
+    periodMonthlyHi: '/ माह',
+    periodMonthlyEn: '/ mo',
+    descHi: '250 मिनट/माह (4+ घंटे ऑडियो) + अनलिमिटेड वॉइस क्लोन + सुपरफास्ट स्पीड',
+    descEn: '250 Min/mo (4+ Hrs) • Unlimited Clones + Priority Speed'
+  }
+];
+
+// --- ELEVENLABS-STYLE 5 VOICE MODELS PER LANGUAGE (3 MALE + 2 FEMALE = 90 VOICES!) ---
+const VOICE_ARTIST_MODELS = [
+  {
+    id: 'm1_kabir',
+    gender: 'male',
+    nameHi: 'कबीर (Kabir)',
+    nameEn: 'Kabir • Story King',
+    tagHi: 'Male 1 • किस्से-कहानियाँ',
+    tagEn: 'Male 1 • Deep Story',
+    geminiVoice: 'Charon',
+    pitchMod: 1.0,
+    warmth: 4,
+    clarity: 3,
+    avatarBg: 'from-amber-500 to-orange-600',
+    descHi: 'गहरी, सिनेमाई और सस्पेंस भरी YouTube कहानी आवाज़',
+    descEn: 'Deep, cinematic & engaging YouTube storyteller',
+    personaPrompt:
+      'Deliver as Kabir, a deep, warm, cinematic Indian male master storyteller with rich emotion and natural dramatic pauses'
+  },
+  {
+    id: 'm2_rudra',
+    gender: 'male',
+    nameHi: 'रुद्र (Rudra)',
+    nameEn: 'Rudra • Heavy Bass',
+    tagHi: 'Male 2 • दबंग भारी बेस',
+    tagEn: 'Male 2 • Heavy Bass',
+    geminiVoice: 'Algenib',
+    pitchMod: 0.95,
+    warmth: 7,
+    clarity: 3,
+    avatarBg: 'from-rose-500 to-red-600',
+    descHi: 'दमदार भारी बेस — इतिहास, मोटिवेशन और देसी स्वैग के लिए',
+    descEn: 'Heavy chest-bass authoritative voice for motivation & history',
+    personaPrompt:
+      'Deliver as Rudra, a bold, heavy-bass, authoritative Indian male narrator with strong chest resonance and heroic weight'
+  },
+  {
+    id: 'm3_aarav',
+    gender: 'male',
+    nameHi: 'आरव (Aarav)',
+    nameEn: 'Aarav • Reels & Vlog',
+    tagHi: 'Male 3 • जोशीला शॉर्ट्स',
+    tagEn: 'Male 3 • Energetic Reels',
+    geminiVoice: 'Puck',
+    pitchMod: 1.02,
+    warmth: 2,
+    clarity: 6,
+    avatarBg: 'from-sky-500 to-indigo-600',
+    descHi: 'तेज़, क्रिस्प और जोशीली आवाज़ — Reels, Shorts व फैक्ट्स के लिए',
+    descEn: 'Crisp, energetic & modern male voice for Reels, Shorts & Facts',
+    personaPrompt:
+      'Deliver as Aarav, a crisp, energetic, youthful Indian male creator voice perfect for fast-paced Reels, Shorts and documentaries'
+  },
+  {
+    id: 'f1_meera',
+    gender: 'female',
+    nameHi: 'मीरा (Meera)',
+    nameEn: 'Meera • Soulful Kahani',
+    tagHi: 'Female 1 • मधुर कहानीकार',
+    tagEn: 'Female 1 • Warm Story',
+    geminiVoice: 'Aoede',
+    pitchMod: 1.0,
+    warmth: 4,
+    clarity: 5,
+    avatarBg: 'from-emerald-500 to-teal-600',
+    descHi: 'मधुर, इमोशनल और सुकून भरी महिला कहानीकार आवाज़',
+    descEn: 'Warm, soulful & expressive female storytelling narrator',
+    personaPrompt:
+      'Deliver as Meera, a warm, soulful, graceful Indian female storyteller with emotional depth and gentle natural pauses'
+  },
+  {
+    id: 'f2_kavya',
+    gender: 'female',
+    nameHi: 'काव्या (Kavya)',
+    nameEn: 'Kavya • Crisp Anchor',
+    tagHi: 'Female 2 • न्यूज़ व रील्स',
+    tagEn: 'Female 2 • Crisp Podcast',
+    geminiVoice: 'Kore',
+    pitchMod: 1.02,
+    warmth: 2,
+    clarity: 7,
+    avatarBg: 'from-purple-500 to-pink-600',
+    descHi: 'साफ़, मॉडर्न और प्रोफेशनल — पॉडकास्ट, न्यूज़ व रील्स के लिए',
+    descEn: 'Clear, modern & confident female anchor for Reels & Podcasts',
+    personaPrompt:
+      'Deliver as Kavya, a clear, bright, confident modern Indian female podcast and news presenter with studio clarity'
+  }
+];
 
 // --- HELPER: Parse AQ... and AIza... keys cleanly ---
 function extractCleanApiKeys(rawInput = '') {
@@ -64,23 +216,21 @@ const UI_LANGUAGES = [
 ];
 
 const BASE_EN = {
-  subtitle: 'Kashmir to Kanyakumari • 18 Languages • MP3/WAV',
+  subtitle: '18 Languages • 90 AI Voice Models • MP3/WAV',
   freeBadge: 'FREE',
-  wordsLeft: 'words • Get PRO',
-  step1: '1. Choose Speaking Language / Narrator',
-  clonedSavedLabel: 'Your Cloned Voices (Permanent Saved):',
-  step2: '2. Paste Script or Full YouTube Story',
+  minsLeft: 'min left • PRO',
+  step1: '1. Choose Language / Regional Accent (18)',
+  voiceModelTitle: '2. Choose AI Voice Artist (3 Male • 2 Female)',
+  clonedSavedLabel: 'Your Custom Cloned Voices (Saved):',
+  step2: '3. Paste Script or Full YouTube Story',
   placeholder: 'Type or paste text or a long YouTube story in any Indian language...',
   chars: 'chars',
   partsFast: 'parts (Fast)',
   clear: 'Clear',
   sample: 'Load Sample',
-  voiceType: 'AI Voice Gender',
-  male: 'Male',
-  female: 'Female',
   dialectTitle: 'Auto Regional Dialect Touch',
   dialectSub: 'Keep OFF for clean stories, turn ON for local desi slang',
-  pitch: 'Voice Pitch',
+  pitch: 'Fine Pitch',
   speed: 'Voice Speed',
   speakNow: 'Generate & Speak Now',
   makeFullStory: 'Generate Full Story',
@@ -93,7 +243,7 @@ const BASE_EN = {
   autoSaveNote: 'Every finished part is auto-saved immediately',
   stopAndSave: 'Stop & Keep Saved',
   resumeReady: 'Parts saved safely! Tap Resume to continue:',
-  tabTts: 'Speak (18)',
+  tabTts: 'Speak (90)',
   tabClone: 'Voice Clone',
   tabEditor: 'Editor',
   tabSettings: 'Settings',
@@ -125,36 +275,34 @@ const BASE_EN = {
   editorMp3Btn: 'Download MP3',
   editorWavBtn: 'Download WAV',
   settingsTitle: 'App Settings & Interface Language',
-  settingsDesc: 'Switch the app interface language (English + 9 Indian languages), test your Vercel server API keys, or add extra personal Gemini keys.',
+  settingsDesc: 'Switch the app interface language, check Vercel server API keys, or add personal Gemini keys.',
   uiLangLabel: '1. Choose App Interface Language',
   serverCheckTitle: '2. Check Vercel Server API Keys Status',
   serverCheckBtn: 'Test Server API Keys Now',
   apiKeyLabel: '3. Extra Personal Gemini API Keys (Optional • Comma-separated)',
-  apiKeyHint: 'Leave empty to automatically use your Vercel server keys (AQ... or AIza...). Or paste extra keys separated by commas.',
+  apiKeyHint: 'Paste all 11-13 AQ... or AIza... keys separated by commas for zero-wait speed, or leave empty to use Vercel server keys.',
   chunkModeLabel: '4. Long Story Speed & Stability Mode',
   cacheResetBtn: 'Force Refresh App & Clear Old Cache',
   adminBoxTitle: 'Owner Admin VIP Mode (Unlimited Access)',
   adminPinPlaceholder: 'Enter 4-digit Admin PIN',
-  adminActiveMsg: 'All 18 languages, Voice Clone & Unlimited Stories unlocked.',
+  adminActiveMsg: 'All 18 languages, 90 Voice Models & Unlimited Minutes unlocked.',
   adminTestFreeBtn: 'Test Free Mode',
-  bottomTip: 'BHARAT 3.2 Tip: Supports all AQ... & AIza... keys with 750-char Fast Mode so stories generate non-stop without timeouts!'
+  bottomTip: 'BHARAT 4.0: 5 Distinct AI Voice Artists (3 Male + 2 Female) in every Indian language!'
 };
 
 const BASE_HI = {
-  subtitle: 'कश्मीर से कन्याकुमारी • 18 भाषाएं • MP3/WAV',
+  subtitle: '18 भाषाएं • 90 AI वॉइस मॉडल • MP3/WAV',
   freeBadge: 'FREE',
-  wordsLeft: 'शब्द • PRO लें',
-  step1: '1. बोलने की भाषा / नैरेटर चुनें',
+  minsLeft: 'मिनट बचे • PRO लें',
+  step1: '1. बोलने की भाषा / बोली चुनें (18 भाषाएं)',
+  voiceModelTitle: '2. AI वॉइस आर्टिस्ट चुनें (3 पुरुष • 2 महिला मॉडल)',
   clonedSavedLabel: 'आपकी क्लोन की हुई आवाज़ें (Permanent Saved):',
-  step2: '2. टेक्स्ट या पूरी कहानी पेस्ट करें',
+  step2: '3. टेक्स्ट या पूरी YouTube कहानी पेस्ट करें',
   placeholder: 'यहाँ किसी भी भारतीय भाषा में टेक्स्ट या लंबी YouTube कहानी पेस्ट करें...',
   chars: 'अक्षर',
   partsFast: 'तेज़ भाग (Fast)',
   clear: 'साफ़ करें',
   sample: 'सैंपल भरें',
-  voiceType: 'आवाज़ का प्रकार (AI Voice)',
-  male: 'पुरुष (Male)',
-  female: 'महिला (Female)',
   dialectTitle: 'ऑटो देसी तड़का (Dialect Touch)',
   dialectSub: 'हिंदी कहानी के लिए OFF रखें, ठेठ देसी रील्स के लिए ON करें',
   pitch: 'भारीपन (Pitch)',
@@ -170,7 +318,7 @@ const BASE_HI = {
   autoSaveNote: 'हर तैयार भाग अपने आप तुरंत सेव हो रहा है',
   stopAndSave: 'रोकें व सेव रखें',
   resumeReady: 'भाग सुरक्षित सेव हैं! आगे जोड़ने के लिए Resume दबाएं:',
-  tabTts: 'बोलो (TTS)',
+  tabTts: 'बोलो (90)',
   tabClone: 'वॉइस क्लोन',
   tabEditor: 'एडिटर',
   tabSettings: 'सेटिंग्स',
@@ -202,19 +350,19 @@ const BASE_HI = {
   editorMp3Btn: 'MP3 डाउनलोड',
   editorWavBtn: 'WAV डाउनलोड',
   settingsTitle: 'ऐप सेटिंग्स और भाषा (Settings)',
-  settingsDesc: 'यहाँ से पूरी ऐप की भाषा (English + 9 भारतीय भाषाएं) बदलें, Vercel सर्वर की API Keys चेक करें या अपनी एक्स्ट्रा Keys जोड़ें।',
+  settingsDesc: 'यहाँ से पूरी ऐप की भाषा बदलें, Vercel सर्वर की API Keys चेक करें या अपनी एक्स्ट्रा Keys जोड़ें।',
   uiLangLabel: '1. ऐप के बटन और मेनू की भाषा चुनें (App Language)',
   serverCheckTitle: '2. Vercel सर्वर की API Keys चेक करें',
   serverCheckBtn: 'सर्वर की सारी Keys अभी चेक करें',
   apiKeyLabel: '3. एक्स्ट्रा पर्सनल Gemini API Keys (Optional • कॉमा लगाकर)',
-  apiKeyHint: 'खाली छोड़ने पर Vercel सर्वर की सारी Keys (AQ... व AIza...) ऑटो-रोटेशन से चलेंगी। चाहें तो यहाँ भी Keys डाल सकते हैं।',
+  apiKeyHint: 'खाली छोड़ने पर Vercel सर्वर की सारी Keys चलेंगी। सुपरफास्ट डायरेक्ट रोटेशन के लिए यहाँ अपनी सारी AQ... या AIza... Keys कॉमा लगाकर डाल सकते हैं।',
   chunkModeLabel: '4. लंबी कहानी (Long Story) इंजन स्पीड',
   cacheResetBtn: 'ऐप अपडेट / पुरानी Cache रीसेट करें',
   adminBoxTitle: 'ओनर Admin VIP मोड (Unlimited Access)',
   adminPinPlaceholder: '4-अंकों का Admin PIN डालें',
-  adminActiveMsg: 'सभी 18 भाषाएं, क्लोन व अनलिमिटेड स्टोरी अनलॉक हैं।',
+  adminActiveMsg: 'सभी 18 भाषाएं, 90 वॉइस मॉडल व अनलिमिटेड मिनट अनलॉक हैं।',
   adminTestFreeBtn: 'Free मोड टेस्ट करें',
-  bottomTip: 'BHARAT 3.2 टिप: अब AQ... और AIza... दोनों तरह की सारी Keys ऑटो-रोटेशन में चलती हैं!'
+  bottomTip: 'BHARAT 4.0: हर भाषा में 5 अलग-अलग AI वॉइस आर्टिस्ट (3 Male + 2 Female = 90 आवाज़ें)!'
 };
 
 const UI_TEXT = {
@@ -222,29 +370,28 @@ const UI_TEXT = {
   en: BASE_EN,
   hr: {
     ...BASE_HI,
-    subtitle: 'कश्मीर तै कन्याकुमारी • 18 बोली • MP3 + WAV',
-    step1: '1. बोलण की बोली / आवाज़ चुन ले',
-    step2: '2. उरै पूरी कहानी या स्क्रिप्ट चेप दे',
+    subtitle: '18 बोली • 90 धाकड़ आवाज़ • MP3 + WAV',
+    step1: '1. बोलण की बोली चुन ले (18 भाषा)',
+    voiceModelTitle: '2. बोलण वाला कलाकार चुन (3 छोरे • 2 छोरी)',
+    step2: '3. उरै पूरी कहानी या स्क्रिप्ट चेप दे',
     clear: 'मिटा दे',
     sample: 'सैंपल भर',
-    male: 'छोरा (Male)',
-    female: 'छोरी (Female)',
     speakNow: 'बुलवा के सुण (Speak)',
     makeFullStory: 'पूरी कहानी बणा',
     stopSpeak: 'चुप कर (Stop)',
     playAgain: 'फेर सुण',
-    tabTts: 'बुलवाओ',
+    tabTts: 'बुलवाओ (90)',
     tabClone: 'आवाज़ नकल',
     tabEditor: 'मिक्सर',
     tabSettings: 'सेटिंग्स'
   },
-  pa: { ...BASE_EN, step1: '1. ਬੋਲਣ ਵਾਲੀ ਭਾਸ਼ਾ / ਆਵਾਜ਼ ਚੁਣੋ', step2: '2. ਆਪਣੀ ਸਕ੍ਰਿਪਟ ਜਾਂ ਪੂਰੀ ਕਹਾਣੀ ਪੇਸਟ ਕਰੋ', speakNow: 'ਆਵਾਜ਼ ਵਿੱਚ ਸੁਣੋ', makeFullStory: 'ਪੂਰੀ ਕਹਾਣੀ ਬਣਾਓ', tabTts: 'ਬੋਲੋ (TTS)', tabClone: 'ਵੌਇਸ ਕਲੋਨ', tabEditor: 'ਐਡੀਟਰ', tabSettings: 'ਸੈਟਿੰਗਾਂ' },
-  mr: { ...BASE_EN, step1: '1. बोलण्याची भाषा / आवाज निवडा', step2: '2. मजकूर किंवा संपूर्ण कथा पेस्ट करा', speakNow: 'आवाजात ऐका', makeFullStory: 'संपूर्ण कथा बनवा', tabTts: 'बोला (TTS)', tabClone: 'व्हॉइस क्लोन', tabEditor: 'एडिटर', tabSettings: 'सेटिंग्ज' },
-  gu: { ...BASE_EN, step1: '1. બોલવાની ભાષા / અવાજ પસંદ કરો', step2: '2. ટેક્સ્ટ અથવા આખી વાર્તા પેસ્ટ કરો', speakNow: 'અવાજમાં સાંભળો', makeFullStory: 'આખી વાર્તા બનાવો', tabTts: 'બોલો (TTS)', tabClone: 'વોઇસ ક્લોન', tabEditor: 'એડિટર', tabSettings: 'સેટિંગ્સ' },
-  bn: { ...BASE_EN, step1: '1. ভয়েস এবং ভাষা নির্বাচন করুন', step2: '2. টেক্সট বা সম্পূর্ণ গল্প পেস্ট করুন', speakNow: 'ভয়েস শুনুন', makeFullStory: 'সম্পূর্ণ গল্প তৈরি করুন', tabTts: 'ভয়েস (TTS)', tabClone: 'ভয়েস ক্লোন', tabEditor: 'এডিটর', tabSettings: 'সেটিংস' },
-  ta: { ...BASE_EN, step1: '1. பேசும் மொழி / குரலைத் தேர்ந்தெடுக்கவும்', step2: '2. உரை அல்லது முழு கதையை ஒட்டவும்', speakNow: 'குரலில் கேளுங்கள்', makeFullStory: 'முழு கதையை உருவாக்கு', tabTts: 'பேசு (TTS)', tabClone: 'குரல் குளோன்', tabEditor: 'எடிட்டர்', tabSettings: 'அமைப்புகள்' },
-  te: { ...BASE_EN, step1: '1. మాట్లాడే భాష / వాయిస్ ఎంచుకోండి', step2: '2. టెక్స్ట్ లేదా పూర్తి కథను పేస్ట్ చేయండి', speakNow: 'వాయిస్ వినండి', makeFullStory: 'పూర్తి కథను రూపొందించండి', tabTts: 'మాట్లాడు', tabClone: 'వాయిస్ క్లోన్', tabEditor: 'ఎడిటర్', tabSettings: 'సెట్టింగ్స్' },
-  ml: { ...BASE_EN, step1: '1. സംസാരിക്കുന്ന ഭാഷ / ശബ്ദം തിരഞ്ഞെടുക്കുക', step2: '2. ടെക്സ്റ്റ് അല്ലെങ്കിൽ മുഴുവൻ കഥയും പേസ്റ്റ് ചെയ്യുക', speakNow: 'ശബ്ദത്തിൽ കേൾക്കുക', makeFullStory: 'മുഴുവൻ കഥയും നിർമ്മിക്കുക', tabTts: 'സംസാരിക്കൂ', tabClone: 'വോയ്സ് ക്ലോൺ', tabEditor: 'എഡിറ്റർ', tabSettings: 'സെറ്റിംഗ്സ്' }
+  pa: { ...BASE_EN, step1: '1. ਬੋਲਣ ਵਾਲੀ ਭਾਸ਼ਾ ਚੁਣੋ (18)', voiceModelTitle: '2. AI ਵੌਇਸ ਮਾਡਲ ਚੁਣੋ (3 Male • 2 Female)', step2: '3. ਆਪਣੀ ਸਕ੍ਰਿਪਟ ਜਾਂ ਪੂਰੀ ਕਹਾਣੀ ਪੇਸਟ ਕਰੋ', speakNow: 'ਆਵਾਜ਼ ਵਿੱਚ ਸੁਣੋ', makeFullStory: 'ਪੂਰੀ ਕਹਾਣੀ ਬਣਾਓ', tabTts: 'ਬੋਲੋ (90)', tabClone: 'ਵੌਇਸ ਕਲੋਨ', tabEditor: 'ਐਡੀਟਰ', tabSettings: 'ਸੈਟਿੰਗਾਂ' },
+  mr: { ...BASE_EN, step1: '1. बोलण्याची भाषा निवडा (18)', voiceModelTitle: '2. AI व्हॉइस कलाकार निवडा (3 पुरुष • 2 स्त्री)', step2: '3. मजकूर किंवा संपूर्ण कथा पेस्ट करा', speakNow: 'आवाजात ऐका', makeFullStory: 'संपूर्ण कथा बनवा', tabTts: 'बोला (90)', tabClone: 'व्हॉइस क्लोन', tabEditor: 'एडिटर', tabSettings: 'सेटिंग्ज' },
+  gu: { ...BASE_EN, step1: '1. બોલવાની ભાષા પસંદ કરો (18)', voiceModelTitle: '2. AI વોઇસ મોડલ પસંદ કરો (3 Male • 2 Female)', step2: '3. ટેક્સ્ટ અથવા આખી વાર્તા પેસ્ટ કરો', speakNow: 'અવાજમાં સાંભળો', makeFullStory: 'આખી વાર્તા બનાવો', tabTts: 'બોલો (90)', tabClone: 'વોઇસ ક્લોન', tabEditor: 'એડિટર', tabSettings: 'સેટિંગ્સ' },
+  bn: { ...BASE_EN, step1: '1. ভাষা নির্বাচন করুন (18)', voiceModelTitle: '2. AI ভয়েস মডেল নির্বাচন করুন (3 Male • 2 Female)', step2: '3. টেক্সট বা সম্পূর্ণ গল্প পেস্ট করুন', speakNow: 'ভয়েস শুনুন', makeFullStory: 'সম্পূর্ণ গল্প তৈরি করুন', tabTts: 'ভয়েস (90)', tabClone: 'ভয়েস ক্লোন', tabEditor: 'এডিটর', tabSettings: 'সেটিংস' },
+  ta: { ...BASE_EN, step1: '1. பேசும் மொழியைத் தேர்ந்தெடுக்கவும்', voiceModelTitle: '2. AI குரல் மாதிரியைத் தேர்ந்தெடுக்கவும் (3 ஆண் • 2 பெண்)', step2: '3. உரை அல்லது முழு கதையை ஒட்டவும்', speakNow: 'குரலில் கேளுங்கள்', makeFullStory: 'முழு கதையை உருவாக்கு', tabTts: 'பேசு (90)', tabClone: 'குரல் குளோன்', tabEditor: 'எடிட்டர்', tabSettings: 'அமைப்புகள்' },
+  te: { ...BASE_EN, step1: '1. మాట్లాడే భాషను ఎంచుకోండి', voiceModelTitle: '2. AI వాయిస్ మోడల్ ఎంచుకోండి (3 Male • 2 Female)', step2: '3. టెక్స్ట్ లేదా పూర్తి కథను పేస్ట్ చేయండి', speakNow: 'వాయిస్ వినండి', makeFullStory: 'పూర్తి కథను రూపొందించండి', tabTts: 'మాట్లాడు (90)', tabClone: 'వాయిస్ క్లోన్', tabEditor: 'ఎడిటర్', tabSettings: 'సెట్టింగ్స్' },
+  ml: { ...BASE_EN, step1: '1. സംസാരിക്കുന്ന ഭാഷ തിരഞ്ഞെടുക്കുക', voiceModelTitle: '2. AI വോയ്സ് മോഡൽ തിരഞ്ഞെടുക്കുക (3 Male • 2 Female)', step2: '3. ടെക്സ്റ്റ് അല്ലെങ്കിൽ മുഴുവൻ കഥയും പേസ്റ്റ് ചെയ്യുക', speakNow: 'ശബ്ദത്തിൽ കേൾക്കുക', makeFullStory: 'മുഴുവൻ കഥയും നിർമ്മിക്കുക', tabTts: 'സംസാരിക്കൂ', tabClone: 'വോയ്സ് ക്ലോൺ', tabEditor: 'എഡിറ്റർ', tabSettings: 'സെറ്റിംഗ്സ്' }
 };
 
 function splitStoryIntoChunks(rawText, maxChunkLength = 750) {
@@ -748,289 +895,289 @@ const ACCENT_PRESETS = [
     id: 'hindi',
     region: 'north',
     name: 'हिंदी स्टोरीटेलर (Hindi)',
-    badge: 'YouTube Story',
+    badge: '5 Voices',
     langCode: 'hi-IN',
     voiceName: 'Charon',
     femaleVoice: 'Aoede',
     styleInstruction:
-      'Say in a deep, engaging, cinematic Indian Hindi storytelling narrator voice with natural pauses and rich emotion',
+      'Speak in authentic Indian Hindi with natural pauses and rich storytelling expression',
     pitch: 1.0,
     rate: 1.0,
     color: 'from-indigo-500 to-blue-600',
     sample: 'नमस्कार दोस्तों! स्वागत है आपका किस्से कहानियाँ में। आज फिर इतिहास के एक भूले हुए पन्ने को पलटते हैं।',
-    desc: 'Deep Hindi narrator for YouTube & stories'
+    desc: '5 Models (3M + 2F) • YouTube & Stories'
   },
   {
     id: 'haryanvi',
     region: 'north',
     name: 'हरियाणवी (Haryanvi)',
-    badge: 'Desi Swag',
+    badge: '5 Voices',
     langCode: 'hi-IN',
     voiceName: 'Algenib',
     femaleVoice: 'Kore',
     styleInstruction:
-      'Say in a bold, natural Desi Haryanvi regional Indian accent with confident local Haryanvi folk tone and expressive storytelling delivery',
-    pitch: 0.96,
+      'Speak in a natural Desi Haryanvi regional Indian accent with authentic local Haryanvi tone and rhythm',
+    pitch: 0.97,
     rate: 0.98,
     color: 'from-amber-500 to-orange-600',
     sample: 'राम राम भाई सारया ने! के हाल चाल सै थारे? म्हारी बोली में दम सै!',
-    desc: 'Bold & authentic Desi Haryanvi tone'
+    desc: '5 Models (3M + 2F) • Desi Haryanvi Swag'
   },
   {
     id: 'punjabi',
     region: 'north',
     name: 'ਪੰਜਾਬੀ (Punjabi)',
-    badge: 'Full Josh',
+    badge: '5 Voices',
     langCode: 'pa-IN',
     voiceName: 'Puck',
     femaleVoice: 'Laomedeia',
     styleInstruction:
-      'Say in an energetic, warm, authentic Punjabi accent with lively Punjabi rhythm and expressive delivery',
-    pitch: 1.03,
-    rate: 1.02,
+      'Speak in an authentic Punjabi accent with lively Punjabi rhythm and expressive delivery',
+    pitch: 1.01,
+    rate: 1.01,
     color: 'from-emerald-500 to-teal-600',
     sample: 'सत श्री अकाल जी! की हाल चाल ने बाई? चक्क दे फट्टे!',
-    desc: 'Energetic & warm Punjabi style'
+    desc: '5 Models (3M + 2F) • Energetic Punjabi'
   },
   {
     id: 'rajasthani',
     region: 'west_east',
     name: 'राजस्थानी (Marwadi)',
-    badge: 'Royal Swag',
+    badge: '5 Voices',
     langCode: 'hi-IN',
     voiceName: 'Orus',
     femaleVoice: 'Aoede',
     styleInstruction:
-      'Say in a warm, royal, authentic Rajasthani Marwadi folk accent with hospitable traditional Rajasthani tone',
+      'Speak in a warm, royal, authentic Rajasthani Marwadi folk accent with traditional Rajasthani tone',
     pitch: 0.98,
     rate: 0.98,
     color: 'from-rose-500 to-orange-500',
     sample: 'खम्मा घणी सा! पधारो म्हारे देस, कांई हाल चाल है थारा?',
-    desc: 'Royal Marwadi & Rajasthani folk warmth'
+    desc: '5 Models (3M + 2F) • Royal Marwadi'
   },
   {
     id: 'bhojpuri',
     region: 'north',
     name: 'भोजपुरी (Bhojpuri)',
-    badge: 'Garda Style',
+    badge: '5 Voices',
     langCode: 'hi-IN',
     voiceName: 'Fenrir',
     femaleVoice: 'Kore',
     styleInstruction:
-      'Say in a lively, expressive, authentic Bhojpuri regional Indian accent with warm Purvanchal folk energy',
+      'Speak in a lively, expressive, authentic Bhojpuri regional Indian accent with warm Purvanchal folk energy',
     pitch: 1.0,
     rate: 1.01,
     color: 'from-orange-500 to-red-600',
     sample: 'का हाल बा भईया? रउवा सबन के प्रणाम बा, आज त गर्दा उड़ा दीं!',
-    desc: 'Lively & expressive Bhojpuri accent'
+    desc: '5 Models (3M + 2F) • Garda Bhojpuri'
   },
   {
     id: 'urdu',
     region: 'north',
     name: 'उर्दू / दास्तानगोई (Urdu)',
-    badge: 'Dastangoi',
+    badge: '5 Voices',
     langCode: 'ur-IN',
     voiceName: 'Charon',
     femaleVoice: 'Aoede',
     styleInstruction:
-      'Say in a poised, poetic Hindustani Urdu Dastangoi storytelling accent with clear talaffuz and soulful emotion',
+      'Speak in a poised, poetic Hindustani Urdu Dastangoi storytelling accent with clear talaffuz and soulful emotion',
     pitch: 0.97,
     rate: 0.97,
     color: 'from-purple-500 to-indigo-600',
     sample: 'ज़रा सोचिए, छह अगस्त अठारह सौ छप्पन की एक भीगी हुई शाम है। कलकत्ता के हॉल में झाड़-फ़ानूस जल रहे हैं।',
-    desc: 'Poetic Dastangoi & historical storytelling'
+    desc: '5 Models (3M + 2F) • Poetic Dastangoi'
   },
   {
     id: 'kashmiri',
     region: 'north',
     name: 'कश्मीरी (Kashmiri)',
-    badge: 'Kashmir',
+    badge: '5 Voices',
     langCode: 'ks-IN',
     voiceName: 'Charon',
     femaleVoice: 'Aoede',
     styleInstruction:
-      'Say in a gentle, poetic, authentic Kashmiri accent with warm Himalayan valley intonation',
-    pitch: 1.01,
+      'Speak in a gentle, poetic, authentic Kashmiri accent with warm Himalayan valley intonation',
+    pitch: 1.0,
     rate: 0.97,
     color: 'from-cyan-500 to-blue-600',
     sample: 'अस्सलामु अलैकुम! तोहि छुइ वारय? कश्मीरुक हुस्न छु बेमिसाल!',
-    desc: 'Sweet & soothing Kashmiri accent'
+    desc: '5 Models (3M + 2F) • Sweet Kashmiri'
   },
   {
     id: 'pahadi',
     region: 'north',
     name: 'डोगरी / पहाड़ी (Pahadi)',
-    badge: 'Himalayan',
+    badge: '5 Voices',
     langCode: 'hi-IN',
     voiceName: 'Puck',
     femaleVoice: 'Aoede',
     styleInstruction:
-      'Say in a sweet, melodic Dogri and Himachali Pahadi regional Indian accent with pleasant mountain warmth',
-    pitch: 1.02,
+      'Speak in a sweet, melodic Dogri and Himachali Pahadi regional Indian accent with pleasant mountain warmth',
+    pitch: 1.01,
     rate: 0.99,
     color: 'from-teal-500 to-emerald-600',
     sample: 'जय देवा! केह् हाल चाल ऐ तुंदा? पहाड़ां दी हवा बड़ी प्यारी ऐ।',
-    desc: 'Dogri, Himachali & Garhwali Pahadi tone'
+    desc: '5 Models (3M + 2F) • Dogri & Himachali'
   },
   {
     id: 'marathi',
     region: 'west_east',
     name: 'मराठी (Marathi)',
-    badge: 'Maharashtra',
+    badge: '5 Voices',
     langCode: 'mr-IN',
     voiceName: 'Orus',
     femaleVoice: 'Kore',
     styleInstruction:
-      'Say in a clear, proud, authentic Marathi accent with natural Maharashtrian pronunciation and expressive cadence',
+      'Speak in a clear, proud, authentic Marathi accent with natural Maharashtrian pronunciation',
     pitch: 1.0,
     rate: 1.0,
     color: 'from-amber-600 to-red-600',
     sample: 'नमस्कार मंडळी! कसे आहात सगळे? देसी व्हॉइस एआय मध्ये तुमचं स्वागत आहे!',
-    desc: 'Crisp & authentic Marathi voice'
+    desc: '5 Models (3M + 2F) • Crisp Marathi'
   },
   {
     id: 'gujarati',
     region: 'west_east',
     name: 'ગુજરાતી (Gujarati)',
-    badge: 'Garba Vibe',
+    badge: '5 Voices',
     langCode: 'gu-IN',
     voiceName: 'Puck',
     femaleVoice: 'Laomedeia',
     styleInstruction:
-      'Say in a cheerful, friendly, authentic Gujarati accent with warm Kathiawadi-Gujarati sweetness',
-    pitch: 1.02,
+      'Speak in a cheerful, friendly, authentic Gujarati accent with warm Gujarati sweetness',
+    pitch: 1.01,
     rate: 1.01,
     color: 'from-pink-500 to-rose-600',
     sample: 'કેમ છો મિત્રો! મજામાં ને? દેસી વોઇસ એઆઈ સ્ટુડિયોમાં આપનું સ્વાગત છે!',
-    desc: 'Cheerful & sweet Gujarati tone'
+    desc: '5 Models (3M + 2F) • Sweet Gujarati'
   },
   {
     id: 'bengali',
     region: 'west_east',
     name: 'বাংলা (Bengali)',
-    badge: 'Mishti Bangla',
+    badge: '5 Voices',
     langCode: 'bn-IN',
     voiceName: 'Charon',
     femaleVoice: 'Aoede',
     styleInstruction:
-      'Say in a cultured, sweet, authentic Indian Bengali accent with natural Bangla literary warmth',
-    pitch: 1.01,
+      'Speak in a cultured, sweet, authentic Indian Bengali accent with natural Bangla literary warmth',
+    pitch: 1.0,
     rate: 0.99,
     color: 'from-sky-500 to-indigo-600',
     sample: 'নমস্কার বন্ধুরা! কেমন আছেন সবাই? আমাদের ভয়েস স্টুডিওতে স্বাগতম!',
-    desc: 'Cultured & literary Bengali narrator'
+    desc: '5 Models (3M + 2F) • Mishti Bangla'
   },
   {
     id: 'odia',
     region: 'west_east',
     name: 'ଓଡ଼ିଆ (Odia)',
-    badge: 'Odisha',
+    badge: '5 Voices',
     langCode: 'or-IN',
     voiceName: 'Charon',
     femaleVoice: 'Aoede',
     styleInstruction:
-      'Say in a soft, melodious, authentic Odia accent with clear natural Odisha pronunciation',
+      'Speak in a soft, melodious, authentic Odia accent with clear natural Odisha pronunciation',
     pitch: 1.0,
     rate: 0.99,
     color: 'from-violet-500 to-purple-600',
     sample: 'ନମସ୍କାର ବନ୍ଧୁଗଣ! ଆପଣମାନେ କେମିତି ଅଛନ୍ତି? ଦେଶୀ ଭଏସ୍ ଏଆଇ କୁ ସ୍ୱାଗତ!',
-    desc: 'Soft & melodious Odia delivery'
+    desc: '5 Models (3M + 2F) • Melodious Odia'
   },
   {
     id: 'assamese',
     region: 'west_east',
     name: 'অসমীয়া (Assamese)',
-    badge: 'Northeast',
+    badge: '5 Voices',
     langCode: 'as-IN',
     voiceName: 'Puck',
     femaleVoice: 'Aoede',
     styleInstruction:
-      'Say in a gentle, natural, authentic Assamese accent with warm Northeast Indian intonation',
-    pitch: 1.01,
+      'Speak in a gentle, natural, authentic Assamese accent with warm Northeast Indian intonation',
+    pitch: 1.0,
     rate: 0.99,
     color: 'from-lime-500 to-emerald-600',
     sample: 'নমস্কাৰ বন্ধুসকল! আপোনালোক ভালে আছেনে? দেচী ভইচ এআই লৈ স্বাগতম!',
-    desc: 'Natural Northeast Assamese voice'
+    desc: '5 Models (3M + 2F) • Northeast Assamese'
   },
   {
     id: 'tamil',
     region: 'south',
     name: 'தமிழ் (Tamil)',
-    badge: 'Kanyakumari',
+    badge: '5 Voices',
     langCode: 'ta-IN',
     voiceName: 'Algenib',
     femaleVoice: 'Kore',
     styleInstruction:
-      'Say in a rich, expressive, authentic Indian Tamil accent with crisp Tamil Nadu pronunciation and natural rhythm',
+      'Speak in a rich, expressive, authentic Indian Tamil accent with crisp Tamil Nadu pronunciation',
     pitch: 0.98,
     rate: 1.0,
     color: 'from-red-500 to-amber-600',
     sample: 'வணக்கம் நண்பர்களே! எப்படி இருக்கீங்க? தேசி வாய்ஸ் ஏஐ ஸ்டுடியோவிற்கு வரவேற்கிறோம்!',
-    desc: 'Rich & clear Tamil pronunciation'
+    desc: '5 Models (3M + 2F) • Expressive Tamil'
   },
   {
     id: 'telugu',
     region: 'south',
     name: 'తెలుగు (Telugu)',
-    badge: 'Tollywood',
+    badge: '5 Voices',
     langCode: 'te-IN',
     voiceName: 'Orus',
     femaleVoice: 'Laomedeia',
     styleInstruction:
-      'Say in an energetic, clear, authentic Telugu accent with expressive Andhra and Telangana warmth',
+      'Speak in an energetic, clear, authentic Telugu accent with expressive Andhra and Telangana warmth',
     pitch: 1.0,
     rate: 1.01,
     color: 'from-amber-500 to-yellow-600',
     sample: 'నమస్కారం మిత్రులారా! అందరూ ఎలా ఉన్నారు? దేశీ వాయిస్ ఏఐ స్టూడియోకి స్వాగతం!',
-    desc: 'Energetic & expressive Telugu voice'
+    desc: '5 Models (3M + 2F) • Tollywood Telugu'
   },
   {
     id: 'kannada',
     region: 'south',
     name: 'ಕನ್ನಡ (Kannada)',
-    badge: 'Karnataka',
+    badge: '5 Voices',
     langCode: 'kn-IN',
     voiceName: 'Charon',
     femaleVoice: 'Aoede',
     styleInstruction:
-      'Say in a warm, clear, authentic Kannada accent with natural Bengaluru and Mysuru grace',
+      'Speak in a warm, clear, authentic Kannada accent with natural Karnataka pronunciation',
     pitch: 1.0,
     rate: 1.0,
     color: 'from-yellow-500 to-red-500',
     sample: 'ನಮಸ್ಕಾರ ಸ್ನೇಹಿತರೇ! ಎಲ್ಲರೂ ಹೇಗಿದ್ದೀರಾ? ದೇಸಿ ವಾಯ್ಸ್ ಎಐ ಸ್ಟುಡಿಯೋಗೆ ಸ್ವಾಗತ!',
-    desc: 'Clear & melodious Kannada narrator'
+    desc: '5 Models (3M + 2F) • Clear Kannada'
   },
   {
     id: 'malayalam',
     region: 'south',
     name: 'മലയാളം (Malayalam)',
-    badge: 'Kerala Vibe',
+    badge: '5 Voices',
     langCode: 'ml-IN',
     voiceName: 'Puck',
     femaleVoice: 'Aoede',
     styleInstruction:
-      'Say in a smooth, natural, authentic Malayalam accent with pleasant Kerala coastal cadence',
-    pitch: 1.01,
+      'Speak in a smooth, natural, authentic Malayalam accent with pleasant Kerala coastal cadence',
+    pitch: 1.0,
     rate: 1.0,
     color: 'from-emerald-600 to-green-500',
     sample: 'നമസ്കാരം സുഹൃത്തുക്കളെ! സുഖമാണോ? ദേശി വോയ്സ് എഐ സ്റ്റുഡിയോയിലേക്ക് സ്വാഗതം!',
-    desc: 'Smooth & natural Kerala Malayalam'
+    desc: '5 Models (3M + 2F) • Smooth Malayalam'
   },
   {
     id: 'indian_english',
     region: 'north',
     name: 'Indian English',
-    badge: 'Pan-India',
+    badge: '5 Voices',
     langCode: 'en-IN',
     voiceName: 'Orus',
     femaleVoice: 'Kore',
     styleInstruction:
-      'Say in a confident, warm, natural Indian English accent suitable for documentaries, podcasts, and storytelling',
+      'Speak in a confident, warm, natural Indian English accent suitable for documentaries, podcasts, and storytelling',
     pitch: 1.0,
     rate: 1.0,
     color: 'from-blue-500 to-cyan-600',
-    sample: 'Hello friends! Welcome to DesiVoice AI Bharat Studio, connecting every voice from Kashmir to Kanyakumari!',
-    desc: 'Professional Indian English voiceover'
+    sample: 'Hello friends! Welcome to DesiVoice AI Bharat Studio, now featuring 90 distinct AI voice models from Kashmir to Kanyakumari!',
+    desc: '5 Models (3M + 2F) • Pan-India English'
   }
 ];
 
@@ -1093,6 +1240,13 @@ function applyDialectTouch(inputText, accentId) {
 }
 
 export default function App() {
+  // --- NATIVE APP SPLASH SCREEN STATE (Feels like real Play Store app!) ---
+  const [showSplash, setShowSplash] = useState(true);
+  useEffect(() => {
+    const t = setTimeout(() => setShowSplash(false), 1150);
+    return () => clearTimeout(t);
+  }, []);
+
   const [activeTab, setActiveTab] = useState('tts');
   const [toast, setToast] = useState(null);
   const [inlineError, setInlineError] = useState('');
@@ -1111,21 +1265,19 @@ export default function App() {
       return false;
     }
   });
-  const [wordsUsedToday, setWordsUsedToday] = useState(() => {
+
+  // --- DUAL-SAFETY AUDIO MINUTES METER (Protects owner margin 100%) ---
+  const [minutesUsed, setMinutesUsed] = useState(() => {
     try {
-      const todayKey = new Date().toISOString().slice(0, 10);
-      const savedDate = localStorage.getItem('desivoice_usage_date');
-      if (savedDate !== todayKey) {
-        localStorage.setItem('desivoice_usage_date', todayKey);
-        localStorage.setItem('desivoice_words_used', '0');
-        return 0;
-      }
-      return parseInt(localStorage.getItem('desivoice_words_used') || '0', 10);
+      return parseFloat(localStorage.getItem('desivoice_mins_used') || '0') || 0;
     } catch {
       return 0;
     }
   });
+
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [billingCycle, setBillingCycle] = useState('monthly'); // 'monthly' | 'yearly'
+  const [selectedPlanId, setSelectedPlanId] = useState('starter');
   const [pinInput, setPinInput] = useState('');
   const [serverKeyStatus, setServerKeyStatus] = useState(null);
   const [isCheckingServerKeys, setIsCheckingServerKeys] = useState(false);
@@ -1168,7 +1320,7 @@ export default function App() {
       showToast(
         isEnUi
           ? '👑 Admin VIP Unlimited Mode Activated!'
-          : '👑 Admin VIP Unlimited Mode चालू हो गया!',
+          : '👑 Admin VIP Unlimited Mode चालू हो गया! सभी 90 आवाज़ें अनलॉक!',
         'success'
       );
     } else {
@@ -1186,7 +1338,7 @@ export default function App() {
     if (!FREE_ALLOWED_ACCENTS.includes(selectedAccent)) {
       setSelectedAccent('hindi');
     }
-    showToast(isEnUi ? 'Switched to Free User Test Mode' : 'Free User टेस्ट मोड चालू हो गया!', 'info');
+    showToast(isEnUi ? 'Switched to Free Trial Mode (2 Min)' : 'Free Trial टेस्ट मोड (2 मिनट) चालू हो गया!', 'info');
   };
 
   const handleCheckServerKeys = async () => {
@@ -1222,7 +1374,7 @@ export default function App() {
   const [regionFilter, setRegionFilter] = useState('all');
   const [ttsText, setTtsText] = useState(ACCENT_PRESETS[0].sample);
   const [selectedAccent, setSelectedAccent] = useState('hindi');
-  const [selectedGenderVoice, setSelectedGenderVoice] = useState('male');
+  const [selectedVoiceModelId, setSelectedVoiceModelId] = useState('m1_kabir');
   const [dialectFlavor, setDialectFlavor] = useState(false);
   const [ttsPitch, setTtsPitch] = useState(1.0);
   const [ttsRate, setTtsRate] = useState(1.0);
@@ -1387,6 +1539,9 @@ export default function App() {
     } catch {}
   };
 
+  const activeArtistObj =
+    VOICE_ARTIST_MODELS.find((m) => m.id === selectedVoiceModelId) || VOICE_ARTIST_MODELS[0];
+
   const handleSelectVoiceCard = (voiceId, isCloned = false, autoLoadSample = false) => {
     if (!hasFullAccess && !isCloned && !FREE_ALLOWED_ACCENTS.includes(voiceId)) {
       setShowUpgradeModal(true);
@@ -1410,7 +1565,8 @@ export default function App() {
     } else {
       const preset = ACCENT_PRESETS.find((p) => p.id === voiceId);
       if (preset) {
-        setTtsPitch(preset.pitch);
+        const artist = VOICE_ARTIST_MODELS.find((m) => m.id === selectedVoiceModelId) || VOICE_ARTIST_MODELS[0];
+        setTtsPitch(Number((preset.pitch * artist.pitchMod).toFixed(2)));
         setTtsRate(preset.rate);
         if (autoLoadSample && ttsText.length < 160) {
           setTtsText(preset.sample);
@@ -1418,6 +1574,20 @@ export default function App() {
         }
       }
     }
+  };
+
+  const handleSelectArtistModel = (artist) => {
+    handleStopSpeak();
+    setSelectedVoiceModelId(artist.id);
+    // If user had a cloned voice selected, switch back to current regional language so artist model applies
+    const isClonedSelected = clonedVoices.some((c) => c.id === selectedAccent);
+    const basePreset =
+      ACCENT_PRESETS.find((p) => p.id === (isClonedSelected ? 'hindi' : selectedAccent)) ||
+      ACCENT_PRESETS[0];
+    if (isClonedSelected) {
+      setSelectedAccent(basePreset.id);
+    }
+    setTtsPitch(Number((basePreset.pitch * artist.pitchMod).toFixed(2)));
   };
 
   const playTtsAudioBuffer = async (buffer, customClonedProfile = null) => {
@@ -1445,14 +1615,14 @@ export default function App() {
     bassNode.frequency.value = 150;
     bassNode.gain.value = customClonedProfile
       ? customClonedProfile.warmth
-      : selectedAccent === 'haryanvi'
-      ? 4
-      : 2;
+      : activeArtistObj.warmth;
 
     const clarityNode = ctx.createBiquadFilter();
     clarityNode.type = 'highshelf';
     clarityNode.frequency.value = 3200;
-    clarityNode.gain.value = customClonedProfile ? customClonedProfile.clarity : 3;
+    clarityNode.gain.value = customClonedProfile
+      ? customClonedProfile.clarity
+      : activeArtistObj.clarity;
 
     source.connect(bassNode);
     bassNode.connect(clarityNode);
@@ -1481,7 +1651,7 @@ export default function App() {
 
     setAudioBuffer(mergedBuffer);
     setAudioSourceLabel(
-      `AI Story (${buffers.length}/${totalExpected} • ${Math.round(mergedBuffer.duration)}s)`
+      `${isEnUi ? activeArtistObj.nameEn : activeArtistObj.nameHi} (${buffers.length}/${totalExpected} • ${Math.round(mergedBuffer.duration)}s)`
     );
     return mergedBuffer;
   };
@@ -1493,14 +1663,23 @@ export default function App() {
       return;
     }
 
+    // --- DUAL-SAFETY MINUTE ESTIMATOR (130 words = min 1.0 billed minute so owner NEVER loses money!) ---
     const wordCount = ttsText.trim().split(/\s+/).filter(Boolean).length;
+    const estimatedMinsNeeded = Math.max(0.15, Number((wordCount / 130).toFixed(2)));
+
     if (!hasFullAccess) {
       if (!FREE_ALLOWED_ACCENTS.includes(selectedAccent) && selectedAccent !== 'clone-demo') {
         setShowUpgradeModal(true);
         return;
       }
-      if (wordsUsedToday + wordCount > FREE_DAILY_WORD_LIMIT) {
+      if (minutesUsed + estimatedMinsNeeded > FREE_TRIAL_MINUTES) {
         setShowUpgradeModal(true);
+        showToast(
+          isEnUi
+            ? '2-Min Free Demo completed! Choose a ₹99 or ₹199 PRO Plan to generate full stories.'
+            : '2 मिनट का Free ट्रायल पूरा हुआ! लंबी कहानी के लिए ₹99 या ₹199 वाला PRO प्लान चुनें।',
+          'info'
+        );
         return;
       }
     }
@@ -1513,8 +1692,8 @@ export default function App() {
     setIsGeneratingTts(true);
 
     let styleInstruction =
-      'Say in a clear, natural Indian storytelling narrator voice with rich emotion';
-    let chosenVoiceName = selectedGenderVoice === 'female' ? 'Aoede' : 'Charon';
+      'Speak in a clear, natural Indian storytelling narrator voice with rich emotion';
+    let chosenVoiceName = activeArtistObj.geminiVoice;
     let activeAccentId = selectedAccent;
 
     const clonedVoice = clonedVoices.find((c) => c.id === selectedAccent);
@@ -1528,14 +1707,9 @@ export default function App() {
       chosenVoiceName =
         clonedVoice.voiceName || (clonedVoice.pitch > 1.05 ? 'Aoede' : 'Charon');
     } else {
-      const preset = ACCENT_PRESETS.find((p) => p.id === selectedAccent);
-      if (preset) {
-        styleInstruction = preset.styleInstruction;
-        chosenVoiceName =
-          selectedGenderVoice === 'female'
-            ? preset.femaleVoice || 'Aoede'
-            : preset.voiceName;
-      }
+      const preset = ACCENT_PRESETS.find((p) => p.id === selectedAccent) || ACCENT_PRESETS[0];
+      styleInstruction = `${preset.styleInstruction}. ${activeArtistObj.personaPrompt}`;
+      chosenVoiceName = activeArtistObj.geminiVoice;
     }
 
     const processedText = dialectFlavor
@@ -1567,10 +1741,10 @@ export default function App() {
           total: chunks.length,
           status:
             chunks.length > 1
-              ? `${ui.recordingPart} ${i + 1} / ${chunks.length} (~12s)...`
+              ? `${ui.recordingPart} ${i + 1} / ${chunks.length} (${isEnUi ? activeArtistObj.nameEn.split(' ')[0] : activeArtistObj.nameHi.split(' ')[0]})...`
               : isEnUi
-              ? 'Generating AI Voice...'
-              : 'AI आवाज़ तैयार हो रही है...'
+              ? `Generating with ${activeArtistObj.nameEn}...`
+              : `${activeArtistObj.nameHi} की आवाज़ बन रही है...`
         });
 
         const fullPrompt = `${styleInstruction}: ${chunks[i]}`;
@@ -1610,18 +1784,21 @@ export default function App() {
         });
       } else {
         setResumeState(null);
+        // Dual-Safety Deduction: max(real audio duration in mins, wordCount / 130)
         if (!hasFullAccess) {
-          const updatedWords = wordsUsedToday + wordCount;
-          setWordsUsedToday(updatedWords);
+          const actualMins = finalMerged.duration / 60;
+          const safeBilledMins = Math.max(actualMins, estimatedMinsNeeded);
+          const updatedMins = Number((minutesUsed + safeBilledMins).toFixed(2));
+          setMinutesUsed(updatedMins);
           try {
-            localStorage.setItem('desivoice_words_used', String(updatedWords));
+            localStorage.setItem('desivoice_mins_used', String(updatedMins));
           } catch {}
         }
         await playTtsAudioBuffer(finalMerged, clonedVoice || null);
         showToast(
           isEnUi
-            ? `Full Story (${Math.round(finalMerged.duration)}s) Ready! Save MP3 or WAV below.`
-            : `पूरी कहानी (${Math.round(finalMerged.duration)} सेकंड) तैयार है! नीचे MP3 या WAV सेव करें।`,
+            ? `Full Audio (${Math.round(finalMerged.duration)}s) Ready! Save MP3 or WAV below.`
+            : `पूरी ऑडियो (${Math.round(finalMerged.duration)} सेकंड) तैयार है! नीचे MP3 या WAV सेव करें।`,
           'success'
         );
       }
@@ -1672,8 +1849,8 @@ export default function App() {
     if (!lastTtsBuffer) return;
     try {
       const activeClone = clonedVoices.find((c) => c.id === selectedAccent);
-      const warmthGain = activeClone ? activeClone.warmth : selectedAccent === 'haryanvi' ? 4 : 2;
-      const clarityGain = activeClone ? activeClone.clarity : 3;
+      const warmthGain = activeClone ? activeClone.warmth : activeArtistObj.warmth;
+      const clarityGain = activeClone ? activeClone.clarity : activeArtistObj.clarity;
       const styledBuf = await renderStyledTtsBuffer(
         lastTtsBuffer,
         ttsPitch,
@@ -1685,7 +1862,7 @@ export default function App() {
       const url = URL.createObjectURL(wavBlob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `DesiVoice_Bharat_${selectedAccent}_${Date.now()}.wav`;
+      a.download = `DesiVoice_${selectedAccent}_${selectedVoiceModelId}_${Date.now()}.wav`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1701,8 +1878,8 @@ export default function App() {
     setIsExportingTtsMp3(true);
     try {
       const activeClone = clonedVoices.find((c) => c.id === selectedAccent);
-      const warmthGain = activeClone ? activeClone.warmth : selectedAccent === 'haryanvi' ? 4 : 2;
-      const clarityGain = activeClone ? activeClone.clarity : 3;
+      const warmthGain = activeClone ? activeClone.warmth : activeArtistObj.warmth;
+      const clarityGain = activeClone ? activeClone.clarity : activeArtistObj.clarity;
       const styledBuf = await renderStyledTtsBuffer(
         lastTtsBuffer,
         ttsPitch,
@@ -1714,7 +1891,7 @@ export default function App() {
       const url = URL.createObjectURL(mp3Blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `DesiVoice_Bharat_${selectedAccent}_${Date.now()}.mp3`;
+      a.download = `DesiVoice_${selectedAccent}_${selectedVoiceModelId}_${Date.now()}.mp3`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2190,38 +2367,64 @@ export default function App() {
       : ACCENT_PRESETS.filter((a) => a.region === regionFilter);
 
   const activePresetObj = ACCENT_PRESETS.find((p) => p.id === selectedAccent);
+  const isClonedActive = clonedVoices.some((c) => c.id === selectedAccent);
   const clonePresetObj =
     ACCENT_PRESETS.find((p) => p.id === cloneBaseAccent) || ACCENT_PRESETS[0];
 
   const estimatedChunks = splitStoryIntoChunks(ttsText, chunkSizeLimit).length;
   const currentUiLangObj = UI_LANGUAGES.find((l) => l.id === uiLang) || UI_LANGUAGES[0];
   const personalKeyCount = extractCleanApiKeys(customApiKey).length;
+  const freeMinsRemaining = Math.max(0, Number((FREE_TRIAL_MINUTES - minutesUsed).toFixed(1)));
+
+  // --- NATIVE MOBILE SPLASH SCREEN ---
+  if (showSplash) {
+    return (
+      <div className="fixed inset-0 bg-slate-950 flex flex-col items-center justify-center z-50 select-none">
+        <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-2xl shadow-orange-500/30 animate-pulse">
+          <Radio className="w-11 h-11 text-white" />
+        </div>
+        <h1 className="mt-4 text-2xl font-extrabold text-white tracking-tight flex items-center gap-2">
+          DesiVoice AI
+          <span className="text-xs bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-lg font-bold">
+            4.0
+          </span>
+        </h1>
+        <p className="mt-1 text-xs text-slate-400">18 Indian Languages • 90 AI Voice Models</p>
+        <div className="mt-6 w-36 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <div className="h-full w-full bg-gradient-to-r from-amber-500 to-emerald-400 animate-pulse" />
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex justify-center items-start sm:py-6 font-sans selection:bg-amber-500 selection:text-slate-950">
-      <div className="w-full max-w-md min-h-screen bg-slate-900 sm:rounded-[2.5rem] sm:border-[6px] sm:border-slate-800 shadow-2xl flex flex-col justify-between relative overflow-hidden pb-4">
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex justify-center items-start sm:py-6 font-sans overscroll-none selection:bg-amber-500 selection:text-slate-950">
+      <div className="w-full max-w-md min-h-screen bg-slate-900 sm:rounded-[2.5rem] sm:border-[6px] sm:border-slate-800 shadow-2xl flex flex-col justify-between relative overflow-hidden">
         <div>
-          <div className="bg-slate-950/80 px-5 pt-2.5 pb-2 flex items-center justify-between text-xs text-slate-400">
+          <div className="bg-slate-950/90 px-4 pt-2.5 pb-2 flex items-center justify-between text-xs text-slate-400 select-none">
             <span className="font-medium flex items-center gap-1.5">
-              <Smartphone className="w-3.5 h-3.5 text-amber-400" /> All-India Voice Studio
+              <Smartphone className="w-3.5 h-3.5 text-amber-400" /> Bharat Voice Studio
             </span>
             <div className="flex items-center gap-2">
               {isAdminUnlocked ? (
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3" /> ADMIN VIP (UNLIMITED)
-                </span>
+                <button
+                  onClick={() => setShowUpgradeModal(true)}
+                  className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold flex items-center gap-1"
+                >
+                  <ShieldCheck className="w-3 h-3" /> ADMIN VIP • PLANS देखें
+                </button>
               ) : (
                 <button
                   onClick={() => setShowUpgradeModal(true)}
                   className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-[10px] font-extrabold flex items-center gap-1 shadow"
                 >
-                  <Crown className="w-3 h-3" /> {ui.freeBadge}: {Math.max(0, FREE_DAILY_WORD_LIMIT - wordsUsedToday)} {ui.wordsLeft}
+                  <Crown className="w-3 h-3" /> {ui.freeBadge}: {freeMinsRemaining} {ui.minsLeft}
                 </button>
               )}
             </div>
           </div>
 
-          <header className="px-5 py-3.5 bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800 border-b border-slate-800/80 flex items-center justify-between gap-2">
+          <header className="px-4 py-3 bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800 border-b border-slate-800/80 flex items-center justify-between gap-2 select-none">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-orange-600/25 shrink-0">
                 <Radio className="w-5 h-5 text-white" />
@@ -2230,7 +2433,7 @@ export default function App() {
                 <h1 className="text-base font-bold tracking-tight text-white flex items-center gap-1.5">
                   DesiVoice AI
                   <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-md font-semibold">
-                    BHARAT 3.2
+                    BHARAT 4.0
                   </span>
                 </h1>
                 <p className="text-[11px] text-slate-400 line-clamp-1">{ui.subtitle}</p>
@@ -2263,9 +2466,10 @@ export default function App() {
           </div>
         )}
 
-        <main className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
+        <main className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
           {activeTab === 'tts' && (
             <div className="space-y-4">
+              {/* STEP 1: LANGUAGE SELECTION */}
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <label className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
@@ -2295,7 +2499,7 @@ export default function App() {
                   ))}
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
+                <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
                   {filteredAccents.map((accent) => {
                     const isSelected = selectedAccent === accent.id;
                     const isLocked = !hasFullAccess && !FREE_ALLOWED_ACCENTS.includes(accent.id);
@@ -2333,9 +2537,76 @@ export default function App() {
                     );
                   })}
                 </div>
+              </div>
 
+              {/* STEP 2: ELEVENLABS-STYLE 5 VOICE MODELS (3 MALE + 2 FEMALE) */}
+              <div className="p-3 rounded-2xl bg-slate-800/40 border border-slate-800 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                    <Users className="w-3.5 h-3.5 text-amber-400" /> {ui.voiceModelTitle}
+                  </label>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold">
+                    {activePresetObj ? activePresetObj.name.split(' ')[0] : 'Custom'} • 5 Models
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-1.5">
+                  {VOICE_ARTIST_MODELS.map((artist) => {
+                    const isArtistSelected = !isClonedActive && selectedVoiceModelId === artist.id;
+                    return (
+                      <button
+                        key={artist.id}
+                        onClick={() => handleSelectArtistModel(artist)}
+                        className={`p-2.5 rounded-xl border text-left flex items-center justify-between gap-2.5 transition-all ${
+                          isArtistSelected
+                            ? 'bg-slate-800 border-amber-500 shadow-md shadow-amber-500/10'
+                            : 'bg-slate-950/60 border-slate-800/90 hover:border-slate-700'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div
+                            className={`w-9 h-9 rounded-xl bg-gradient-to-br ${artist.avatarBg} flex items-center justify-center text-white font-extrabold text-xs shrink-0 shadow`}
+                          >
+                            {artist.gender === 'male' ? '♂' : '♀'}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-xs font-bold text-white truncate">
+                                {isEnUi ? artist.nameEn : artist.nameHi}
+                              </span>
+                              <span
+                                className={`text-[9px] px-1.5 py-0.5 rounded font-bold shrink-0 ${
+                                  artist.gender === 'male'
+                                    ? 'bg-sky-500/20 text-sky-300'
+                                    : 'bg-pink-500/20 text-pink-300'
+                                }`}
+                              >
+                                {isEnUi ? artist.tagEn : artist.tagHi}
+                              </span>
+                            </div>
+                            <div className="text-[10px] text-slate-400 truncate mt-0.5">
+                              {isEnUi ? artist.descEn : artist.descHi}
+                            </div>
+                          </div>
+                        </div>
+
+                        {isArtistSelected ? (
+                          <span className="text-[10px] bg-amber-500 text-slate-950 font-extrabold px-2 py-0.5 rounded-full shrink-0">
+                            Active
+                          </span>
+                        ) : (
+                          <span className="text-[10px] text-slate-500 font-semibold shrink-0">
+                            Select
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* CLONED VOICES LIST */}
                 {clonedVoices.length > 0 && (
-                  <div className="pt-2.5">
+                  <div className="pt-2 border-t border-slate-800">
                     <p className="text-[11px] text-slate-400 mb-1.5 flex items-center gap-1">
                       <UserCheck className="w-3.5 h-3.5 text-emerald-400" /> {ui.clonedSavedLabel}
                     </p>
@@ -2346,14 +2617,14 @@ export default function App() {
                           <div
                             key={cv.id}
                             onClick={() => handleSelectVoiceCard(cv.id, true)}
-                            className={`cursor-pointer px-3.5 py-2.5 rounded-xl border flex items-center justify-between transition-all ${
+                            className={`cursor-pointer px-3 py-2 rounded-xl border flex items-center justify-between transition-all ${
                               isSelected
                                 ? 'bg-emerald-950/40 border-emerald-500 text-white'
-                                : 'bg-slate-800/40 border-slate-800 text-slate-300 hover:border-slate-700'
+                                : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
                             }`}
                           >
                             <div className="flex items-center gap-2.5">
-                              <div className="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 font-bold text-xs">
+                              <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 font-bold text-xs">
                                 AI
                               </div>
                               <div>
@@ -2386,6 +2657,7 @@ export default function App() {
                 )}
               </div>
 
+              {/* STEP 3: STORY SCRIPT INPUT */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -2440,35 +2712,8 @@ export default function App() {
                 </div>
               </div>
 
+              {/* FINE TUNING & DIALECT TOUCH */}
               <div className="p-3.5 rounded-2xl bg-slate-800/40 border border-slate-800 space-y-3">
-                <div className="flex items-center justify-between pb-2.5 border-b border-slate-800">
-                  <span className="text-xs font-semibold text-white">
-                    {ui.voiceType}
-                  </span>
-                  <div className="flex gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
-                    <button
-                      onClick={() => setSelectedGenderVoice('male')}
-                      className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
-                        selectedGenderVoice === 'male'
-                          ? 'bg-amber-500 text-slate-950'
-                          : 'text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      {ui.male}
-                    </button>
-                    <button
-                      onClick={() => setSelectedGenderVoice('female')}
-                      className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
-                        selectedGenderVoice === 'female'
-                          ? 'bg-amber-500 text-slate-950'
-                          : 'text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      {ui.female}
-                    </button>
-                  </div>
-                </div>
-
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-xs font-semibold text-white flex items-center gap-1.5">
@@ -2526,6 +2771,7 @@ export default function App() {
                 </div>
               </div>
 
+              {/* GENERATE & DOWNLOAD CONTROLS */}
               <div className="space-y-2.5 pt-1">
                 {inlineError && !isGeneratingTts && (
                   <div className="p-3 rounded-2xl bg-rose-950/60 border border-rose-500/50 text-xs text-rose-200 flex items-start gap-2">
@@ -2537,7 +2783,7 @@ export default function App() {
                         onClick={() => setActiveTab('settings')}
                         className="text-[11px] text-amber-300 underline font-semibold"
                       >
-                        Go to Settings → Check Server API Keys
+                        Go to Settings → Check API Keys
                       </button>
                     </div>
                   </div>
@@ -2717,7 +2963,7 @@ export default function App() {
                 >
                   {ACCENT_PRESETS.map((item) => (
                     <option key={item.id} value={item.id}>
-                      {item.name} — {item.badge}
+                      {item.name}
                     </option>
                   ))}
                 </select>
@@ -3221,6 +3467,13 @@ export default function App() {
               </div>
 
               <button
+                onClick={() => setShowUpgradeModal(true)}
+                className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-500/50 text-xs font-extrabold text-amber-300 flex items-center justify-center gap-2"
+              >
+                <Crown className="w-4 h-4" /> Preview PRO Pricing Screen (₹99 / ₹199 / ₹499 / ₹999)
+              </button>
+
+              <button
                 onClick={handleForceCacheRefresh}
                 className="w-full py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 flex items-center justify-center gap-2"
               >
@@ -3277,7 +3530,7 @@ export default function App() {
           </div>
         </main>
 
-        <nav className="bg-slate-950/95 border-t border-slate-800 px-2 py-2.5 grid grid-cols-4 gap-1.5">
+        <nav className="bg-slate-950/95 border-t border-slate-800 px-2 py-2.5 grid grid-cols-4 gap-1.5 select-none">
           <button
             onClick={() => setActiveTab('tts')}
             className={`py-2 px-1.5 rounded-2xl flex flex-col items-center gap-1 transition-all ${
@@ -3327,71 +3580,135 @@ export default function App() {
           </button>
         </nav>
 
+        {/* FINALIZED 4-PLAN UPGRADE MODAL (MONTHLY + YEARLY 2 MONTHS FREE) */}
         {showUpgradeModal && (
-          <div className="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="w-full max-w-sm rounded-3xl bg-slate-900 border border-amber-500/40 shadow-2xl p-5 space-y-4 relative">
+          <div className="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-50 flex items-center justify-center p-3 overflow-y-auto">
+            <div className="w-full max-w-sm rounded-3xl bg-slate-900 border border-amber-500/40 shadow-2xl p-4 space-y-3.5 relative my-auto">
               <button
                 onClick={() => setShowUpgradeModal(false)}
-                className="absolute top-3.5 right-3.5 p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white"
+                className="absolute top-3 right-3 p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
 
               <div className="text-center space-y-1">
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-extrabold">
+                <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-extrabold">
                   <Crown className="w-3.5 h-3.5" /> DESIVOICE BHARAT PRO
                 </span>
-                <h3 className="text-base font-extrabold text-white pt-1">
-                  {isEnUi ? 'Unlock All 18 Languages & Long Stories' : 'सारी 18 भाषाएं + लंबी कहानी अनलॉक करें'}
+                <h3 className="text-base font-extrabold text-white">
+                  {isEnUi ? '90 AI Voices • 4x Cheaper than ElevenLabs' : '90 AI आवाज़ें • ElevenLabs से 4 गुना सस्ता!'}
                 </h3>
-                <p className="text-xs text-slate-400">
-                  {isEnUi
-                    ? '16+ min non-stop YouTube stories, AI Voice Clone & HD MP3/WAV downloads!'
-                    : '16+ मिनट नॉन-स्टॉप YouTube कहानी, AI वॉइस क्लोन और HD MP3/WAV डाउनलोड!'}
-                </p>
               </div>
 
-              <div className="space-y-2">
-                <div className="p-3 rounded-2xl bg-slate-800/70 border border-slate-700 flex items-center justify-between">
-                  <div>
-                    <div className="text-xs font-bold text-white">🔥 7-Day Trial Pass</div>
-                    <div className="text-[10px] text-slate-400">All 18 languages + Long Story</div>
-                  </div>
-                  <span className="text-sm font-extrabold text-amber-300">₹49 / wk</span>
-                </div>
+              {/* MONTHLY vs YEARLY (2 MONTHS FREE) TOGGLE */}
+              <div className="flex bg-slate-950 p-1 rounded-2xl border border-slate-800">
+                <button
+                  onClick={() => setBillingCycle('monthly')}
+                  className={`flex-1 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
+                    billingCycle === 'monthly'
+                      ? 'bg-amber-500 text-slate-950 shadow'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {isEnUi ? 'Monthly / Weekly' : 'मासिक (Monthly)'}
+                </button>
+                <button
+                  onClick={() => {
+                    setBillingCycle('yearly');
+                    if (selectedPlanId === 'weekly') setSelectedPlanId('starter');
+                  }}
+                  className={`flex-1 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1 ${
+                    billingCycle === 'yearly'
+                      ? 'bg-emerald-500 text-slate-950 shadow'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <span>{isEnUi ? 'Yearly' : 'सालाना'}</span>
+                  <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-slate-950/30 font-black">
+                    2 MO FREE
+                  </span>
+                </button>
+              </div>
 
-                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/20 to-orange-600/20 border-2 border-amber-500 flex items-center justify-between">
-                  <div>
-                    <span className="text-[9px] bg-amber-500 text-slate-950 font-extrabold px-2 py-0.5 rounded-full">
-                      MOST POPULAR
-                    </span>
-                    <div className="text-xs font-bold text-white mt-1">⭐ Creator PRO (Monthly)</div>
-                    <div className="text-[10px] text-slate-300">Unlimited Stories + Voice Clone + MP3</div>
-                  </div>
-                  <span className="text-base font-extrabold text-amber-300">₹199 / mo</span>
-                </div>
+              {/* 4 PLANS LIST */}
+              <div className="space-y-2 max-h-72 overflow-y-auto pr-0.5">
+                {PRICING_PLANS.filter((p) =>
+                  billingCycle === 'yearly' ? !p.weeklyOnly : true
+                ).map((plan) => {
+                  const active = selectedPlanId === plan.id;
+                  const price =
+                    billingCycle === 'yearly' ? plan.priceYearly : plan.priceMonthly;
+                  const mins =
+                    billingCycle === 'yearly' ? plan.minsYearly : plan.minsMonthly;
+                  const periodLabel =
+                    billingCycle === 'yearly'
+                      ? isEnUi
+                        ? '/ yr'
+                        : '/ साल'
+                      : isEnUi
+                      ? plan.periodMonthlyEn
+                      : plan.periodMonthlyHi;
 
-                <div className="p-3 rounded-2xl bg-slate-800/70 border border-slate-700 flex items-center justify-between">
-                  <div>
-                    <div className="text-xs font-bold text-white">👑 Studio MAX (Yearly)</div>
-                    <div className="text-[10px] text-slate-400">Just ₹125/mo • Commercial Rights</div>
-                  </div>
-                  <span className="text-sm font-extrabold text-emerald-300">₹1,499 / yr</span>
-                </div>
+                  return (
+                    <button
+                      key={plan.id}
+                      onClick={() => setSelectedPlanId(plan.id)}
+                      className={`w-full p-3 rounded-2xl border text-left transition-all flex items-center justify-between gap-2 ${
+                        active
+                          ? 'bg-gradient-to-r from-amber-500/20 to-orange-600/15 border-2 border-amber-500 shadow-lg'
+                          : 'bg-slate-800/60 border-slate-700/80 hover:border-slate-600'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-xs font-extrabold text-white">
+                            {isEnUi ? plan.nameEn : plan.nameHi}
+                          </span>
+                          <span
+                            className={`text-[9px] px-1.5 py-0.5 rounded-full font-extrabold ${
+                              plan.popular
+                                ? 'bg-amber-500 text-slate-950'
+                                : 'bg-slate-700 text-amber-300'
+                            }`}
+                          >
+                            {mins} MIN
+                          </span>
+                        </div>
+                        <div className="text-[10px] text-slate-300 mt-0.5 leading-snug">
+                          {isEnUi ? plan.descEn : plan.descHi}
+                        </div>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <div className="text-base font-black text-amber-300">
+                          ₹{price.toLocaleString('en-IN')}
+                        </div>
+                        <div className="text-[10px] text-slate-400 font-semibold">
+                          {periodLabel}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
 
               <button
                 onClick={() =>
-                  showToast('UPI Auto-Payment Gateway coming live soon!', 'info')
+                  showToast(
+                    isEnUi
+                      ? 'UPI Auto-Payment Gateway (Razorpay/Cashfree) connecting next!'
+                      : 'अगले स्टेप में UPI (PhonePe / GPay) ऑटो-पेमेंट लिंक जुड़ रहा है!',
+                    'info'
+                  )
                 }
-                className="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-xs shadow-lg"
+                className="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-xs shadow-lg"
               >
-                {isEnUi ? 'Upgrade via UPI (GPay / PhonePe)' : 'UPI से अभी PRO चालू करें'}
+                {isEnUi ? 'Continue with UPI (GPay / PhonePe)' : 'UPI (GPay / PhonePe) से प्लान चालू करें'}
               </button>
 
               <div className="pt-2 border-t border-slate-800 space-y-1.5">
                 <p className="text-[10px] text-slate-400 text-center">
-                  {isEnUi ? 'Have Owner / VIP Admin PIN?' : 'Admin / VIP एक्सेस PIN है? नीचे डालें:'}
+                  {isEnUi ? 'Owner / Tester VIP PIN:' : 'ओनर / टेस्टर VIP PIN है? नीचे डालें:'}
                 </p>
                 <div className="flex gap-2">
                   <input
@@ -3401,11 +3718,11 @@ export default function App() {
                     value={pinInput}
                     onChange={(e) => setPinInput(e.target.value)}
                     placeholder="PIN"
-                    className="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-amber-500 focus:outline-none text-center tracking-widest"
+                    className="flex-1 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-amber-500 focus:outline-none text-center tracking-widest"
                   />
                   <button
                     onClick={handleUnlockPin}
-                    className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs"
+                    className="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs"
                   >
                     Unlock
                   </button>
