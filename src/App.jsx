@@ -30,15 +30,24 @@ import {
   ShieldCheck,
   X,
   AlertTriangle,
-  Users
+  Users,
+  FileText,
+  Mail,
+  Shield
 } from 'lucide-react';
+
+// --- RAZORPAY PAYMENT GATEWAY CONFIG ---
+const RAZORPAY_KEY_ID =
+  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_RAZORPAY_KEY_ID) ||
+  '';
+const SUPPORT_EMAIL = 'support@desivoiceai.com';
+const OFFICIAL_DOMAIN = 'https://desivoiceai.com';
 
 // --- LAUNCH MONETIZATION, MINUTE SAFETY GUARD & ADMIN CONFIG ---
 const ADMIN_SECRET_PIN = '1407';
-const FREE_TRIAL_MINUTES = 2.0; // नए यूज़र के लिए 2 मिनट का डेमो ट्रायल (~260 शब्द)
+const FREE_TRIAL_MINUTES = 2.0;
 const FREE_ALLOWED_ACCENTS = ['hindi', 'haryanvi', 'indian_english'];
 
-// तेरे फाइनल लॉक किए हुए 4 प्लान (Monthly + Yearly 2 Months Free)
 const PRICING_PLANS = [
   {
     id: 'weekly',
@@ -100,7 +109,6 @@ const PRICING_PLANS = [
   }
 ];
 
-// --- ELEVENLABS-STYLE 5 VOICE MODELS PER LANGUAGE (3 MALE + 2 FEMALE = 90 VOICES!) ---
 const VOICE_ARTIST_MODELS = [
   {
     id: 'm1_kabir',
@@ -199,7 +207,6 @@ const VOICE_ARTIST_MODELS = [
   }
 ];
 
-// --- HELPER: Build Authentic Regional Greeting Dialogue for Each Character (All 18 Languages!) ---
 function getCharacterRegionalGreeting(accentId, artist) {
   const nHi = artist.shortNameHi;
   const nEn = artist.shortNameEn;
@@ -252,7 +259,6 @@ function getCharacterRegionalGreeting(accentId, artist) {
   }
 }
 
-// --- HELPER: Parse AQ... and AIza... keys cleanly ---
 function extractCleanApiKeys(rawInput = '') {
   return [
     ...new Set(
@@ -264,7 +270,6 @@ function extractCleanApiKeys(rawInput = '') {
   ];
 }
 
-// --- MULTILINGUAL APP INTERFACE DICTIONARY (10 LANGUAGES) ---
 const UI_LANGUAGES = [
   { id: 'hi', name: 'हिंदी', sub: 'Hindi' },
   { id: 'en', name: 'English', sub: 'English UI' },
@@ -352,7 +357,7 @@ const BASE_EN = {
   adminPinPlaceholder: 'Enter 4-digit Admin PIN',
   adminActiveMsg: 'All 18 languages, 90 Voice Models & Unlimited Minutes unlocked.',
   adminTestFreeBtn: 'Test Free Mode',
-  bottomTip: 'BHARAT 4.5: Tap ▶ Sample on any character to hear their greeting, plus 50ms Smooth Join & 320kbps HD MP3!'
+  bottomTip: 'BHARAT 4.6: Tap ▶ Sample on any character or cloned voice + Razorpay UPI & KYC pages ready!'
 };
 
 const BASE_HI = {
@@ -429,7 +434,7 @@ const BASE_HI = {
   adminPinPlaceholder: '4-अंकों का Admin PIN डालें',
   adminActiveMsg: 'सभी 18 भाषाएं, 90 वॉइस मॉडल व अनलिमिटेड मिनट अनलॉक हैं।',
   adminTestFreeBtn: 'Free मोड टेस्ट करें',
-  bottomTip: 'BHARAT 4.5: हर किरदार के सामने ▶ आवाज़ सुनें दबाकर उसका देसी स्टाइल चेक करें + 320kbps HD MP3!'
+  bottomTip: 'BHARAT 4.6: हर किरदार और क्लोन आवाज़ के आगे ▶ आवाज़ सुनें बटन + Razorpay UPI व Legal KYC पेज चालू!'
 };
 
 const UI_TEXT = {
@@ -459,27 +464,22 @@ const UI_TEXT = {
   bn: { ...BASE_EN, step1: '1. ভাষা নির্বাচন করুন (18)', voiceModelTitle: '2. AI ভয়েস মডেল নির্বাচন করুন ও ▶ শুনুন', step2: '3. টেক্সট বা সম্পূর্ণ গল্প পেস্ট করুন', speakNow: 'ভয়েস শুনুন', makeFullStory: 'সম্পূর্ণ গল্প তৈরি করুন', tabTts: 'ভয়েস (90)', tabClone: 'ভয়েস ক্লোন', tabEditor: 'এডিটর', tabSettings: 'সেটিংস' },
   ta: { ...BASE_EN, step1: '1. பேசும் மொழியைத் தேர்ந்தெடுக்கவும்', voiceModelTitle: '2. AI குரல் மாதிரியைத் தேர்ந்தெடுத்து ▶ கேளுங்கள்', step2: '3. உரை அல்லது முழு கதையை ஒட்டவும்', speakNow: 'குரலில் கேளுங்கள்', makeFullStory: 'முழு கதையை உருவாக்கு', tabTts: 'பேசு (90)', tabClone: 'குரல் குளோன்', tabEditor: 'எடிட்டர்', tabSettings: 'அமைப்புகள்' },
   te: { ...BASE_EN, step1: '1. మాట్లాడే భాషను ఎంచుకోండి', voiceModelTitle: '2. AI వాయిస్ మోడల్ ఎంచుకొని ▶ వినండి', step2: '3. టెక్స్ట్ లేదా పూర్తి కథను పేస్ట్ చేయండి', speakNow: 'వాయిస్ వినండి', makeFullStory: 'పూర్తి కథను రూపొందించండి', tabTts: 'మాట్లాడు (90)', tabClone: 'వాయిస్ క్లోన్', tabEditor: 'ఎడిటర్', tabSettings: 'సెట్టింగ్స్' },
-  ml: { ...BASE_EN, step1: '1. സംസാരിക്കുന്ന ഭാഷ തിരഞ്ഞെടുക്കുക', voiceModelTitle: '2. AI വോയ്സ് മോഡൽ തിരഞ്ഞെടുത്ത് ▶ കേൾക്കുക', step2: '3. ടെക്സ്റ്റ് അല്ലെങ്കിൽ മുഴുവൻ കഥയും പേസ്റ്റ് ചെയ്യുക', speakNow: 'ശബ്ദത്തിൽ കേൾക്കുക', makeFullStory: 'മുഴുവൻ കഥയും നിർമ്മിക്കുക', tabTts: 'സംസാരിക്കൂ', tabClone: 'വോയ്സ് ക്ലോൺ', tabEditor: 'എഡിറ്റർ', tabSettings: 'സെറ്റിംഗ്സ്' }
+  ml: { ...BASE_EN, step1: '1. സംസാരിക്കുന്ന ഭാഷ തിരഞ്ഞെടുക്കുക', voiceModelTitle: '2. AI വോയ്സ് മോഡൽ തിരഞ്ഞെടുത്ത് ▶ കേൾക്കുക', step2: '3. ടെക്സ്റ്റ് അല്ലെങ്കിൽ മുഴുവൻ കഥയും പേസ്റ്റ് ചെയ്യുക', speakNow: 'ശബ്ദത്തിൽ കേൾക്കുക', makeFullStory: 'മുഴുവൻ കഥയും നിർമ്മിക്കുക', tabTts: 'സംസാരിക്കൂ', tabClone: 'വോയ്സ് ക്లోൺ', tabEditor: 'എഡിറ്റർ', tabSettings: 'സെറ്റിംഗ്സ്' }
 };
 
-// --- AUDIO ENGINEERING UPGRADE 1: Breath-Gap Text Preprocessor & Paragraph-Aware Sentence Splitter ---
-// पूर्णविराम (।) के बाद क्लीन ब्रेथ-गैप देता है ताकि "। ठीक" कभी "खीक" न बने और 28,991.6 जैसी संख्याएँ न टूटें!
 function preprocessScriptForNaturalSpeech(text) {
   return (text || '')
     .replace(/[\u200B-\u200D\uFEFF]/g, '')
     .replace(/\r\n/g, '\n')
-    // Ensure clean breath space after Hindi Purna Viram (। / ॥) without breaking words
     .replace(/([।॥])\s*/g, '$1  ')
     .replace(/[ \t]{3,}/g, '  ')
     .trim();
 }
 
-// Returns array of { text: string, pauseAfterSec: number } split strictly on पूर्णविराम / sentence end
 function splitStoryIntoSmartChunks(rawText, maxChunkLength = 850) {
   const cleaned = preprocessScriptForNaturalSpeech(rawText);
   if (!cleaned) return [];
 
-  // Preserve paragraph breaks (\n\n) so B-Roll / Scene transitions get a 1.25s natural host breath pause!
   const paragraphs = cleaned
     .split(/\n{2,}/)
     .map((p) => p.trim())
@@ -489,7 +489,6 @@ function splitStoryIntoSmartChunks(rawText, maxChunkLength = 850) {
 
   paragraphs.forEach((para, pIdx) => {
     const isLastPara = pIdx === paragraphs.length - 1;
-    // Split strictly on sentence punctuation while protecting decimals like 28,991.6
     const rawSentences = para
       .replace(/([।॥!?])\s+/g, '$1\n')
       .replace(/(\.)(\s+)(?=[A-Z\u0900-\u0DFF"“'])/g, '$1\n')
@@ -506,7 +505,6 @@ function splitStoryIntoSmartChunks(rawText, maxChunkLength = 850) {
           chunks.push({ text: current.trim(), pauseAfterSec: 0.42 });
           current = '';
         }
-        // Fallback split on comma / clause boundary if a single sentence is huge
         const clauses = sentence.replace(/([,;—–])\s+/g, '$1\n').split(/\n+/);
         let clauseBuf = '';
         for (const cl of clauses) {
@@ -529,7 +527,6 @@ function splitStoryIntoSmartChunks(rawText, maxChunkLength = 850) {
     }
 
     if (current.trim()) {
-      // 1.25s cinematic breath pause between paragraphs/scenes, 0.42s normal
       chunks.push({
         text: current.trim(),
         pauseAfterSec: isLastPara ? 0.25 : 1.25
@@ -540,17 +537,14 @@ function splitStoryIntoSmartChunks(rawText, maxChunkLength = 850) {
   return chunks;
 }
 
-// --- AUDIO ENGINEERING UPGRADE 2: Trim Edge Clicks + 50ms Raised-Cosine Smooth Fade Join ---
-// इससे 30-30 सेकंड के जोड़ पर शब्दों का खिंचना या हल्का कट 100% खत्म हो जाता है!
 function smoothPrepareSingleBuffer(buf, audioCtx) {
   const sr = buf.sampleRate;
   const data = buf.getChannelData(0);
   const len = data.length;
   if (len < sr * 0.15) return buf;
 
-  // Gently trim extreme dead-silence tail (>80ms silence at start/end) while keeping natural consonant decay
   const threshold = 0.0022;
-  const padSamples = Math.floor(sr * 0.045); // Keep 45ms natural air buffer
+  const padSamples = Math.floor(sr * 0.045);
 
   let start = 0;
   while (start < len - 1 && Math.abs(data[start]) < threshold) start++;
@@ -567,7 +561,6 @@ function smoothPrepareSingleBuffer(buf, audioCtx) {
     outData[i] = data[start + i];
   }
 
-  // Apply 45ms Raised-Cosine Smooth Fade-In & 55ms Fade-Out (Zero clicks/pops/stretches!)
   const fadeInSamples = Math.min(Math.floor(sr * 0.045), Math.floor(trimmedLen / 4));
   const fadeOutSamples = Math.min(Math.floor(sr * 0.055), Math.floor(trimmedLen / 4));
 
@@ -630,7 +623,6 @@ function base64Pcm16ToAudioBuffer(base64Data, sampleRate, audioCtx) {
   return audioBuffer;
 }
 
-// --- SMART MULTI-KEY FETCHER (Supports AQ... & AIza... keys!) ---
 async function fetchGeminiNeuralTTS(
   promptText,
   voiceName = 'Charon',
@@ -821,7 +813,6 @@ function loadLameJsEncoder() {
   return lameLoaderPromise;
 }
 
-// --- AUDIO ENGINEERING UPGRADE 3: 320 kbps Studio Broadcast HD MP3 Encoder ---
 async function audioBufferToMp3(buffer, kbps = 320) {
   const lame = await loadLameJsEncoder();
   const numChannels = Math.min(2, buffer.numberOfChannels);
@@ -1385,10 +1376,9 @@ function applyDialectTouch(inputText, accentId) {
 }
 
 export default function App() {
-  // --- NATIVE APP SPLASH SCREEN STATE ---
   const [showSplash, setShowSplash] = useState(true);
   useEffect(() => {
-    const t = setTimeout(() => setShowSplash(false), 1100);
+    const t = setTimeout(() => setShowSplash(false), 900);
     return () => clearTimeout(t);
   }, []);
 
@@ -1425,6 +1415,8 @@ export default function App() {
   const [pinInput, setPinInput] = useState('');
   const [serverKeyStatus, setServerKeyStatus] = useState(null);
   const [isCheckingServerKeys, setIsCheckingServerKeys] = useState(false);
+  const [activeLegalPage, setActiveLegalPage] = useState(null);
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
 
   const hasFullAccess = isAdminUnlocked || isProUser;
 
@@ -1448,10 +1440,115 @@ export default function App() {
     }
   });
   const [chunkSizeLimit, setChunkSizeLimit] = useState(850);
-  const [mp3Bitrate, setMp3Bitrate] = useState(320); // Default 320 kbps Studio HD!
+  const [mp3Bitrate, setMp3Bitrate] = useState(320);
 
   const ui = UI_TEXT[uiLang] || UI_TEXT.hi;
   const isEnUi = uiLang !== 'hi' && uiLang !== 'hr';
+
+  const loadRazorpayScript = () => {
+    return new Promise((resolve) => {
+      if (window.Razorpay) {
+        resolve(true);
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.async = true;
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  };
+
+  const handleRazorpayCheckout = async () => {
+    const chosenPlan =
+      PRICING_PLANS.find((p) => p.id === selectedPlanId) || PRICING_PLANS[1];
+    const amountInINR =
+      billingCycle === 'yearly' && !chosenPlan.weeklyOnly
+        ? chosenPlan.priceYearly
+        : chosenPlan.priceMonthly;
+    const minsGranted =
+      billingCycle === 'yearly' && !chosenPlan.weeklyOnly
+        ? chosenPlan.minsYearly
+        : chosenPlan.minsMonthly;
+
+    if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_ID.startsWith('rzp_')) {
+      showToast(
+        isEnUi
+          ? 'Razorpay KYC pending! Email us at support@desivoiceai.com for manual PRO activation.'
+          : 'Razorpay Key अभी जुड़ रही है! तुरंत PRO चालू करवाने के लिए support@desivoiceai.com पर मेल करें।',
+        'info'
+      );
+      return;
+    }
+
+    setIsProcessingPayment(true);
+    const loaded = await loadRazorpayScript();
+    if (!loaded) {
+      setIsProcessingPayment(false);
+      showToast(
+        isEnUi
+          ? 'Could not load Razorpay. Check your internet connection.'
+          : 'Razorpay लोड नहीं हो पाया। अपना इंटरनेट चेक करें।',
+        'error'
+      );
+      return;
+    }
+
+    try {
+      const options = {
+        key: RAZORPAY_KEY_ID,
+        amount: amountInINR * 100,
+        currency: 'INR',
+        name: 'DesiVoice AI',
+        description: `${chosenPlan.nameEn} (${minsGranted} Min Audio)`,
+        theme: { color: '#f59e0b' },
+        notes: {
+          plan_id: chosenPlan.id,
+          billing_cycle: billingCycle,
+          minutes: String(minsGranted)
+        },
+        handler: function (response) {
+          setIsProUser(true);
+          try {
+            localStorage.setItem('desivoice_pro_active', 'true');
+            localStorage.setItem('desivoice_active_plan', chosenPlan.id);
+            localStorage.setItem(
+              'desivoice_last_payment_id',
+              response?.razorpay_payment_id || ''
+            );
+          } catch {}
+          setShowUpgradeModal(false);
+          setIsProcessingPayment(false);
+          showToast(
+            isEnUi
+              ? `Payment Successful! ${minsGranted} Min PRO Plan Unlocked.`
+              : `पेमेंट सफल! आपका ${minsGranted} मिनट का PRO प्लान चालू हो गया!`,
+            'success'
+          );
+        },
+        modal: {
+          ondismiss: function () {
+            setIsProcessingPayment(false);
+          }
+        }
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.on('payment.failed', function (response) {
+        setIsProcessingPayment(false);
+        showToast(
+          response?.error?.description ||
+            (isEnUi ? 'Payment failed or cancelled.' : 'पेमेंट रद्द या फेल हो गया।'),
+          'error'
+        );
+      });
+      rzp.open();
+    } catch (err) {
+      setIsProcessingPayment(false);
+      showToast(err?.message || 'Razorpay error', 'error');
+    }
+  };
 
   const handleUnlockPin = () => {
     const cleanPin = pinInput.trim();
@@ -1706,11 +1803,100 @@ export default function App() {
   const activeArtistObj =
     VOICE_ARTIST_MODELS.find((m) => m.id === selectedVoiceModelId) || VOICE_ARTIST_MODELS[0];
 
-  // --- NEW FEATURE: 1-TAP CHARACTER REGIONAL GREETING PREVIEW (WITH INSTANT CACHE!) ---
+  const handlePreviewClonedVoice = async (cv, e) => {
+    if (e) e.stopPropagation();
+
+    if (previewPlayingId === cv.id) {
+      stopPreviewPlayback();
+      return;
+    }
+
+    handleStopSpeak();
+    stopPreviewPlayback();
+    unlockAudioOnTap();
+    setSelectedAccent(cv.id);
+    setTtsPitch(cv.pitch || 0.98);
+    setTtsRate(cv.rate || 1.0);
+
+    const cacheKey = `clone__${cv.id}`;
+    const ctx = getAudioContext();
+
+    const playCloneBuf = async (buf) => {
+      if (ctx.state === 'suspended') {
+        try {
+          await ctx.resume();
+        } catch {}
+      }
+      const source = ctx.createBufferSource();
+      source.buffer = buf;
+      source.playbackRate.value = Math.max(
+        0.75,
+        Math.min(1.3, (cv.rate || 1.0) * (cv.pitch || 0.98))
+      );
+
+      const bassNode = ctx.createBiquadFilter();
+      bassNode.type = 'lowshelf';
+      bassNode.frequency.value = 150;
+      bassNode.gain.value = cv.warmth ?? 6;
+
+      const clarityNode = ctx.createBiquadFilter();
+      clarityNode.type = 'highshelf';
+      clarityNode.frequency.value = 3200;
+      clarityNode.gain.value = cv.clarity ?? 5;
+
+      source.connect(bassNode);
+      bassNode.connect(clarityNode);
+      clarityNode.connect(ctx.destination);
+
+      previewSourceNodeRef.current = source;
+      setPreviewPlayingId(cv.id);
+      source.onended = () => {
+        setPreviewPlayingId((prev) => (prev === cv.id ? null : prev));
+      };
+      source.start(0);
+    };
+
+    if (previewCacheRef.current[cacheKey]) {
+      await playCloneBuf(previewCacheRef.current[cacheKey]);
+      return;
+    }
+
+    const basePreset =
+      ACCENT_PRESETS.find((p) => p.id === (cv.accentStyle || 'hindi')) ||
+      ACCENT_PRESETS[0];
+    const greetingLine = basePreset.sample;
+    const fullPrompt = `${basePreset.styleInstruction}. ${cv.customStyle || ''}. Read the exact text below verbatim word-for-word:\n\n${greetingLine}`;
+
+    setPreviewLoadingId(cv.id);
+    try {
+      const randomSlot = Math.floor(Math.random() * 11);
+      const { audioData, sampleRate } = await fetchGeminiNeuralTTS(
+        fullPrompt,
+        cv.voiceName || basePreset.voiceName || 'Charon',
+        null,
+        customApiKey,
+        randomSlot
+      );
+      const rawBuf = base64Pcm16ToAudioBuffer(audioData, sampleRate, ctx);
+      const cleanBuf = smoothPrepareSingleBuffer(rawBuf, ctx);
+      previewCacheRef.current[cacheKey] = cleanBuf;
+      await playCloneBuf(cleanBuf);
+    } catch (err) {
+      showToast(
+        err.message ||
+          (isEnUi
+            ? 'Custom voice sample failed. Check API keys.'
+            : 'क्लोन आवाज़ का सैंपल चलाने में दिक्कत आई, API Key चेक करें।'),
+        'error'
+      );
+    } finally {
+      setPreviewLoadingId(null);
+    }
+  };
+
   const handlePreviewArtistVoice = async (artist, e) => {
     if (e) e.stopPropagation();
 
-    // If same character is currently playing preview, stop it
     if (previewPlayingId === artist.id) {
       stopPreviewPlayback();
       return;
@@ -1720,7 +1906,6 @@ export default function App() {
     stopPreviewPlayback();
     unlockAudioOnTap();
 
-    // Also select this artist so user doesn't have to tap twice
     setSelectedVoiceModelId(artist.id);
     const activeClone = clonedVoices.find((c) => c.id === selectedAccent);
     const currentLangId = activeClone ? activeClone.accentStyle || 'hindi' : selectedAccent;
@@ -1768,7 +1953,6 @@ export default function App() {
       source.start(0);
     };
 
-    // Instant replay from memory if already heard once!
     if (previewCacheRef.current[cacheKey]) {
       await playPreviewBuf(previewCacheRef.current[cacheKey]);
       return;
@@ -2003,13 +2187,12 @@ export default function App() {
           total: chunkObjects.length,
           status:
             chunkObjects.length > 1
-              ? `${ui.recordingPart} ${i + 1} / ${chunkObjects.length} (${isEnUi ? activeArtistObj.shortNameEn : activeArtistObj.shortNameHi})...`
+              ? `${ui.recordingPart} ${i + 1} / ${chunkObjects.length}...`
               : isEnUi
-              ? `Generating with ${activeArtistObj.shortNameEn}...`
-              : `${activeArtistObj.shortNameHi} की आवाज़ बन रही है...`
+              ? `Generating...`
+              : `आवाज़ बन रही है...`
         });
 
-        // AUDIO ENGINEERING UPGRADE 4: Strict Verbatim Rule so model NEVER flips words (e.g. टिकी रही -> टिकी नहीं)
         const fullPrompt = `${styleInstruction}. Read the exact script below verbatim word-for-word with accurate pronunciation, without altering, adding, or omitting any word or negation:\n\n${chunkObjects[i].text}`;
 
         const { audioData, sampleRate } = await fetchGeminiNeuralTTS(
@@ -2065,8 +2248,8 @@ export default function App() {
         await playTtsAudioBuffer(finalMerged, clonedVoice || null);
         showToast(
           isEnUi
-            ? `Full Studio Audio (${Math.round(finalMerged.duration)}s) Ready! Save ${mp3Bitrate}kbps HD MP3 below.`
-            : `पूरी स्टूडियो ऑडियो (${Math.round(finalMerged.duration)}s) तैयार! नीचे ${mp3Bitrate}kbps HD MP3 सेव करें।`,
+            ? `Full Studio Audio (${Math.round(finalMerged.duration)}s) Ready!`
+            : `पूरी स्टूडियो ऑडियो (${Math.round(finalMerged.duration)}s) तैयार!`,
           'success'
         );
       }
@@ -2650,7 +2833,6 @@ export default function App() {
   const personalKeyCount = extractCleanApiKeys(customApiKey).length;
   const freeMinsRemaining = Math.max(0, Number((FREE_TRIAL_MINUTES - minutesUsed).toFixed(1)));
 
-  // --- NATIVE MOBILE SPLASH SCREEN ---
   if (showSplash) {
     return (
       <div className="fixed inset-0 bg-slate-950 flex flex-col items-center justify-center z-50 select-none">
@@ -2660,13 +2842,10 @@ export default function App() {
         <h1 className="mt-4 text-2xl font-extrabold text-white tracking-tight flex items-center gap-2">
           DesiVoice AI
           <span className="text-xs bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-lg font-bold">
-            4.5
+            4.6
           </span>
         </h1>
-        <p className="mt-1 text-xs text-slate-400">90 AI Voice Models • 320kbps Studio Broadcast</p>
-        <div className="mt-6 w-36 h-1.5 bg-slate-800 rounded-full overflow-hidden">
-          <div className="h-full w-full bg-gradient-to-r from-amber-500 to-emerald-400 animate-pulse" />
-        </div>
+        <p className="mt-1 text-xs text-slate-400">90 AI Voice Models • Razorpay Ready</p>
       </div>
     );
   }
@@ -2707,7 +2886,7 @@ export default function App() {
                 <h1 className="text-base font-bold tracking-tight text-white flex items-center gap-1.5">
                   DesiVoice AI
                   <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-md font-semibold">
-                    BHARAT 4.5
+                    BHARAT 4.6
                   </span>
                 </h1>
                 <p className="text-[11px] text-slate-400 line-clamp-1">{ui.subtitle}</p>
@@ -2743,7 +2922,6 @@ export default function App() {
         <main className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
           {activeTab === 'tts' && (
             <div className="space-y-4">
-              {/* STEP 1: LANGUAGE SELECTION */}
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <label className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
@@ -2813,7 +2991,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* STEP 2: 5 VOICE CHARACTERS WITH 1-TAP REGIONAL GREETING PREVIEW BUTTON! */}
               <div className="p-3 rounded-2xl bg-slate-800/40 border border-slate-800 space-y-2.5">
                 <div className="flex items-center justify-between gap-1">
                   <label className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
@@ -2870,7 +3047,6 @@ export default function App() {
                           </div>
                         </div>
 
-                        {/* 1-TAP REGIONAL GREETING VOICE SAMPLE BUTTON */}
                         <button
                           type="button"
                           onClick={(e) => handlePreviewArtistVoice(artist, e)}
@@ -2882,7 +3058,6 @@ export default function App() {
                               ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 border-amber-400 shadow'
                               : 'bg-slate-800 hover:bg-slate-700 text-amber-300 border-slate-700'
                           }`}
-                          title="Hear character greeting in selected language"
                         >
                           {isThisLoading ? (
                             <>
@@ -2903,7 +3078,6 @@ export default function App() {
                   })}
                 </div>
 
-                {/* CLONED VOICES LIST */}
                 {clonedVoices.length > 0 && (
                   <div className="pt-2 border-t border-slate-800">
                     <p className="text-[11px] text-slate-400 mb-1.5 flex items-center gap-1">
@@ -2912,33 +3086,52 @@ export default function App() {
                     <div className="space-y-1.5">
                       {clonedVoices.map((cv) => {
                         const isSelected = selectedAccent === cv.id;
+                        const isThisLoading = previewLoadingId === cv.id;
+                        const isThisPlaying = previewPlayingId === cv.id;
                         return (
                           <div
                             key={cv.id}
                             onClick={() => handleSelectVoiceCard(cv.id, true)}
-                            className={`cursor-pointer px-3 py-2 rounded-xl border flex items-center justify-between transition-all ${
+                            className={`cursor-pointer px-3 py-2 rounded-xl border flex items-center justify-between gap-2 transition-all ${
                               isSelected
                                 ? 'bg-emerald-950/40 border-emerald-500 text-white'
                                 : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
                             }`}
                           >
-                            <div className="flex items-center gap-2.5">
-                              <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 font-bold text-xs">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 font-bold text-xs shrink-0">
                                 AI
                               </div>
-                              <div>
-                                <div className="text-xs font-semibold">{cv.name}</div>
-                                <div className="text-[10px] text-slate-400">
+                              <div className="min-w-0">
+                                <div className="text-xs font-semibold truncate">{cv.name}</div>
+                                <div className="text-[10px] text-slate-400 truncate">
                                   {cv.toneLabel || `Style: ${cv.accentStyle}`} • Pitch: {cv.pitch}x
                                 </div>
                               </div>
                             </div>
-                            <div className="flex items-center gap-1.5">
-                              {isSelected && (
-                                <span className="text-[10px] bg-emerald-500 text-slate-950 font-bold px-2 py-0.5 rounded-full">
-                                  Active
-                                </span>
-                              )}
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={(e) => handlePreviewClonedVoice(cv, e)}
+                                disabled={isThisLoading}
+                                className={`px-2 py-1 rounded-lg text-[10px] font-extrabold flex items-center gap-1 border ${
+                                  isThisPlaying
+                                    ? 'bg-rose-600 text-white border-rose-500'
+                                    : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 border-emerald-400'
+                                }`}
+                              >
+                                {isThisLoading ? (
+                                  <Loader2 className="w-3 h-3 animate-spin" />
+                                ) : isThisPlaying ? (
+                                  <>
+                                    <Square className="w-2.5 h-2.5 fill-current" /> Stop
+                                  </>
+                                ) : (
+                                  <>
+                                    <Play className="w-2.5 h-2.5 fill-current" /> सुनें
+                                  </>
+                                )}
+                              </button>
                               {cv.id !== 'clone-demo' && (
                                 <button
                                   onClick={(e) => deleteClonedProfile(cv.id, e)}
@@ -2956,7 +3149,6 @@ export default function App() {
                 )}
               </div>
 
-              {/* STEP 3: STORY SCRIPT INPUT */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -3011,7 +3203,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* FINE TUNING & DIALECT TOUCH */}
               <div className="p-3.5 rounded-2xl bg-slate-800/40 border border-slate-800 space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
@@ -3070,7 +3261,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* GENERATE & DOWNLOAD CONTROLS */}
               <div className="space-y-2.5 pt-1">
                 {inlineError && !isGeneratingTts && (
                   <div className="p-3 rounded-2xl bg-rose-950/60 border border-rose-500/50 text-xs text-rose-200 flex items-start gap-2">
@@ -3188,7 +3378,6 @@ export default function App() {
                           src={ttsAudioUrl}
                           className="w-full h-9"
                         />
-                        {/* 320 kbps Studio HD vs 128 kbps Lite Bitrate Selector */}
                         <div className="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[10px]">
                           <span className="text-slate-400 font-medium">MP3 Export Quality:</span>
                           <div className="flex gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-800">
@@ -3848,6 +4037,38 @@ export default function App() {
                   </div>
                 )}
               </div>
+
+              <div className="p-3.5 rounded-2xl bg-slate-800/40 border border-slate-800 space-y-2.5">
+                <label className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5 text-sky-400" /> Legal Policies & Support (KYC)
+                </label>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <button
+                    onClick={() => setActiveLegalPage('privacy')}
+                    className="py-2 px-3 rounded-xl bg-slate-950 hover:bg-slate-900 border border-slate-800 text-slate-300 font-semibold text-left"
+                  >
+                    🔒 Privacy Policy
+                  </button>
+                  <button
+                    onClick={() => setActiveLegalPage('terms')}
+                    className="py-2 px-3 rounded-xl bg-slate-950 hover:bg-slate-900 border border-slate-800 text-slate-300 font-semibold text-left"
+                  >
+                    📜 Terms & Conditions
+                  </button>
+                  <button
+                    onClick={() => setActiveLegalPage('refund')}
+                    className="py-2 px-3 rounded-xl bg-slate-950 hover:bg-slate-900 border border-slate-800 text-slate-300 font-semibold text-left"
+                  >
+                    💸 Refund Policy
+                  </button>
+                  <button
+                    onClick={() => setActiveLegalPage('contact')}
+                    className="py-2 px-3 rounded-xl bg-slate-950 hover:bg-slate-900 border border-slate-800 text-slate-300 font-semibold text-left"
+                  >
+                    📧 Contact Us
+                  </button>
+                </div>
+              </div>
             </div>
           )}
 
@@ -3855,6 +4076,26 @@ export default function App() {
             <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
             <span>{ui.bottomTip}</span>
           </div>
+
+          <footer className="pt-2 pb-1 text-center space-y-1.5 border-t border-slate-800/70">
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-slate-400">
+              <button onClick={() => setActiveLegalPage('privacy')} className="hover:text-amber-300 underline">
+                Privacy Policy
+              </button>
+              <button onClick={() => setActiveLegalPage('terms')} className="hover:text-amber-300 underline">
+                Terms
+              </button>
+              <button onClick={() => setActiveLegalPage('refund')} className="hover:text-amber-300 underline">
+                Refund Policy
+              </button>
+              <button onClick={() => setActiveLegalPage('contact')} className="hover:text-amber-300 underline">
+                Contact Us
+              </button>
+            </div>
+            <p className="text-[10px] text-slate-500">
+              © 2026 DesiVoice AI • {SUPPORT_EMAIL}
+            </p>
+          </footer>
         </main>
 
         <nav className="bg-slate-950/95 border-t border-slate-800 px-2 py-2.5 grid grid-cols-4 gap-1.5 select-none">
@@ -3907,7 +4148,6 @@ export default function App() {
           </button>
         </nav>
 
-        {/* FINALIZED 4-PLAN UPGRADE MODAL */}
         {showUpgradeModal && (
           <div className="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-50 flex items-center justify-center p-3 overflow-y-auto">
             <div className="w-full max-w-sm rounded-3xl bg-slate-900 border border-amber-500/40 shadow-2xl p-4 space-y-3.5 relative my-auto">
@@ -4018,17 +4258,19 @@ export default function App() {
               </div>
 
               <button
-                onClick={() =>
-                  showToast(
-                    isEnUi
-                      ? 'UPI Auto-Payment Gateway (Razorpay/Cashfree) connecting next!'
-                      : 'अगले स्टेप में UPI (PhonePe / GPay) ऑटो-पेमेंट लिंक जुड़ रहा है!',
-                    'info'
-                  )
-                }
-                className="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-xs shadow-lg"
+                onClick={handleRazorpayCheckout}
+                disabled={isProcessingPayment}
+                className="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-xs shadow-lg flex items-center justify-center gap-2 disabled:opacity-60"
               >
-                {isEnUi ? 'Continue with UPI (GPay / PhonePe)' : 'UPI (GPay / PhonePe) से प्लान चालू करें'}
+                {isProcessingPayment ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" /> Opening Razorpay...
+                  </>
+                ) : isEnUi ? (
+                  'Pay Securely with Razorpay (UPI / Card)'
+                ) : (
+                  'Razorpay (UPI / GPay / PhonePe) से पेमेंट करें'
+                )}
               </button>
 
               <div className="pt-2 border-t border-slate-800 space-y-1.5">
@@ -4052,6 +4294,109 @@ export default function App() {
                     Unlock
                   </button>
                 </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeLegalPage && (
+          <div className="fixed inset-0 bg-slate-950/95 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+            <div className="w-full max-w-md max-h-[85vh] rounded-3xl bg-slate-900 border border-slate-700 shadow-2xl flex flex-col overflow-hidden">
+              <div className="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                <h3 className="text-sm font-extrabold text-amber-300 flex items-center gap-2">
+                  <Shield className="w-4 h-4" />
+                  {activeLegalPage === 'privacy' && 'Privacy Policy — DesiVoice AI'}
+                  {activeLegalPage === 'terms' && 'Terms & Conditions — DesiVoice AI'}
+                  {activeLegalPage === 'refund' && 'Refund & Cancellation Policy'}
+                  {activeLegalPage === 'contact' && 'Contact Us & Support'}
+                </h3>
+                <button
+                  onClick={() => setActiveLegalPage(null)}
+                  className="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-4 overflow-y-auto text-xs text-slate-300 space-y-3 leading-relaxed">
+                {activeLegalPage === 'privacy' && (
+                  <>
+                    <p className="text-[11px] text-slate-400">Last Updated: December 2026 • {OFFICIAL_DOMAIN}</p>
+                    <p>
+                      <strong className="text-white">DesiVoice AI</strong> respects your privacy. We collect only the text scripts you enter for AI voice synthesis and basic usage preferences stored locally in your browser.
+                    </p>
+                    <p>
+                      Your voice recordings in the Voice Clone & Editor tools are processed locally in your browser and are never sold or shared with third-party advertisers.
+                    </p>
+                    <p>
+                      For any privacy-related queries, email us at{' '}
+                      <a href={`mailto:${SUPPORT_EMAIL}`} className="text-amber-300 underline font-semibold">
+                        {SUPPORT_EMAIL}
+                      </a>
+                      .
+                    </p>
+                  </>
+                )}
+
+                {activeLegalPage === 'terms' && (
+                  <>
+                    <p className="text-[11px] text-slate-400">Last Updated: December 2026 • {OFFICIAL_DOMAIN}</p>
+                    <p>
+                      By using <strong className="text-white">DesiVoice AI</strong>, you agree to use generated AI voices responsibly and comply with Indian laws. You must not use this service to create deceptive, defamatory, or illegal impersonations.
+                    </p>
+                    <p>
+                      Paid plans grant the specified monthly audio minutes and commercial usage rights for YouTube, Reels, podcasts, and educational content.
+                    </p>
+                  </>
+                )}
+
+                {activeLegalPage === 'refund' && (
+                  <>
+                    <p className="text-[11px] text-slate-400">Last Updated: December 2026 • {OFFICIAL_DOMAIN}</p>
+                    <p>
+                      Since AI voice generation consumes real-time cloud compute credits immediately, digital subscription plans are generally non-refundable once minutes are used.
+                    </p>
+                    <p>
+                      If money is deducted for a failed transaction or duplicate charge, please email your Payment ID to{' '}
+                      <a href={`mailto:${SUPPORT_EMAIL}`} className="text-amber-300 underline font-semibold">
+                        {SUPPORT_EMAIL}
+                      </a>
+                      . Eligible refunds are processed back to the original payment method within 5–7 working days.
+                    </p>
+                  </>
+                )}
+
+                {activeLegalPage === 'contact' && (
+                  <>
+                    <p className="text-[11px] text-slate-400">We are here to help you!</p>
+                    <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+                      <p className="font-bold text-white flex items-center gap-2">
+                        <Mail className="w-4 h-4 text-amber-400" /> Official Support Email
+                      </p>
+                      <a
+                        href={`mailto:${SUPPORT_EMAIL}`}
+                        className="text-amber-300 underline font-semibold block"
+                      >
+                        {SUPPORT_EMAIL}
+                      </a>
+                      <p className="text-[11px] text-slate-400 pt-1">
+                        Website: {OFFICIAL_DOMAIN}
+                      </p>
+                      <p className="text-[11px] text-slate-400">
+                        Support Hours: Mon–Sat, 10:00 AM – 7:00 PM IST
+                      </p>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <div className="p-3 bg-slate-950 border-t border-slate-800">
+                <button
+                  onClick={() => setActiveLegalPage(null)}
+                  className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs"
+                >
+                  Close
+                </button>
               </div>
             </div>
           </div>
