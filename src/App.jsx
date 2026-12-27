@@ -1633,6 +1633,34 @@ export default function App() {
     const t = setTimeout(() => setShowSplash(false), 900);
     return () => clearTimeout(t);
   }, []);
+  const [installPrompt, setInstallPrompt] = useState(null);
+
+  useEffect(() => {
+    const handler = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) {
+      showToast(
+        isEnUi
+          ? 'Tap browser menu (⋮) and select "Add to Home Screen"'
+          : 'ऊपर 3 डॉट (⋮) दबाकर "Add to Home Screen / Install App" चुनें!',
+        'info'
+      );
+      return;
+    }
+    installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setInstallPrompt(null);
+      showToast('DesiVoice AI ऐप आपके फोन में इंस्टॉल हो गई! 🎉', 'success');
+    }
+  };
 
   const [activeTab, setActiveTab] = useState('tts');
   const [toast, setToast] = useState(null);
