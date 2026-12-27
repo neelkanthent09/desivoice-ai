@@ -251,6 +251,34 @@ function getCharacterRegionalGreeting(accentId, artist) {
       return `നമസ്കാരം സുഹൃത്തുക്കളെ! ഞാൻ ${nEn} ആണ്, ദേശി വോയ്സ് എഐ സ്റ്റുഡിയോയിലേക്ക് നിങ്ങൾക്ക് സ്വാഗതം!`;
     case 'indian_english':
       return `Hello and Namaste! I am ${nEn}, welcome to DesiVoice AI Studio. Let us bring your story to life!`;
+    case 'garhwali':
+      return `पैलाग दगड़ियों! मैं छौं ${nHi}, देसी वॉइस एआई में तुमर बहुत-बहुत स्वागत छ! आज हम एक मजेदार पहाड़ी किस्सा सुणाणु छौं।`;
+    case 'kumauni':
+      return `पैलाग दाज्यू! मैं छौं ${nHi}, देसी वॉइस एआई में तुमर स्वागत छ! आज हमार पहाड़ की एक मीठी बात सुणौ।`;
+    case 'himachali':
+      return `राम-राम जी! मैं हाँ ${nHi}, हिमाचल री प्यारी बोली च तुंदा बड़ा स्वागत ऐ!`;
+    case 'gurjari':
+      return `रोम-रोम भाई! मैं हूँ ${nHi}, कहाँ जारो है अर क्या कर रो है? अपणे गाम की इस देसी गुर्जरी बोली में थारो घणो स्वागत है!`;
+    case 'awadhi':
+      return `राम-राम भैया! हम हन ${nHi}, अवधी की मीठी बोली में रउवा सबन का बहुत-बहुत स्वागत बा!`;
+    case 'braj':
+      return `राधे-राधे भैया! मैं हूँ ${nHi}, ब्रज की प्यारी सी बोली में थारो घणो स्वागत है!`;
+    case 'bundeli':
+      return `राम-राम दद्दा! मैं हौं ${nHi}, बुंदेली की दमदार बोली में आपको घणौ स्वागत है!`;
+    case 'bagheli':
+      return `प्रणाम भैया! हम अही ${nHi}, बघेली बोली मा तुहार बहुत-बहुत स्वागत हवै!`;
+    case 'malwi':
+      return `जय श्री महाकाल! मैं हूँ ${nHi}, मालवा की मीठी बोली में थांको घणो स्वागत छे!`;
+    case 'nimadi':
+      return `राम-राम दादा! मैं हूँ ${nHi}, निमाड़ की प्यारी बोली में थांको स्वागत छे!`;
+    case 'mewati':
+      return `राम-राम भाई! मैं हूँ ${nHi}, मेवाती बोली में थारो घणो स्वागत है!`;
+    case 'chhattisgarhi':
+      return `जय जोहार संगवारी! मैं हंव ${nHi}, छत्तीसगढ़ी बोली म तुंहर बहुत-बहुत स्वागत हे!`;
+    case 'maithili':
+      return `प्रणाम! हम छी ${nHi}, मिथिला केर मीठ बोली मैथिली मे अहाँक हार्दिक स्वागत अछि!`;
+    case 'magahi':
+      return `का हाल हौ भाई! हम हियो ${nHi}, मगही बोली में तोहरा सब के बहुत-बहुत स्वागत हइ!`;
     case 'hindi':
     default:
       return isFemale
@@ -1298,6 +1326,230 @@ const ACCENT_PRESETS = [
     color: 'from-emerald-600 to-green-500',
     sample: 'നമസ്കാരം സുഹൃത്തുക്കളെ! സുഖമാണോ? ദേശി വോയ്സ് എഐ സ്റ്റുഡിയോയിലേക്ക് സ്വാഗതം!',
     desc: '5 Models (3M + 2F) • Smooth Malayalam'
+  },
+  {
+    id: 'garhwali',
+    region: 'north',
+    name: 'गढ़वाली (Garhwali)',
+    badge: '5 Voices',
+    langCode: 'hi-IN',
+    voiceName: 'Charon',
+    femaleVoice: 'Aoede',
+    styleInstruction:
+      'Speak in a warm, melodic, authentic Garhwali Uttarakhand mountain accent using natural Garhwali intonation and Devanagari Hindi pronunciation',
+    pitch: 1.0,
+    rate: 0.97,
+    color: 'from-emerald-500 to-cyan-600',
+    sample: 'पैलाग दगड़ियों! कखि जाणा छौ? आज हम त्वेकु एक मजेदार पहाड़ी किस्सा सुणाणु छौं।',
+    desc: '5 Models (3M + 2F) • Devbhoomi Garhwali'
+  },
+  {
+    id: 'kumauni',
+    region: 'north',
+    name: 'कुमाऊँनी (Kumauni)',
+    badge: '5 Voices',
+    langCode: 'hi-IN',
+    voiceName: 'Puck',
+    femaleVoice: 'Aoede',
+    styleInstruction:
+      'Speak in a sweet, sing-song, authentic Kumauni Uttarakhand hill accent with gentle natural Kumauni cadence',
+    pitch: 1.01,
+    rate: 0.98,
+    color: 'from-teal-500 to-sky-600',
+    sample: 'पैलाग दाज्यू! कैस छौ? आज हमार पहाड़ की एक मीठी अर असली बात सुणौ।',
+    desc: '5 Models (3M + 2F) • Sweet Kumauni'
+  },
+  {
+    id: 'himachali',
+    region: 'north',
+    name: 'हिमाचली (Himachali)',
+    badge: '5 Voices',
+    langCode: 'hi-IN',
+    voiceName: 'Puck',
+    femaleVoice: 'Laomedeia',
+    styleInstruction:
+      'Speak in a warm, friendly, authentic Himachali Pahadi regional accent with sweet Himachal valley intonation',
+    pitch: 1.01,
+    rate: 0.99,
+    color: 'from-blue-500 to-emerald-500',
+    sample: 'राम-राम भाई जी! क्या हाल-चाल हन? आज पहाड़ां दी एक बढ़िया कहानी सुणो।',
+    desc: '5 Models (3M + 2F) • Pahadi Himachali'
+  },
+  {
+    id: 'gurjari',
+    region: 'north',
+    name: 'गुर्जरी (Gurjari)',
+    badge: '5 Voices',
+    langCode: 'hi-IN',
+    voiceName: 'Algenib',
+    femaleVoice: 'Kore',
+    styleInstruction:
+      'Speak in authentic Gurjari / Gujjar dialect accent. STRICT PHONETIC RULES: Convert "aa" sounds to rounded "o" sounds in greetings and verbs (e.g., राम-राम as रोम-रोम, जा रहा है as जारो है, कर रहा है as कर रो है, खा रहा है as खारो है, गाँव as गाम). IMPORTANT: Always end sentences with "है" (NEVER replace "है" with Haryanvi "सै"). Keep tone bold, rustic, grounded, and natural.',
+    pitch: 0.96,
+    rate: 0.98,
+    color: 'from-amber-600 to-orange-700',
+    sample: 'रोम-रोम भाई! कहाँ जारो है, क्या कर रो है? अपणे गाम में आज बड़ी बढ़िया बात हो रही है, सुन ले तू भी!',
+    desc: '5 Models (3M + 2F) • Desi Gurjari Swag'
+  },
+  {
+    id: 'awadhi',
+    region: 'north',
+    name: 'अवधी (Awadhi)',
+    badge: '5 Voices',
+    langCode: 'hi-IN',
+    voiceName: 'Charon',
+    femaleVoice: 'Aoede',
+    styleInstruction:
+      'Speak in a sweet, polite, culturally rich authentic Awadhi accent from Uttar Pradesh with soft poetic cadence',
+    pitch: 1.0,
+    rate: 0.98,
+    color: 'from-orange-400 to-rose-500',
+    sample: 'का हाल बा भैया? अरे सुनौ, आज एक ठो बड़ी गजब कहानी लइके आए हन हम।',
+    desc: '5 Models (3M + 2F) • Sweet Awadhi'
+  },
+  {
+    id: 'braj',
+    region: 'north',
+    name: 'ब्रज (Braj Bhasha)',
+    badge: '5 Voices',
+    langCode: 'hi-IN',
+    voiceName: 'Orus',
+    femaleVoice: 'Aoede',
+    styleInstruction:
+      'Speak in a devotional, melodic, sweet authentic Braj Bhasha accent from Mathura Vrindavan with loving rhythmic flow',
+    pitch: 1.0,
+    rate: 0.97,
+    color: 'from-yellow-500 to-pink-500',
+    sample: 'राधे-राधे भैया! कहाँ जाइ रह्यौ है? चल आज तुझे ब्रज की एक प्यारी सी कथा सुनावौं।',
+    desc: '5 Models (3M + 2F) • Mathura Braj Bhasha'
+  },
+  {
+    id: 'bundeli',
+    region: 'north',
+    name: 'बुंदेली (Bundeli)',
+    badge: '5 Voices',
+    langCode: 'hi-IN',
+    voiceName: 'Algenib',
+    femaleVoice: 'Aoede',
+    styleInstruction:
+      'Speak in a bold, earthy, authentic Bundeli accent from Bundelkhand (MP/UP) with warm folk rhythm and clear Devanagari pronunciation',
+    pitch: 0.97,
+    rate: 0.98,
+    color: 'from-amber-500 to-red-600',
+    sample: 'राम-राम दद्दा! काय भैया, का हाल-चाल हैं? आज बुंदेलखंड की एक धांसू कहानी सुनो।',
+    desc: '5 Models (3M + 2F) • Bundelkhand Bundeli'
+  },
+  {
+    id: 'bagheli',
+    region: 'north',
+    name: 'बघेली (Bagheli)',
+    badge: '5 Voices',
+    langCode: 'hi-IN',
+    voiceName: 'Charon',
+    femaleVoice: 'Aoede',
+    styleInstruction:
+      'Speak in a polite, warm, authentic Bagheli accent from Baghelkhand (Rewa/Satna) with soft natural intonation',
+    pitch: 0.99,
+    rate: 0.98,
+    color: 'from-orange-500 to-amber-600',
+    sample: 'प्रणाम भैया! का होइ रहा है? आज हम तोहका एक बढ़िया देसी किस्सा सुनाइत हन।',
+    desc: '5 Models (3M + 2F) • Rewa Bagheli'
+  },
+  {
+    id: 'malwi',
+    region: 'west_east',
+    name: 'मालवी (Malwi)',
+    badge: '5 Voices',
+    langCode: 'hi-IN',
+    voiceName: 'Puck',
+    femaleVoice: 'Kore',
+    styleInstruction:
+      'Speak in a cheerful, sweet, authentic Malwi accent from Indore Ujjain Malwa region with warm local tone',
+    pitch: 1.0,
+    rate: 0.99,
+    color: 'from-pink-500 to-orange-500',
+    sample: 'राम-राम सा! कस्या हो? आज मालवा री एक मीठी अर मजेदार बात सांभळो।',
+    desc: '5 Models (3M + 2F) • Indore/Ujjain Malwi'
+  },
+  {
+    id: 'nimadi',
+    region: 'west_east',
+    name: 'निमाड़ी (Nimadi)',
+    badge: '5 Voices',
+    langCode: 'hi-IN',
+    voiceName: 'Orus',
+    femaleVoice: 'Aoede',
+    styleInstruction:
+      'Speak in a rustic, friendly, authentic Nimadi accent from Nimar (Khargone/Khandwa) with clear regional cadence',
+    pitch: 0.98,
+    rate: 0.98,
+    color: 'from-rose-500 to-amber-500',
+    sample: 'राम-राम दादा! काय रे, कसो काई है? आज निमाड़ की एक खास कहानी सुनो।',
+    desc: '5 Models (3M + 2F) • Nimar Nimadi'
+  },
+  {
+    id: 'mewati',
+    region: 'north',
+    name: 'मेवाती (Mewati)',
+    badge: '5 Voices',
+    langCode: 'hi-IN',
+    voiceName: 'Algenib',
+    femaleVoice: 'Kore',
+    styleInstruction:
+      'Speak in a natural, authentic Mewati accent from Mewat (Alwar/Nuh) blending Haryanvi and Rajasthani folk warmth',
+    pitch: 0.97,
+    rate: 0.98,
+    color: 'from-emerald-600 to-amber-500',
+    sample: 'राम-राम भाई! कित जा रयो है? आज मेवात की एक जबरदस्त बात बता रयो हूँ।',
+    desc: '5 Models (3M + 2F) • Desi Mewati'
+  },
+  {
+    id: 'chhattisgarhi',
+    region: 'west_east',
+    name: 'छत्तीसगढ़ी (Chhattisgarhi)',
+    badge: '5 Voices',
+    langCode: 'hi-IN',
+    voiceName: 'Puck',
+    femaleVoice: 'Laomedeia',
+    styleInstruction:
+      'Speak in a sweet, lively, authentic Chhattisgarhi accent with cheerful Central Indian folk intonation',
+    pitch: 1.0,
+    rate: 0.99,
+    color: 'from-emerald-500 to-teal-500',
+    sample: 'जय जोहार संगवारी! कइसे हावस? आज मैं तोला एक ठन बड़ मजेदार कहानी सुनाहूँ।',
+    desc: '5 Models (3M + 2F) • Sweet Chhattisgarhi'
+  },
+  {
+    id: 'maithili',
+    region: 'west_east',
+    name: 'मैथिली (Maithili)',
+    badge: '5 Voices',
+    langCode: 'hi-IN',
+    voiceName: 'Charon',
+    femaleVoice: 'Aoede',
+    styleInstruction:
+      'Speak in a gentle, cultured, ultra-polite authentic Maithili accent from Mithila Bihar with melodious poetic rhythm',
+    pitch: 1.0,
+    rate: 0.97,
+    color: 'from-violet-500 to-pink-500',
+    sample: 'प्रणाम! की हाल-चाल अछि? आइ हम अहाँकेँ एकटा बड्ड नीक गप सुना रहल छी।',
+    desc: '5 Models (3M + 2F) • Sweet Mithila Maithili'
+  },
+  {
+    id: 'magahi',
+    region: 'west_east',
+    name: 'मगही (Magahi)',
+    badge: '5 Voices',
+    langCode: 'hi-IN',
+    voiceName: 'Fenrir',
+    femaleVoice: 'Kore',
+    styleInstruction:
+      'Speak in a lively, earthy, authentic Magahi accent from Patna Gaya Bihar with expressive natural cadence',
+    pitch: 0.99,
+    rate: 1.0,
+    color: 'from-red-500 to-orange-500',
+    sample: 'का हाल हौ भाई? आज तोहरा हम एक ठो मस्त कहानी सुनावै जा रहल हियो।',
+    desc: '5 Models (3M + 2F) • Desi Magahi'
   },
   {
     id: 'indian_english',
