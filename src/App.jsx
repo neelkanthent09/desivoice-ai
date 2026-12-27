@@ -42,6 +42,15 @@ const RAZORPAY_KEY_ID =
   '';
 const SUPPORT_EMAIL = 'support@desivoiceai.com';
 const OFFICIAL_DOMAIN = 'https://desivoiceai.com';
+// --- FIREBASE GOOGLE LOGIN CONFIG ---
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyC6-qGTiCSop_h5C4kW0tjTRBP1kJwuExY",
+  authDomain: "desivoice-ai.firebaseapp.com",
+  projectId: "desivoice-ai",
+  storageBucket: "desivoice-ai.firebasestorage.app",
+  messagingSenderId: "61601044377",
+  appId: "1:61601044377:web:c6dff4ffe857df2f646508"
+};
 
 // --- LAUNCH MONETIZATION, MINUTE SAFETY GUARD & ADMIN CONFIG ---
 const ADMIN_SECRET_PIN = '1407';
@@ -1661,6 +1670,66 @@ export default function App() {
       showToast('DesiVoice AI ऐप आपके फोन में इंस्टॉल हो गई! 🎉', 'success');
     }
   };
+  const [user, setUser] = useState(null);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+
+  // Firebase Auth को CDN से लोड करें और यूज़र का लॉगिन स्टेटस याद रखें
+  useEffect(() => {
+    const loadScript = (src) =>
+      new Promise((resolve) => {
+        if (document.querySelector(`script[src="${src}"]`)) return resolve(true);
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve(true);
+        s.onerror = () => resolve(false);
+        document.body.appendChild(s);
+      });
+
+    let unsub = null;
+    (async () => {
+      await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+      await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
+      if (window.firebase) {
+        if (!window.firebase.apps.length) {
+          window.firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        unsub = window.firebase.auth().onAuthStateChanged((u) => {
+          setUser(u || null);
+        });
+      }
+    })();
+
+    return () => {
+      if (typeof unsub === 'function') unsub();
+    };
+  }, []);
+
+  const handleGoogleLogin = async () => {
+    if (!window.firebase) {
+      showToast('Google Login लोड हो रहा है, 2 सेकंड रुकें...', 'info');
+      return;
+    }
+    setIsLoggingIn(true);
+    try {
+      const provider = new window.firebase.auth.GoogleAuthProvider();
+      const result = await window.firebase.auth().signInWithPopup(provider);
+      setUser(result.user);
+      showToast(`स्वागत है, ${result.user.displayName || 'User'}! 🎉`, 'success');
+    } catch (err) {
+      showToast(err?.message || 'Google Login रद्द हो गया।', 'error');
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    if (window.firebase) {
+      await window.firebase.auth().signOut();
+      setUser(null);
+      showToast('आप लॉगआउट हो गए हैं।', 'info');
+    }
+  };
 
   const [activeTab, setActiveTab] = useState('tts');
   const [toast, setToast] = useState(null);
@@ -3163,6 +3232,27 @@ export default function App() {
 >
   <Download className="w-3 h-3" /> Install App
 </button>
+              {user ? (
+  <button
+    onClick={handleLogout}
+    title={user.email || 'Logout'}
+    className="px-2 py-0.5 rounded-xl bg-slate-800 hover:bg-rose-600/80 border border-slate-700 text-white font-bold text-[10px] flex items-center gap-1 shrink-0"
+  >
+    {user.photoURL ? (
+      <img src={user.photoURL} alt="user" className="w-3.5 h-3.5 rounded-full" />
+    ) : null}
+    <span className="max-w-[55px] truncate">{user.displayName?.split(' ')[0] || 'User'}</span>
+  </button>
+) : (
+  <button
+    onClick={handleGoogleLogin}
+    disabled={isLoggingIn}
+    className="px-2.5 py-0.5 rounded-xl bg-white hover:bg-slate-200 text-slate-950 font-extrabold text-[10px] flex items-center gap-1 shadow shrink-0 disabled:opacity-60"
+  >
+    {isLoggingIn ? '...' : 'Login'}
+  </button>
+)}
+
               {isAdminUnlocked ? (
                 <button
                   onClick={() => setShowUpgradeModal(true)}
