@@ -1,3 +1,4 @@
+```react
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Mic,
@@ -42,7 +43,8 @@ const RAZORPAY_KEY_ID =
   '';
 const SUPPORT_EMAIL = 'support@desivoiceai.com';
 const OFFICIAL_DOMAIN = 'https://desivoiceai.com';
-// --- FIREBASE GOOGLE LOGIN CONFIG ---
+
+// --- FIREBASE GOOGLE LOGIN & FIRESTORE CONFIG ---
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyC6-qGTiCSop_h5C4kW0tjTRBP1kJwuExY",
   authDomain: "desivoice-ai.firebaseapp.com",
@@ -69,8 +71,8 @@ const PRICING_PLANS = [
     priceYearly: 99,
     periodMonthlyHi: '/ हफ़्ता',
     periodMonthlyEn: '/ week',
-    descHi: '15 मिनट ऑडियो • सभी 18 भाषाएं + 90 वॉइस मॉडल + 320kbps MP3',
-    descEn: '15 Min Audio • All 18 Languages + 90 Voices + 320kbps MP3',
+    descHi: '15 मिनट ऑडियो • सभी 32 भाषाएं व बोलियाँ + 160 वॉइस मॉडल + 320kbps MP3',
+    descEn: '15 Min Audio • All 32 Languages & Dialects + 160 Voices + 320kbps MP3',
     weeklyOnly: true
   },
   {
@@ -85,8 +87,8 @@ const PRICING_PLANS = [
     priceYearly: 1999,
     periodMonthlyHi: '/ माह',
     periodMonthlyEn: '/ mo',
-    descHi: '35 मिनट/माह (ElevenLabs के ₹690 से 3.5 गुना सस्ता!) + सभी 90 आवाज़ें',
-    descEn: '35 Min/mo (Beats ₹690 plan!) • All 90 Voices + 320kbps MP3'
+    descHi: '35 मिनट/माह (ElevenLabs के ₹690 से 3.5 गुना सस्ता!) + सभी 160 आवाज़ें',
+    descEn: '35 Min/mo (Beats ₹690 plan!) • All 160 Voices + 320kbps MP3'
   },
   {
     id: 'creator',
@@ -117,6 +119,56 @@ const PRICING_PLANS = [
     descEn: '250 Min/mo (4+ Hrs) • Unlimited Clones + Priority Speed'
   }
 ];
+
+const DEFAULT_DEMO_CLONE = {
+  id: 'clone-demo',
+  name: 'My Cloned Voice (Demo)',
+  baseLang: 'hi-IN',
+  accentStyle: 'hindi',
+  voiceName: 'Charon',
+  f0Hz: 126,
+  toneLabel: 'Warm Narrator (126 Hz)',
+  customStyle:
+    'Speak in a rich, warm, cinematic Indian male storytelling voice with smooth natural pauses',
+  pitch: 0.98,
+  rate: 1.0,
+  warmth: 6,
+  clarity: 5,
+  createdAt: 'Pre-installed'
+};
+
+// Keep only valid JSON metadata for cloned voices and always include demo once
+function mergeClonedVoicesList(cloudList = [], localList = []) {
+  const seen = new Set();
+  const merged = [];
+  const pushClean = (item) => {
+    if (!item || typeof item !== 'object' || !item.id || seen.has(item.id)) return;
+    seen.add(item.id);
+    merged.push({
+      id: String(item.id),
+      name: String(item.name || 'My Cloned Voice'),
+      baseLang: String(item.baseLang || 'hi-IN'),
+      accentStyle: String(item.accentStyle || 'hindi'),
+      voiceName: String(item.voiceName || 'Charon'),
+      f0Hz: Number(item.f0Hz || 130),
+      toneLabel: String(item.toneLabel || 'Custom Clone'),
+      customStyle: String(item.customStyle || ''),
+      pitch: Number(item.pitch || 1.0),
+      rate: Number(item.rate || 1.0),
+      warmth: Number(item.warmth ?? 6),
+      clarity: Number(item.clarity ?? 5),
+      createdAt: String(item.createdAt || '')
+    });
+  };
+  (Array.isArray(localList) ? localList : []).forEach((v) => {
+    if (v?.id !== 'clone-demo') pushClean(v);
+  });
+  (Array.isArray(cloudList) ? cloudList : []).forEach((v) => {
+    if (v?.id !== 'clone-demo') pushClean(v);
+  });
+  pushClean(DEFAULT_DEMO_CLONE);
+  return merged;
+}
 
 const VOICE_ARTIST_MODELS = [
   {
@@ -321,14 +373,14 @@ const UI_LANGUAGES = [
 ];
 
 const BASE_EN = {
-  subtitle: '18 Languages • 90 Voices • 320kbps Studio HD',
+  subtitle: '32 Languages & Dialects • 160 Voices • 320kbps HD',
   freeBadge: 'FREE',
   minsLeft: 'min left • PRO',
-  step1: '1. Choose Language / Regional Accent (18)',
+  step1: '1. Choose Language / Regional Dialect (32)',
   voiceModelTitle: '2. Choose Voice Artist & Tap ▶ Sample',
   previewBtn: 'Sample',
   previewStop: 'Stop',
-  clonedSavedLabel: 'Your Custom Cloned Voices (Saved):',
+  clonedSavedLabel: 'Your Custom Cloned Voices (Cloud Saved):',
   step2: '3. Paste Script or Full YouTube Story',
   placeholder: 'Type or paste text or a long YouTube story in any Indian language...',
   chars: 'chars',
@@ -350,12 +402,12 @@ const BASE_EN = {
   autoSaveNote: 'Smooth Cosine Crossfade + Auto-Save active',
   stopAndSave: 'Stop & Keep Saved',
   resumeReady: 'Parts saved safely! Tap Resume to continue:',
-  tabTts: 'Speak (90)',
+  tabTts: 'Speak (160)',
   tabClone: 'Voice Clone',
   tabEditor: 'Editor',
   tabSettings: 'Settings',
   cloneBannerTitle: 'AI Voice Sample Scanner 2.0 (Real Hz + EQ Clone)',
-  cloneBannerDesc: 'Tap mic & speak clearly for 5–10 seconds or upload an audio clip. The engine measures your real vocal frequency (Hz), warmth & clarity to build a permanent clone!',
+  cloneBannerDesc: 'Tap mic & speak clearly for 5–10 seconds or upload an audio clip. The engine measures your real vocal frequency (Hz), warmth & clarity to save a permanent cloud clone!',
   cloneStep1: '1. Choose Base Language / Accent for Clone:',
   cloneStep2: '2. Speak this sample line naturally into the mic (5–10 sec)',
   cloneRecordBtn: 'Record Voice Sample (10s)',
@@ -392,22 +444,22 @@ const BASE_EN = {
   cacheResetBtn: 'Force Refresh App & Clear Old Cache',
   adminBoxTitle: 'Owner Admin VIP Mode (Unlimited Access)',
   adminPinPlaceholder: 'Enter 4-digit Admin PIN',
-  adminActiveMsg: 'All 18 languages, 90 Voice Models & Unlimited Minutes unlocked.',
+  adminActiveMsg: 'All 32 languages & dialects, 160 Voice Models & Unlimited Minutes unlocked.',
   adminTestFreeBtn: 'Test Free Mode',
-  bottomTip: 'BHARAT 4.6: Tap ▶ Sample on any character or cloned voice + Razorpay UPI & KYC pages ready!'
+  bottomTip: 'BHARAT 5.0: 32 Languages • 160 Voices • Cloud Firestore Safety + Cloned Voice Sync!'
 };
 
 const BASE_HI = {
-  subtitle: '18 भाषाएं • 90 आवाज़ें • 320kbps Studio HD',
+  subtitle: '32 भाषाएं व बोलियाँ • 160 आवाज़ें • 320kbps HD',
   freeBadge: 'FREE',
   minsLeft: 'मिनट बचे • PRO लें',
-  step1: '1. बोलने की भाषा / बोली चुनें (18 भाषाएं)',
+  step1: '1. बोलने की भाषा / बोली चुनें (32 भाषाएं व बोलियाँ)',
   voiceModelTitle: '2. वॉइस आर्टिस्ट चुनें व ▶ सैंपल सुनें',
   previewBtn: 'आवाज़ सुनें',
   previewStop: 'रोकें',
-  clonedSavedLabel: 'आपकी क्लोन की हुई आवाज़ें (Permanent Saved):',
+  clonedSavedLabel: 'आपकी क्लोन की हुई आवाज़ें (Cloud Saved):',
   step2: '3. टेक्स्ट या पूरी YouTube कहानी पेस्ट करें',
-  placeholder: 'यहाँ किसी भी भारतीय भाषा में टेक्स्ट या लंबी YouTube कहानी पेस्ट करें...',
+  placeholder: 'यहाँ किसी भी भारतीय भाषा या देसी बोली में टेक्स्ट या लंबी YouTube कहानी पेस्ट करें...',
   chars: 'अक्षर',
   partsFast: 'स्मूद भाग (No-Cut)',
   clear: 'साफ़ करें',
@@ -427,12 +479,12 @@ const BASE_HI = {
   autoSaveNote: '50ms स्मूद जोड़ + ऑटो-सेव चालू है',
   stopAndSave: 'रोकें व सेव रखें',
   resumeReady: 'भाग सुरक्षित सेव हैं! आगे जोड़ने के लिए Resume दबाएं:',
-  tabTts: 'बोलो (90)',
+  tabTts: 'बोलो (160)',
   tabClone: 'वॉइस क्लोन',
   tabEditor: 'एडिटर',
   tabSettings: 'सेटिंग्स',
   cloneBannerTitle: 'AI वॉइस सैंपल स्कैनर 2.0 (Real Hz + EQ Clone)',
-  cloneBannerDesc: 'माइक दबाकर 5 से 10 सेकंड तक साफ़ आवाज़ में बोलें या रिकॉर्डिंग अपलोड करें। नया इंजन आपकी असली फ्रीक्वेंसी (Hz), बेस और क्लैरिटी नापकर परमानेंट क्लोन तैयार करेगा!',
+  cloneBannerDesc: 'माइक दबाकर 5 से 10 सेकंड तक साफ़ आवाज़ में बोलें या रिकॉर्डिंग अपलोड करें। नया इंजन आपकी असली फ्रीक्वेंसी (Hz), बेस और क्लैरिटी नापकर क्लाउड में परमानेंट क्लोन सेव करेगा!',
   cloneStep1: '1. क्लोन आवाज़ की भाषा / लहजा चुनें:',
   cloneStep2: '2. माइक में यह सैंपल लाइन आराम से बोलें (5–10 सेकंड)',
   cloneRecordBtn: 'सैंपल रिकॉर्ड करें (10s)',
@@ -469,9 +521,9 @@ const BASE_HI = {
   cacheResetBtn: 'ऐप अपडेट / पुरानी Cache रीसेट करें',
   adminBoxTitle: 'ओनर Admin VIP मोड (Unlimited Access)',
   adminPinPlaceholder: '4-अंकों का Admin PIN डालें',
-  adminActiveMsg: 'सभी 18 भाषाएं, 90 वॉइस मॉडल व अनलिमिटेड मिनट अनलॉक हैं।',
+  adminActiveMsg: 'सभी 32 भाषाएं व बोलियाँ, 160 वॉइस मॉडल व अनलिमिटेड मिनट अनलॉक हैं।',
   adminTestFreeBtn: 'Free मोड टेस्ट करें',
-  bottomTip: 'BHARAT 4.6: हर किरदार और क्लोन आवाज़ के आगे ▶ आवाज़ सुनें बटन + Razorpay UPI व Legal KYC पेज चालू!'
+  bottomTip: 'BHARAT 5.0: 32 भाषाएं व बोलियाँ • 160 आवाज़ें • Cloud Firestore सेफ्टी + वॉइस क्लोन सिंक!'
 };
 
 const UI_TEXT = {
@@ -479,8 +531,8 @@ const UI_TEXT = {
   en: BASE_EN,
   hr: {
     ...BASE_HI,
-    subtitle: '18 बोली • 90 धाकड़ आवाज़ • 320kbps HD',
-    step1: '1. बोलण की बोली चुन ले (18 भाषा)',
+    subtitle: '32 बोली • 160 धाकड़ आवाज़ • 320kbps HD',
+    step1: '1. बोलण की बोली चुन ले (32 भाषा व बोली)',
     voiceModelTitle: '2. कलाकार चुन अर ▶ दबाके बोली सुण',
     previewBtn: 'बोली सुण',
     step2: '3. उरै पूरी कहानी या स्क्रिप्ट चेप दे',
@@ -490,18 +542,18 @@ const UI_TEXT = {
     makeFullStory: 'पूरी कहानी बणा',
     stopSpeak: 'चुप कर (Stop)',
     playAgain: 'फेर सुण',
-    tabTts: 'बुलवाओ (90)',
+    tabTts: 'बुलवाओ (160)',
     tabClone: 'आवाज़ नकल',
     tabEditor: 'मिक्सर',
     tabSettings: 'सेटिंग्स'
   },
-  pa: { ...BASE_EN, step1: '1. ਬੋਲਣ ਵਾਲੀ ਭਾਸ਼ਾ ਚੁਣੋ (18)', voiceModelTitle: '2. AI ਵੌਇਸ ਮਾਡਲ ਚੁਣੋ ਤੇ ▶ ਸੈਂਪਲ ਸੁਣੋ', step2: '3. ਆਪਣੀ ਸਕ੍ਰਿਪਟ ਜਾਂ ਪੂਰੀ ਕਹਾਣੀ ਪੇਸਟ ਕਰੋ', speakNow: 'ਆਵਾਜ਼ ਵਿੱਚ ਸੁਣੋ', makeFullStory: 'ਪੂਰੀ ਕਹਾਣੀ ਬਣਾਓ', tabTts: 'ਬੋਲੋ (90)', tabClone: 'ਵੌਇਸ ਕਲੋਨ', tabEditor: 'ਐਡੀਟਰ', tabSettings: 'ਸੈਟਿੰਗਾਂ' },
-  mr: { ...BASE_EN, step1: '1. बोलण्याची भाषा निवडा (18)', voiceModelTitle: '2. AI व्हॉइस कलाकार निवडा व ▶ ऐका', step2: '3. मजकूर किंवा संपूर्ण कथा पेस्ट करा', speakNow: 'आवाजात ऐका', makeFullStory: 'संपूर्ण कथा बनवा', tabTts: 'बोला (90)', tabClone: 'व्हॉइस क्लोन', tabEditor: 'एडिटर', tabSettings: 'सेटिंग्ज' },
-  gu: { ...BASE_EN, step1: '1. બોલવાની ભાષા પસંદ કરો (18)', voiceModelTitle: '2. AI વોઇસ મોડલ પસંદ કરો અને ▶ સાંભળો', step2: '3. ટેક્સ્ટ અથવા આખી વાર્તા પેસ્ટ કરો', speakNow: 'અવાજમાં સાંભળો', makeFullStory: 'આખી વાર્તા બનાવો', tabTts: 'બોલો (90)', tabClone: 'વોઇસ ક્લોન', tabEditor: 'એડિટર', tabSettings: 'સેટિંગ્સ' },
-  bn: { ...BASE_EN, step1: '1. ভাষা নির্বাচন করুন (18)', voiceModelTitle: '2. AI ভয়েস মডেল নির্বাচন করুন ও ▶ শুনুন', step2: '3. টেক্সট বা সম্পূর্ণ গল্প পেস্ট করুন', speakNow: 'ভয়েস শুনুন', makeFullStory: 'সম্পূর্ণ গল্প তৈরি করুন', tabTts: 'ভয়েস (90)', tabClone: 'ভয়েস ক্লোন', tabEditor: 'এডিটর', tabSettings: 'সেটিংস' },
-  ta: { ...BASE_EN, step1: '1. பேசும் மொழியைத் தேர்ந்தெடுக்கவும்', voiceModelTitle: '2. AI குரல் மாதிரியைத் தேர்ந்தெடுத்து ▶ கேளுங்கள்', step2: '3. உரை அல்லது முழு கதையை ஒட்டவும்', speakNow: 'குரலில் கேளுங்கள்', makeFullStory: 'முழு கதையை உருவாக்கு', tabTts: 'பேசு (90)', tabClone: 'குரல் குளோன்', tabEditor: 'எடிட்டர்', tabSettings: 'அமைப்புகள்' },
-  te: { ...BASE_EN, step1: '1. మాట్లాడే భాషను ఎంచుకోండి', voiceModelTitle: '2. AI వాయిస్ మోడల్ ఎంచుకొని ▶ వినండి', step2: '3. టెక్స్ట్ లేదా పూర్తి కథను పేస్ట్ చేయండి', speakNow: 'వాయిస్ వినండి', makeFullStory: 'పూర్తి కథను రూపొందించండి', tabTts: 'మాట్లాడు (90)', tabClone: 'వాయిస్ క్లోన్', tabEditor: 'ఎడిటర్', tabSettings: 'సెట్టింగ్స్' },
-  ml: { ...BASE_EN, step1: '1. സംസാരിക്കുന്ന ഭാഷ തിരഞ്ഞെടുക്കുക', voiceModelTitle: '2. AI വോയ്സ് മോഡൽ തിരഞ്ഞെടുത്ത് ▶ കേൾക്കുക', step2: '3. ടെക്സ്റ്റ് അല്ലെങ്കിൽ മുഴുവൻ കഥയും പേസ്റ്റ് ചെയ്യുക', speakNow: 'ശബ്ദത്തിൽ കേൾക്കുക', makeFullStory: 'മുഴുവൻ കഥയും നിർമ്മിക്കുക', tabTts: 'സംസാരിക്കൂ', tabClone: 'വോയ്സ് ക്లోൺ', tabEditor: 'എഡിറ്റർ', tabSettings: 'സെറ്റിംഗ്സ്' }
+  pa: { ...BASE_EN, step1: '1. ਬੋਲਣ ਵਾਲੀ ਭਾਸ਼ਾ ਚੁਣੋ (32)', voiceModelTitle: '2. AI ਵੌਇਸ ਮਾਡਲ ਚੁਣੋ ਤੇ ▶ ਸੈਂਪਲ ਸੁਣੋ', step2: '3. ਆਪਣੀ ਸਕ੍ਰਿਪਟ ਜਾਂ ਪੂਰੀ ਕਹਾਣੀ ਪੇਸਟ ਕਰੋ', speakNow: 'ਆਵਾਜ਼ ਵਿੱਚ ਸੁਣੋ', makeFullStory: 'ਪੂਰੀ ਕਹਾਣੀ ਬਣਾਓ', tabTts: 'ਬੋਲੋ (160)', tabClone: 'ਵੌਇਸ ਕਲੋਨ', tabEditor: 'ਐਡੀਟਰ', tabSettings: 'ਸੈਟਿੰਗਾਂ' },
+  mr: { ...BASE_EN, step1: '1. बोलण्याची भाषा निवडा (32)', voiceModelTitle: '2. AI व्हॉइस कलाकार निवडा व ▶ ऐका', step2: '3. मजकूर किंवा संपूर्ण कथा पेस्ट करा', speakNow: 'आवाजात ऐका', makeFullStory: 'संपूर्ण कथा बनवा', tabTts: 'बोला (160)', tabClone: 'व्हॉइस क्लोन', tabEditor: 'एडिटर', tabSettings: 'सेटिंग्ज' },
+  gu: { ...BASE_EN, step1: '1. બોલવાની ભાષા પસંદ કરો (32)', voiceModelTitle: '2. AI વોઇસ મોડલ પસંદ કરો અને ▶ સાંભળો', step2: '3. ટેક્સ્ટ અથવા આખી વાર્તા પેસ્ટ કરો', speakNow: 'અવાજમાં સાંભળો', makeFullStory: 'આખી વાર્તા બનાવો', tabTts: 'બોલો (160)', tabClone: 'વોઇસ ક્લોન', tabEditor: 'એડિટર', tabSettings: 'સેટિંગ્સ' },
+  bn: { ...BASE_EN, step1: '1. ভাষা নির্বাচন করুন (32)', voiceModelTitle: '2. AI ভয়েস মডেল নির্বাচন করুন ও ▶ শুনুন', step2: '3. টেক্সট বা সম্পূর্ণ গল্প পেস্ট করুন', speakNow: 'ভয়েস শুনুন', makeFullStory: 'সম্পূর্ণ গল্প তৈরি করুন', tabTts: 'ভয়েস (160)', tabClone: 'ভয়েস ক্লোন', tabEditor: 'এডিটর', tabSettings: 'সেটিংস' },
+  ta: { ...BASE_EN, step1: '1. பேசும் மொழியைத் தேர்ந்தெடுக்கவும் (32)', voiceModelTitle: '2. AI குரல் மாதிரியைத் தேர்ந்தெடுத்து ▶ கேளுங்கள்', step2: '3. உரை அல்லது முழு கதையை ஒட்டவும்', speakNow: 'குரலில் கேளுங்கள்', makeFullStory: 'முழு கதையை உருவாக்கு', tabTts: 'பேசு (160)', tabClone: 'குரல் குளோன்', tabEditor: 'எடிட்டர்', tabSettings: 'அமைப்புகள்' },
+  te: { ...BASE_EN, step1: '1. మాట్లాడే భాషను ఎంచుకోండి (32)', voiceModelTitle: '2. AI వాయిస్ మోడల్ ఎంచుకొని ▶ వినండి', step2: '3. టెక్స్ట్ లేదా పూర్తి కథను పేస్ట్ చేయండి', speakNow: 'వాయిస్ వినండి', makeFullStory: 'పూర్తి కథను రూపొందించండి', tabTts: 'మాట్లాడు (160)', tabClone: 'వాయిస్ క్లోన్', tabEditor: 'ఎడిటర్', tabSettings: 'సెట్టింగ్స్' },
+  ml: { ...BASE_EN, step1: '1. സംസാരിക്കുന്ന ഭാഷ തിരഞ്ഞെടുക്കുക (32)', voiceModelTitle: '2. AI വോയ്സ് മോഡൽ തിരഞ്ഞെടുത്ത് ▶ കേൾക്കുക', step2: '3. ടെക്സ്റ്റ് അല്ലെങ്കിൽ മുഴുവൻ കഥയും പേസ്റ്റ് ചെയ്യുക', speakNow: 'ശബ്ദത്തിൽ കേൾക്കുക', makeFullStory: 'മുഴുവൻ കഥയും നിർമ്മിക്കുക', tabTts: 'സംസാരിക്കൂ', tabClone: 'വോയ്സ് ക്ലോൺ', tabEditor: 'എഡിറ്റർ', tabSettings: 'സെറ്റിംഗ്സ്' }
 };
 
 function preprocessScriptForNaturalSpeech(text) {
@@ -792,7 +844,6 @@ function audioBufferToWav(buffer) {
   setUint32(0x46464952);
   setUint32(length - 8);
   setUint32(0x45564157);
-
   setUint32(0x20746d66);
   setUint32(16);
   setUint16(1);
@@ -801,7 +852,6 @@ function audioBufferToWav(buffer) {
   setUint32(buffer.sampleRate * 2 * numOfChan);
   setUint16(numOfChan * 2);
   setUint16(16);
-
   setUint32(0x61746164);
   setUint32(length - pos - 4);
 
@@ -1057,7 +1107,7 @@ async function renderStyledTtsBuffer(
 }
 
 const REGION_FILTERS = [
-  { id: 'all', label: '🇮🇳 All India (18)' },
+  { id: 'all', label: '🇮🇳 All India (32)' },
   { id: 'north', label: '🏔️ North & Desi' },
   { id: 'west_east', label: '🏜️ West & East' },
   { id: 'south', label: '🌴 South India' }
@@ -1573,7 +1623,7 @@ const ACCENT_PRESETS = [
     pitch: 1.0,
     rate: 1.0,
     color: 'from-blue-500 to-cyan-600',
-    sample: 'Hello friends! Welcome to DesiVoice AI Bharat Studio, now featuring 90 distinct AI voice models from Kashmir to Kanyakumari!',
+    sample: 'Hello friends! Welcome to DesiVoice AI Bharat Studio, now featuring 160 distinct AI voice models across 32 Indian languages and dialects!',
     desc: '5 Models (3M + 2F) • Pan-India English'
   }
 ];
@@ -1642,8 +1692,8 @@ export default function App() {
     const t = setTimeout(() => setShowSplash(false), 900);
     return () => clearTimeout(t);
   }, []);
-  const [installPrompt, setInstallPrompt] = useState(null);
 
+  const [installPrompt, setInstallPrompt] = useState(null);
   useEffect(() => {
     const handler = (e) => {
       e.preventDefault();
@@ -1653,27 +1703,94 @@ export default function App() {
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
 
-  const handleInstallApp = async () => {
-    if (!installPrompt) {
-      showToast(
-        isEnUi
-          ? 'Tap browser menu (⋮) and select "Add to Home Screen"'
-          : 'ऊपर 3 डॉट (⋮) दबाकर "Add to Home Screen / Install App" चुनें!',
-        'info'
-      );
-      return;
-    }
-    installPrompt.prompt();
-    const { outcome } = await installPrompt.userChoice;
-    if (outcome === 'accepted') {
-      setInstallPrompt(null);
-      showToast('DesiVoice AI ऐप आपके फोन में इंस्टॉल हो गई! 🎉', 'success');
-    }
+  const [activeTab, setActiveTab] = useState('tts');
+  const [toast, setToast] = useState(null);
+  const [inlineError, setInlineError] = useState('');
+  const showToast = (msg, type = 'info') => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 5000);
   };
+
+  // --- AUTH, PLAN & CLOUD SYNC STATES ---
   const [user, setUser] = useState(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
-  // Firebase Auth को CDN से लोड करें और यूज़र का लॉगिन स्टेटस याद रखें
+  const [isAdminUnlocked, setIsAdminUnlocked] = useState(() => {
+    try {
+      return localStorage.getItem('desivoice_admin_vip') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [isProUser, setIsProUser] = useState(() => {
+    try {
+      return localStorage.getItem('desivoice_pro_active') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [activePlanId, setActivePlanId] = useState(() => {
+    try {
+      return localStorage.getItem('desivoice_active_plan') || 'free';
+    } catch {
+      return 'free';
+    }
+  });
+  const [minutesUsed, setMinutesUsed] = useState(() => {
+    try {
+      return parseFloat(localStorage.getItem('desivoice_mins_used') || '0') || 0;
+    } catch {
+      return 0;
+    }
+  });
+  const [planMinutesLimit, setPlanMinutesLimit] = useState(() => {
+    try {
+      const saved = parseFloat(localStorage.getItem('desivoice_plan_limit') || String(FREE_TRIAL_MINUTES));
+      return Number.isFinite(saved) && saved >= FREE_TRIAL_MINUTES ? saved : FREE_TRIAL_MINUTES;
+    } catch {
+      return FREE_TRIAL_MINUTES;
+    }
+  });
+
+  const [clonedVoices, setClonedVoices] = useState(() => {
+    try {
+      const saved = localStorage.getItem('desivoice_cloned_voices_v2');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return mergeClonedVoicesList(parsed, []);
+        }
+      }
+    } catch {}
+    return [DEFAULT_DEMO_CLONE];
+  });
+
+  // Fresh refs to avoid stale closures inside async Razorpay / Firebase callbacks
+  const userRef = useRef(user);
+  const isProUserRef = useRef(isProUser);
+  const minutesUsedRef = useRef(minutesUsed);
+  const planMinutesLimitRef = useRef(planMinutesLimit);
+  const clonedVoicesRef = useRef(clonedVoices);
+
+  useEffect(() => { userRef.current = user; }, [user]);
+  useEffect(() => { isProUserRef.current = isProUser; }, [isProUser]);
+  useEffect(() => { minutesUsedRef.current = minutesUsed; }, [minutesUsed]);
+  useEffect(() => { planMinutesLimitRef.current = planMinutesLimit; }, [planMinutesLimit]);
+  useEffect(() => { clonedVoicesRef.current = clonedVoices; }, [clonedVoices]);
+
+  const syncUserToFirestore = (uid, payload) => {
+    if (!uid || !window.firebase || !window.firebase.firestore) return;
+    window.firebase
+      .firestore()
+      .collection('users')
+      .doc(uid)
+      .set({ ...payload, updatedAt: new Date().toISOString() }, { merge: true })
+      .catch((err) => {
+        console.warn('Firestore write warning:', err?.message || err);
+      });
+  };
+
+  // Load Firebase Auth + Firestore CDN and sync user's plan, minutes & cloned voices
   useEffect(() => {
     const loadScript = (src) =>
       new Promise((resolve) => {
@@ -1690,12 +1807,91 @@ export default function App() {
     (async () => {
       await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
       await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
+      await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
       if (window.firebase) {
         if (!window.firebase.apps.length) {
           window.firebase.initializeApp(FIREBASE_CONFIG);
         }
-        unsub = window.firebase.auth().onAuthStateChanged((u) => {
+        unsub = window.firebase.auth().onAuthStateChanged(async (u) => {
           setUser(u || null);
+          userRef.current = u || null;
+
+          if (u && window.firebase.firestore) {
+            try {
+              const docRef = window.firebase.firestore().collection('users').doc(u.uid);
+              const snap = await docRef.get();
+
+              if (snap.exists) {
+                const data = snap.data() || {};
+                const cloudIsPro = Boolean(data.isProUser);
+                const cloudPlanId = String(data.planId || (cloudIsPro ? 'starter' : 'free'));
+                const cloudLimit =
+                  typeof data.planMinutesLimit === 'number' && Number.isFinite(data.planMinutesLimit)
+                    ? data.planMinutesLimit
+                    : FREE_TRIAL_MINUTES;
+                const cloudUsed =
+                  typeof data.minutesUsed === 'number' && Number.isFinite(data.minutesUsed)
+                    ? data.minutesUsed
+                    : 0;
+
+                setIsProUser(cloudIsPro);
+                setActivePlanId(cloudPlanId);
+                setPlanMinutesLimit(cloudLimit);
+                setMinutesUsed(cloudUsed);
+
+                try {
+                  localStorage.setItem('desivoice_pro_active', String(cloudIsPro));
+                  localStorage.setItem('desivoice_active_plan', cloudPlanId);
+                  localStorage.setItem('desivoice_plan_limit', String(cloudLimit));
+                  localStorage.setItem('desivoice_mins_used', String(cloudUsed));
+                } catch {}
+
+                // Merge cloud + local custom cloned voices cleanly so none are lost
+                const mergedClones = mergeClonedVoicesList(data.clonedVoices || [], clonedVoicesRef.current);
+                setClonedVoices(mergedClones);
+                try {
+                  localStorage.setItem('desivoice_cloned_voices_v2', JSON.stringify(mergedClones));
+                } catch {}
+
+                const cloudCustomCount = (Array.isArray(data.clonedVoices) ? data.clonedVoices : []).filter(
+                  (c) => c?.id !== 'clone-demo'
+                ).length;
+                const mergedCustom = mergedClones.filter((c) => c.id !== 'clone-demo');
+                if (mergedCustom.length > cloudCustomCount) {
+                  syncUserToFirestore(u.uid, { clonedVoices: mergedCustom });
+                }
+              } else {
+                // First login on this Google account — lock in any free minutes already used on this device
+                const localUsed = Math.min(FREE_TRIAL_MINUTES, Math.max(0, minutesUsedRef.current || 0));
+                const localCustomClones = clonedVoicesRef.current.filter((c) => c.id !== 'clone-demo');
+                await docRef.set(
+                  {
+                    email: u.email || '',
+                    displayName: u.displayName || '',
+                    isProUser: false,
+                    planId: 'free',
+                    planMinutesLimit: FREE_TRIAL_MINUTES,
+                    minutesUsed: localUsed,
+                    clonedVoices: localCustomClones,
+                    createdAt: new Date().toISOString()
+                  },
+                  { merge: true }
+                );
+                setIsProUser(false);
+                setActivePlanId('free');
+                setPlanMinutesLimit(FREE_TRIAL_MINUTES);
+                setMinutesUsed(localUsed);
+                try {
+                  localStorage.setItem('desivoice_pro_active', 'false');
+                  localStorage.setItem('desivoice_active_plan', 'free');
+                  localStorage.setItem('desivoice_plan_limit', String(FREE_TRIAL_MINUTES));
+                  localStorage.setItem('desivoice_mins_used', String(localUsed));
+                } catch {}
+              }
+            } catch (err) {
+              console.warn('Firestore sync warning:', err?.message || err);
+            }
+          }
         });
       }
     })();
@@ -1704,75 +1900,6 @@ export default function App() {
       if (typeof unsub === 'function') unsub();
     };
   }, []);
-
-  const handleGoogleLogin = async () => {
-    if (!window.firebase) {
-      showToast('Google Login लोड हो रहा है, 2 सेकंड रुकें...', 'info');
-      return;
-    }
-    setIsLoggingIn(true);
-    try {
-      const provider = new window.firebase.auth.GoogleAuthProvider();
-      const result = await window.firebase.auth().signInWithPopup(provider);
-      setUser(result.user);
-      showToast(`स्वागत है, ${result.user.displayName || 'User'}! 🎉`, 'success');
-    } catch (err) {
-      showToast(err?.message || 'Google Login रद्द हो गया।', 'error');
-    } finally {
-      setIsLoggingIn(false);
-    }
-  };
-
-  const handleLogout = async () => {
-    if (window.firebase) {
-      await window.firebase.auth().signOut();
-      setUser(null);
-      showToast('आप लॉगआउट हो गए हैं।', 'info');
-    }
-  };
-
-  const [activeTab, setActiveTab] = useState('tts');
-  const [toast, setToast] = useState(null);
-  const [inlineError, setInlineError] = useState('');
-
-  const [isAdminUnlocked, setIsAdminUnlocked] = useState(() => {
-    try {
-      return localStorage.getItem('desivoice_admin_vip') === 'true';
-    } catch {
-      return false;
-    }
-  });
-  const [isProUser, setIsProUser] = useState(() => {
-    try {
-      return localStorage.getItem('desivoice_pro_active') === 'true';
-    } catch {
-      return false;
-    }
-  });
-
-  const [minutesUsed, setMinutesUsed] = useState(() => {
-    try {
-      return parseFloat(localStorage.getItem('desivoice_mins_used') || '0') || 0;
-    } catch {
-      return 0;
-    }
-  });
-
-  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
-  const [billingCycle, setBillingCycle] = useState('monthly');
-  const [selectedPlanId, setSelectedPlanId] = useState('starter');
-  const [pinInput, setPinInput] = useState('');
-  const [serverKeyStatus, setServerKeyStatus] = useState(null);
-  const [isCheckingServerKeys, setIsCheckingServerKeys] = useState(false);
-  const [activeLegalPage, setActiveLegalPage] = useState(null);
-  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
-
-  const hasFullAccess = isAdminUnlocked || isProUser;
-
-  const showToast = (msg, type = 'info') => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 5000);
-  };
 
   const [uiLang, setUiLang] = useState(() => {
     try {
@@ -1794,6 +1921,76 @@ export default function App() {
   const ui = UI_TEXT[uiLang] || UI_TEXT.hi;
   const isEnUi = uiLang !== 'hi' && uiLang !== 'hr';
 
+  const handleInstallApp = async () => {
+    if (!installPrompt) {
+      showToast(
+        isEnUi
+          ? 'Tap browser menu (⋮) and select "Add to Home Screen"'
+          : 'ऊपर 3 डॉट (⋮) दबाकर "Add to Home Screen / Install App" चुनें!',
+        'info'
+      );
+      return;
+    }
+    installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setInstallPrompt(null);
+      showToast('DesiVoice AI ऐप आपके फोन में इंस्टॉल हो गई! 🎉', 'success');
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    if (!window.firebase) {
+      showToast('Google Login लोड हो रहा है, 2 सेकंड रुकें...', 'info');
+      return;
+    }
+    setIsLoggingIn(true);
+    try {
+      const provider = new window.firebase.auth.GoogleAuthProvider();
+      const result = await window.firebase.auth().signInWithPopup(provider);
+      setUser(result.user);
+      userRef.current = result.user;
+      showToast(`स्वागत है, ${result.user.displayName || 'User'}! 🎉`, 'success');
+    } catch (err) {
+      showToast(err?.message || 'Google Login रद्द हो गया।', 'error');
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    if (window.firebase) {
+      await window.firebase.auth().signOut();
+      setUser(null);
+      userRef.current = null;
+      // Clear active PRO entitlement from UI on logout; keep minutesUsed so logout can't reset free trial
+      setIsProUser(false);
+      setActivePlanId('free');
+      setPlanMinutesLimit(FREE_TRIAL_MINUTES);
+      try {
+        localStorage.setItem('desivoice_pro_active', 'false');
+        localStorage.setItem('desivoice_active_plan', 'free');
+        localStorage.setItem('desivoice_plan_limit', String(FREE_TRIAL_MINUTES));
+      } catch {}
+      showToast('आप लॉगआउट हो गए हैं।', 'info');
+    }
+  };
+
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [billingCycle, setBillingCycle] = useState('monthly');
+  const [selectedPlanId, setSelectedPlanId] = useState('starter');
+  const [pinInput, setPinInput] = useState('');
+  const [serverKeyStatus, setServerKeyStatus] = useState(null);
+  const [isCheckingServerKeys, setIsCheckingServerKeys] = useState(false);
+  const [activeLegalPage, setActiveLegalPage] = useState(null);
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
+
+  // Strict minute enforcement: Admin VIP is unlimited, Paid PRO & Free are both bound by planMinutesLimit
+  const remainingMinutes = Math.max(0, Number((planMinutesLimit - minutesUsed).toFixed(2)));
+  const isLimitReached = !isAdminUnlocked && minutesUsed >= planMinutesLimit;
+  const hasActivePaidPlan = isProUser && !isLimitReached;
+  const hasFullAccess = isAdminUnlocked || hasActivePaidPlan;
+
   const loadRazorpayScript = () => {
     return new Promise((resolve) => {
       if (window.Razorpay) {
@@ -1810,16 +2007,25 @@ export default function App() {
   };
 
   const handleRazorpayCheckout = async () => {
+    // Require Google Login before checkout so Paid Plan is permanently linked to Gmail in Firestore
+    if (!userRef.current) {
+      showToast(
+        isEnUi
+          ? 'Please Login with Google first so your PRO plan stays safe forever!'
+          : 'पहले ऊपर "Login" बटन से Google लॉगिन करें ताकि आपका पेड प्लान हमेशा सुरक्षित रहे!',
+        'info'
+      );
+      await handleGoogleLogin();
+      return;
+    }
+
     const chosenPlan =
       PRICING_PLANS.find((p) => p.id === selectedPlanId) || PRICING_PLANS[1];
+    const effectiveCycle = chosenPlan.weeklyOnly ? 'monthly' : billingCycle;
     const amountInINR =
-      billingCycle === 'yearly' && !chosenPlan.weeklyOnly
-        ? chosenPlan.priceYearly
-        : chosenPlan.priceMonthly;
+      effectiveCycle === 'yearly' ? chosenPlan.priceYearly : chosenPlan.priceMonthly;
     const minsGranted =
-      billingCycle === 'yearly' && !chosenPlan.weeklyOnly
-        ? chosenPlan.minsYearly
-        : chosenPlan.minsMonthly;
+      effectiveCycle === 'yearly' ? chosenPlan.minsYearly : chosenPlan.minsMonthly;
 
     if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_ID.startsWith('rzp_')) {
       showToast(
@@ -1845,14 +2051,13 @@ export default function App() {
     }
 
     try {
-              // Vercel API (/api/order) से असली Razorpay order_id बनाएं (एरर सीधे स्क्रीन पर दिखाएगा)
       const orderRes = await fetch('/api/order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           amount: amountInINR,
           planId: chosenPlan.id,
-          billingCycle
+          billingCycle: effectiveCycle
         })
       });
       const orderData = await orderRes.json().catch(() => ({}));
@@ -1861,36 +2066,63 @@ export default function App() {
         showToast(orderData?.error || `Order API Error: HTTP ${orderRes.status}`, 'error');
         return;
       }
-      const serverOrderId = orderData.orderId;
+
+      const activeUser = userRef.current;
       const options = {
         key: RAZORPAY_KEY_ID,
         amount: amountInINR * 100,
         currency: 'INR',
-        ...(serverOrderId ? { order_id: serverOrderId } : {}),
+        order_id: orderData.orderId,
         name: 'DesiVoice AI',
         description: `${chosenPlan.nameEn} (${minsGranted} Min Audio)`,
+        prefill: {
+          name: activeUser?.displayName || '',
+          email: activeUser?.email || ''
+        },
         theme: { color: '#f59e0b' },
         notes: {
+          uid: activeUser?.uid || '',
+          email: activeUser?.email || '',
           plan_id: chosenPlan.id,
-          billing_cycle: billingCycle,
+          billing_cycle: effectiveCycle,
           minutes: String(minsGranted)
         },
         handler: function (response) {
+          const currentUsed = minutesUsedRef.current || 0;
+          const currentLimit = planMinutesLimitRef.current || FREE_TRIAL_MINUTES;
+          const currentlyActivePaid = isProUserRef.current && currentUsed < currentLimit;
+          // Roll over unused paid minutes if upgrading early; otherwise grant fresh minsGranted
+          const newLimit = currentlyActivePaid
+            ? Number((currentLimit + minsGranted).toFixed(2))
+            : Number((currentUsed + minsGranted).toFixed(2));
+
           setIsProUser(true);
+          setActivePlanId(chosenPlan.id);
+          setPlanMinutesLimit(newLimit);
+
           try {
             localStorage.setItem('desivoice_pro_active', 'true');
             localStorage.setItem('desivoice_active_plan', chosenPlan.id);
-            localStorage.setItem(
-              'desivoice_last_payment_id',
-              response?.razorpay_payment_id || ''
-            );
+            localStorage.setItem('desivoice_plan_limit', String(newLimit));
+            localStorage.setItem('desivoice_last_payment_id', response?.razorpay_payment_id || '');
           } catch {}
+
+          syncUserToFirestore(userRef.current?.uid, {
+            email: userRef.current?.email || '',
+            isProUser: true,
+            planId: chosenPlan.id,
+            planMinutesLimit: newLimit,
+            minutesUsed: currentUsed,
+            lastPaymentId: response?.razorpay_payment_id || '',
+            lastOrderId: response?.razorpay_order_id || orderData.orderId || ''
+          });
+
           setShowUpgradeModal(false);
           setIsProcessingPayment(false);
           showToast(
             isEnUi
-              ? `Payment Successful! ${minsGranted} Min PRO Plan Unlocked.`
-              : `पेमेंट सफल! आपका ${minsGranted} मिनट का PRO प्लान चालू हो गया!`,
+              ? `Payment Successful! ${minsGranted} Min added to your PRO plan.`
+              : `पेमेंट सफल! आपके अकाउंट में ${minsGranted} मिनट जुड़ गए हैं! 🎉`,
             'success'
           );
         },
@@ -1929,7 +2161,7 @@ export default function App() {
       showToast(
         isEnUi
           ? '👑 Admin VIP Unlimited Mode Activated!'
-          : '👑 Admin VIP Unlimited Mode चालू हो गया! सभी 90 आवाज़ें अनलॉक!',
+          : '👑 Admin VIP Unlimited Mode चालू हो गया! सभी 32 भाषाएं और 160 आवाज़ें अनलॉक!',
         'success'
       );
     } else {
@@ -1940,9 +2172,13 @@ export default function App() {
   const handleLockAdminMode = () => {
     setIsAdminUnlocked(false);
     setIsProUser(false);
+    setActivePlanId('free');
+    setPlanMinutesLimit(FREE_TRIAL_MINUTES);
     try {
       localStorage.removeItem('desivoice_admin_vip');
-      localStorage.removeItem('desivoice_pro_active');
+      localStorage.setItem('desivoice_pro_active', 'false');
+      localStorage.setItem('desivoice_active_plan', 'free');
+      localStorage.setItem('desivoice_plan_limit', String(FREE_TRIAL_MINUTES));
     } catch {}
     if (!FREE_ALLOWED_ACCENTS.includes(selectedAccent)) {
       setSelectedAccent('hindi');
@@ -1997,34 +2233,6 @@ export default function App() {
   const [resumeState, setResumeState] = useState(null);
   const [isExportingTtsMp3, setIsExportingTtsMp3] = useState(false);
 
-  const [clonedVoices, setClonedVoices] = useState(() => {
-    const defaultDemo = [
-      {
-        id: 'clone-demo',
-        name: 'My Cloned Voice (Demo)',
-        baseLang: 'hi-IN',
-        accentStyle: 'hindi',
-        voiceName: 'Charon',
-        f0Hz: 126,
-        toneLabel: 'Warm Narrator (126 Hz)',
-        customStyle:
-          'Speak in a rich, warm, cinematic Indian male storytelling voice with smooth natural pauses',
-        pitch: 0.98,
-        rate: 1.0,
-        warmth: 6,
-        clarity: 5,
-        createdAt: 'Pre-installed'
-      }
-    ];
-    try {
-      const saved = localStorage.getItem('desivoice_cloned_voices_v2');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-    return defaultDemo;
-  });
   const [newCloneName, setNewCloneName] = useState('');
   const [cloneBaseAccent, setCloneBaseAccent] = useState('hindi');
   const [isRecordingClone, setIsRecordingClone] = useState(false);
@@ -2117,20 +2325,15 @@ export default function App() {
     return () => {
       cancelTtsRef.current = true;
       releaseWakeLock();
+      clearInterval(cloneTimerRef.current);
       if (ttsSourceNodeRef.current) {
-        try {
-          ttsSourceNodeRef.current.stop();
-        } catch {}
+        try { ttsSourceNodeRef.current.stop(); } catch {}
       }
       if (previewSourceNodeRef.current) {
-        try {
-          previewSourceNodeRef.current.stop();
-        } catch {}
+        try { previewSourceNodeRef.current.stop(); } catch {}
       }
       if (activeSourceNodeRef.current) {
-        try {
-          activeSourceNodeRef.current.stop();
-        } catch {}
+        try { activeSourceNodeRef.current.stop(); } catch {}
       }
     };
   }, []);
@@ -2159,9 +2362,7 @@ export default function App() {
 
   const stopPreviewPlayback = () => {
     if (previewSourceNodeRef.current) {
-      try {
-        previewSourceNodeRef.current.stop();
-      } catch {}
+      try { previewSourceNodeRef.current.stop(); } catch {}
       previewSourceNodeRef.current = null;
     }
     setPreviewPlayingId(null);
@@ -2172,6 +2373,11 @@ export default function App() {
 
   const handlePreviewClonedVoice = async (cv, e) => {
     if (e) e.stopPropagation();
+
+    if (!hasFullAccess && cv.id !== 'clone-demo') {
+      setShowUpgradeModal(true);
+      return;
+    }
 
     if (previewPlayingId === cv.id) {
       stopPreviewPlayback();
@@ -2190,9 +2396,7 @@ export default function App() {
 
     const playCloneBuf = async (buf) => {
       if (ctx.state === 'suspended') {
-        try {
-          await ctx.resume();
-        } catch {}
+        try { await ctx.resume(); } catch {}
       }
       const source = ctx.createBufferSource();
       source.buffer = buf;
@@ -2290,9 +2494,7 @@ export default function App() {
 
     const playPreviewBuf = async (buf) => {
       if (ctx.state === 'suspended') {
-        try {
-          await ctx.resume();
-        } catch {}
+        try { await ctx.resume(); } catch {}
       }
       const source = ctx.createBufferSource();
       source.buffer = buf;
@@ -2405,16 +2607,12 @@ export default function App() {
   const playTtsAudioBuffer = async (buffer, customClonedProfile = null) => {
     const ctx = getAudioContext();
     if (ctx.state === 'suspended') {
-      try {
-        await ctx.resume();
-      } catch {}
+      try { await ctx.resume(); } catch {}
     }
 
     stopPreviewPlayback();
     if (ttsSourceNodeRef.current) {
-      try {
-        ttsSourceNodeRef.current.stop();
-      } catch {}
+      try { ttsSourceNodeRef.current.stop(); } catch {}
     }
 
     const source = ctx.createBufferSource();
@@ -2469,6 +2667,18 @@ export default function App() {
     return mergedBuffer;
   };
 
+  // Persist exact minutes deducted after every generated chunk (blocks partial-stop bypass!)
+  const persistUsedMinutes = (updatedMins) => {
+    const clean = Number(updatedMins.toFixed(2));
+    setMinutesUsed(clean);
+    minutesUsedRef.current = clean;
+    try {
+      localStorage.setItem('desivoice_mins_used', String(clean));
+    } catch {}
+    syncUserToFirestore(userRef.current?.uid, { minutesUsed: clean });
+    return clean;
+  };
+
   const handleSpeak = async (isResuming = false) => {
     setInlineError('');
     if (!ttsText.trim()) {
@@ -2476,23 +2686,43 @@ export default function App() {
       return;
     }
 
-    const wordCount = ttsText.trim().split(/\s+/).filter(Boolean).length;
-    const estimatedMinsNeeded = Math.max(0.15, Number((wordCount / 130).toFixed(2)));
+    const activeLimit = isAdminUnlocked ? Infinity : planMinutesLimitRef.current;
+    let runningMins = minutesUsedRef.current || 0;
+    const currentRemaining = Math.max(0, Number((activeLimit - runningMins).toFixed(2)));
 
-    if (!hasFullAccess) {
-      if (!FREE_ALLOWED_ACCENTS.includes(selectedAccent) && selectedAccent !== 'clone-demo') {
+    if (!isAdminUnlocked) {
+      if (!hasActivePaidPlan && !FREE_ALLOWED_ACCENTS.includes(selectedAccent) && selectedAccent !== 'clone-demo') {
         setShowUpgradeModal(true);
         return;
       }
-      if (minutesUsed + estimatedMinsNeeded > FREE_TRIAL_MINUTES) {
+      if (runningMins >= activeLimit) {
         setShowUpgradeModal(true);
         showToast(
           isEnUi
-            ? '2-Min Free Demo completed! Choose a ₹99 or ₹199 PRO Plan to generate full stories.'
+            ? isProUser
+              ? 'Your plan minutes are used up! Recharge to continue creating stories.'
+              : '2-Min Free Demo completed! Choose a ₹99 or ₹199 PRO Plan.'
+            : isProUser
+            ? 'आपके प्लान के सभी मिनट पूरे हो गए हैं! आगे जारी रखने के लिए रिचार्ज करें।'
             : '2 मिनट का Free ट्रायल पूरा हुआ! लंबी कहानी के लिए ₹99 या ₹199 वाला PRO प्लान चुनें।',
           'info'
         );
         return;
+      }
+      // On fresh start, verify estimated duration fits in remaining plan balance
+      if (!isResuming) {
+        const wordCount = ttsText.trim().split(/\s+/).filter(Boolean).length;
+        const estimatedMinsNeeded = Math.max(0.1, Number((wordCount / 135).toFixed(2)));
+        if (runningMins + estimatedMinsNeeded > activeLimit) {
+          setShowUpgradeModal(true);
+          showToast(
+            isEnUi
+              ? `Only ${currentRemaining} min left in your plan (~${estimatedMinsNeeded} min needed). Upgrade or shorten script.`
+              : `आपके प्लान में सिर्फ ${currentRemaining} मिनट बचे हैं (इस स्क्रिप्ट में ~${estimatedMinsNeeded} मिनट लगेंगे)। प्लान अपग्रेड करें या स्क्रिप्ट छोटी करें।`,
+            'info'
+          );
+          return;
+        }
       }
     }
 
@@ -2549,6 +2779,17 @@ export default function App() {
       for (let i = startIndex; i < chunkObjects.length; i++) {
         if (cancelTtsRef.current) break;
 
+        if (!isAdminUnlocked && runningMins >= activeLimit) {
+          setShowUpgradeModal(true);
+          showToast(
+            isEnUi
+              ? 'Plan minute limit reached! Saved generated parts safely.'
+              : 'आपके प्लान की लिमिट पूरी हो गई! बने हुए भाग सेव हैं, आगे के लिए रिचार्ज करें।',
+            'info'
+          );
+          break;
+        }
+
         setChunkProgress({
           current: i + 1,
           total: chunkObjects.length,
@@ -2581,6 +2822,12 @@ export default function App() {
         const partBuffer = base64Pcm16ToAudioBuffer(audioData, sampleRate, ctx);
         generatedBuffers.push(partBuffer);
 
+        // Deduct exact generated chunk duration immediately for both Free and Paid users
+        if (!isAdminUnlocked) {
+          const partMins = Math.max(0.02, partBuffer.duration / 60);
+          runningMins = persistUsedMinutes(runningMins + partMins);
+        }
+
         publishMergedBuffers(generatedBuffers, chunkObjects, chunkObjects.length, ctx);
       }
 
@@ -2603,20 +2850,14 @@ export default function App() {
         });
       } else {
         setResumeState(null);
-        if (!hasFullAccess) {
-          const actualMins = finalMerged.duration / 60;
-          const safeBilledMins = Math.max(actualMins, estimatedMinsNeeded);
-          const updatedMins = Number((minutesUsed + safeBilledMins).toFixed(2));
-          setMinutesUsed(updatedMins);
-          try {
-            localStorage.setItem('desivoice_mins_used', String(updatedMins));
-          } catch {}
-        }
         await playTtsAudioBuffer(finalMerged, clonedVoice || null);
+        const remAfter = isAdminUnlocked
+          ? '∞'
+          : `${Math.max(0, Number((activeLimit - runningMins).toFixed(2)))}m`;
         showToast(
           isEnUi
-            ? `Full Studio Audio (${Math.round(finalMerged.duration)}s) Ready!`
-            : `पूरी स्टूडियो ऑडियो (${Math.round(finalMerged.duration)}s) तैयार!`,
+            ? `Full Studio Audio (${Math.round(finalMerged.duration)}s) Ready! Balance: ${remAfter}`
+            : `पूरी स्टूडियो ऑडियो (${Math.round(finalMerged.duration)}s) तैयार! बैलेंस: ${remAfter}`,
           'success'
         );
       }
@@ -2649,9 +2890,7 @@ export default function App() {
 
   const handleStopSpeak = () => {
     if (ttsSourceNodeRef.current) {
-      try {
-        ttsSourceNodeRef.current.stop();
-      } catch {}
+      try { ttsSourceNodeRef.current.stop(); } catch {}
       ttsSourceNodeRef.current = null;
     }
     if (htmlAudioRef.current) {
@@ -2732,24 +2971,28 @@ export default function App() {
     setAudioBuffer(decodedBuffer);
     setAudioSourceLabel(sourceLabel);
     setIsAnalyzingClone(true);
+    setScannedVoiceProfile(null);
 
     setTimeout(() => {
-      const profile = analyzeVoiceSampleDSP(decodedBuffer);
-      setScannedVoiceProfile(profile);
-      setDetectedPitchFactor(profile.pitch);
-      setCloneProgress(100);
-      setIsAnalyzingClone(false);
-      showToast(`Voice Scanned: ${profile.toneLabel}!`, 'success');
-    }, 800);
+      try {
+        const profile = analyzeVoiceSampleDSP(decodedBuffer);
+        setScannedVoiceProfile(profile);
+        setDetectedPitchFactor(profile.pitch);
+        setCloneProgress(100);
+        showToast(`Voice Scanned: ${profile.toneLabel}!`, 'success');
+      } catch {
+        showToast('Could not analyze voice sample.', 'error');
+      } finally {
+        setIsAnalyzingClone(false);
+      }
+    }, 600);
   };
 
   const playRecordedCloneSample = () => {
     if (!cloneSampleBuffer) return;
     const ctx = getAudioContext();
     if (activeSourceNodeRef.current) {
-      try {
-        activeSourceNodeRef.current.stop();
-      } catch {}
+      try { activeSourceNodeRef.current.stop(); } catch {}
     }
     if (isPlayingCloneSample) {
       setIsPlayingCloneSample(false);
@@ -2765,6 +3008,10 @@ export default function App() {
   };
 
   const startCloneRecording = async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast('Mic not supported in this browser. Upload an audio file instead.', 'error');
+      return;
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
@@ -2877,12 +3124,18 @@ export default function App() {
       }
     } catch {
       showToast('Could not decode audio file. Please use WAV, MP3, or M4A.', 'error');
+    } finally {
+      e.target.value = '';
     }
   };
 
   const saveClonedProfile = () => {
     if (!hasFullAccess) {
       setShowUpgradeModal(true);
+      return;
+    }
+    if (isAnalyzingClone) {
+      showToast(isEnUi ? 'Wait 1 second — still scanning voice Hz...' : '1 सेकंड रुकें — आवाज़ की फ्रीक्वेंसी स्कैन हो रही है...', 'info');
       return;
     }
     if (!scannedVoiceProfile && !cloneSampleBuffer) {
@@ -2895,7 +3148,8 @@ export default function App() {
       return;
     }
 
-    const trimmed = newCloneName.trim() || `My Clone #${clonedVoices.length}`;
+    const customCount = clonedVoices.filter((c) => c.id !== 'clone-demo').length;
+    const trimmed = newCloneName.trim() || `My Clone #${customCount + 1}`;
     const presetObj =
       ACCENT_PRESETS.find((p) => p.id === cloneBaseAccent) || ACCENT_PRESETS[0];
 
@@ -2925,34 +3179,50 @@ export default function App() {
       createdAt: new Date().toLocaleDateString()
     };
 
-    const updatedList = [newVoice, ...clonedVoices];
+    const updatedList = mergeClonedVoicesList([newVoice], clonedVoices);
     setClonedVoices(updatedList);
     try {
       localStorage.setItem('desivoice_cloned_voices_v2', JSON.stringify(updatedList));
     } catch {}
+    syncUserToFirestore(userRef.current?.uid, {
+      clonedVoices: updatedList.filter((c) => c.id !== 'clone-demo')
+    });
 
     setSelectedAccent(newVoice.id);
     setTtsPitch(newVoice.pitch);
     setTtsRate(newVoice.rate);
     setNewCloneName('');
     setCloneProgress(0);
-    showToast(`"${trimmed}" (${profile.toneLabel}) saved!`, 'success');
+    setCloneSampleBuffer(null);
+    setScannedVoiceProfile(null);
+    setCloneMicLevel(0);
+    showToast(`"${trimmed}" (${profile.toneLabel}) क्लाउड में सेव हो गई! ✅`, 'success');
     setActiveTab('tts');
   };
 
   const deleteClonedProfile = (idToRemove, e) => {
-    e.stopPropagation();
+    if (e) e.stopPropagation();
+    if (previewCacheRef.current[`clone__${idToRemove}`]) {
+      delete previewCacheRef.current[`clone__${idToRemove}`];
+    }
     const updated = clonedVoices.filter((c) => c.id !== idToRemove);
     setClonedVoices(updated);
     try {
       localStorage.setItem('desivoice_cloned_voices_v2', JSON.stringify(updated));
     } catch {}
+    syncUserToFirestore(userRef.current?.uid, {
+      clonedVoices: updated.filter((c) => c.id !== 'clone-demo')
+    });
     if (selectedAccent === idToRemove) {
       setSelectedAccent('hindi');
     }
   };
 
   const startEditorRecording = async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast('Mic unavailable. Use Demo Sample or File Upload.', 'error');
+      return;
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const ctx = getAudioContext();
@@ -3095,9 +3365,7 @@ export default function App() {
 
   const stopEditedAudio = () => {
     if (activeSourceNodeRef.current) {
-      try {
-        activeSourceNodeRef.current.stop();
-      } catch {}
+      try { activeSourceNodeRef.current.stop(); } catch {}
       activeSourceNodeRef.current = null;
     }
     setIsPlayingEdited(false);
@@ -3198,7 +3466,6 @@ export default function App() {
   const estimatedChunks = splitStoryIntoSmartChunks(ttsText, chunkSizeLimit).length;
   const currentUiLangObj = UI_LANGUAGES.find((l) => l.id === uiLang) || UI_LANGUAGES[0];
   const personalKeyCount = extractCleanApiKeys(customApiKey).length;
-  const freeMinsRemaining = Math.max(0, Number((FREE_TRIAL_MINUTES - minutesUsed).toFixed(1)));
 
   if (showSplash) {
     return (
@@ -3209,10 +3476,10 @@ export default function App() {
         <h1 className="mt-4 text-2xl font-extrabold text-white tracking-tight flex items-center gap-2">
           DesiVoice AI
           <span className="text-xs bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-lg font-bold">
-            4.6
+            5.0
           </span>
         </h1>
-        <p className="mt-1 text-xs text-slate-400">90 AI Voice Models • Razorpay Ready</p>
+        <p className="mt-1 text-xs text-slate-400">32 Languages • 160 AI Voices • Cloud Locked</p>
       </div>
     );
   }
@@ -3221,51 +3488,59 @@ export default function App() {
     <div className="min-h-screen bg-slate-950 text-slate-100 flex justify-center items-start sm:py-6 font-sans overscroll-none selection:bg-amber-500 selection:text-slate-950">
       <div className="w-full max-w-md min-h-screen bg-slate-900 sm:rounded-[2.5rem] sm:border-[6px] sm:border-slate-800 shadow-2xl flex flex-col justify-between relative overflow-hidden">
         <div>
-          <div className="bg-slate-950/90 px-4 pt-2.5 pb-2 flex items-center justify-between text-xs text-slate-400 select-none">
-            <span className="font-medium flex items-center gap-1.5">
-              <Smartphone className="w-3.5 h-3.5 text-amber-400" /> Bharat Voice Studio
+          <div className="bg-slate-950/90 px-4 pt-2.5 pb-2 flex items-center justify-between gap-2 text-xs text-slate-400 select-none">
+            <span className="font-medium flex items-center gap-1.5 shrink-0">
+              <Smartphone className="w-3.5 h-3.5 text-amber-400" /> Bharat Voice
             </span>
-            <div className="flex items-center gap-2">
-             <button
-  onClick={handleInstallApp}
-  className="px-2.5 py-0.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[10px] flex items-center gap-1 shadow shrink-0"
->
-  <Download className="w-3 h-3" /> Install App
-</button>
+            <div className="flex items-center gap-1.5 overflow-x-auto">
+              <button
+                onClick={handleInstallApp}
+                className="px-2 py-0.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[10px] flex items-center gap-1 shadow shrink-0"
+              >
+                <Download className="w-3 h-3" /> Install
+              </button>
+
               {user ? (
-  <button
-    onClick={handleLogout}
-    title={user.email || 'Logout'}
-    className="px-2 py-0.5 rounded-xl bg-slate-800 hover:bg-rose-600/80 border border-slate-700 text-white font-bold text-[10px] flex items-center gap-1 shrink-0"
-  >
-    {user.photoURL ? (
-      <img src={user.photoURL} alt="user" className="w-3.5 h-3.5 rounded-full" />
-    ) : null}
-    <span className="max-w-[55px] truncate">{user.displayName?.split(' ')[0] || 'User'}</span>
-  </button>
-) : (
-  <button
-    onClick={handleGoogleLogin}
-    disabled={isLoggingIn}
-    className="px-2.5 py-0.5 rounded-xl bg-white hover:bg-slate-200 text-slate-950 font-extrabold text-[10px] flex items-center gap-1 shadow shrink-0 disabled:opacity-60"
-  >
-    {isLoggingIn ? '...' : 'Login'}
-  </button>
-)}
+                <button
+                  onClick={handleLogout}
+                  title={user.email || 'Logout'}
+                  className="px-2 py-0.5 rounded-xl bg-slate-800 hover:bg-rose-600/80 border border-slate-700 text-white font-bold text-[10px] flex items-center gap-1 shrink-0"
+                >
+                  {user.photoURL ? (
+                    <img src={user.photoURL} alt="user" className="w-3.5 h-3.5 rounded-full" />
+                  ) : null}
+                  <span className="max-w-[50px] truncate">{user.displayName?.split(' ')[0] || 'User'}</span>
+                </button>
+              ) : (
+                <button
+                  onClick={handleGoogleLogin}
+                  disabled={isLoggingIn}
+                  className="px-2.5 py-0.5 rounded-xl bg-white hover:bg-slate-200 text-slate-950 font-extrabold text-[10px] flex items-center gap-1 shadow shrink-0 disabled:opacity-60"
+                >
+                  {isLoggingIn ? '...' : 'Login'}
+                </button>
+              )}
 
               {isAdminUnlocked ? (
                 <button
                   onClick={() => setShowUpgradeModal(true)}
-                  className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold flex items-center gap-1"
+                  className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold flex items-center gap-1 shrink-0"
                 >
-                  <ShieldCheck className="w-3 h-3" /> ADMIN VIP • PLANS देखें
+                  <ShieldCheck className="w-3 h-3" /> VIP
+                </button>
+              ) : hasActivePaidPlan ? (
+                <button
+                  onClick={() => setShowUpgradeModal(true)}
+                  className="px-2 py-0.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 text-[10px] font-extrabold flex items-center gap-1 shadow shrink-0"
+                >
+                  <Crown className="w-3 h-3" /> PRO: {remainingMinutes}m
                 </button>
               ) : (
                 <button
                   onClick={() => setShowUpgradeModal(true)}
-                  className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-[10px] font-extrabold flex items-center gap-1 shadow"
+                  className="px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-[10px] font-extrabold flex items-center gap-1 shadow shrink-0"
                 >
-                  <Crown className="w-3 h-3" /> {ui.freeBadge}: {freeMinsRemaining} {ui.minsLeft}
+                  <Crown className="w-3 h-3" /> {ui.freeBadge}: {remainingMinutes}m
                 </button>
               )}
             </div>
@@ -3280,7 +3555,7 @@ export default function App() {
                 <h1 className="text-base font-bold tracking-tight text-white flex items-center gap-1.5">
                   DesiVoice AI
                   <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-md font-semibold">
-                    BHARAT 4.6
+                    BHARAT 5.0
                   </span>
                 </h1>
                 <p className="text-[11px] text-slate-400 line-clamp-1">{ui.subtitle}</p>
@@ -3482,6 +3757,7 @@ export default function App() {
                         const isSelected = selectedAccent === cv.id;
                         const isThisLoading = previewLoadingId === cv.id;
                         const isThisPlaying = previewPlayingId === cv.id;
+                        const isCloneLocked = !hasFullAccess && cv.id !== 'clone-demo';
                         return (
                           <div
                             key={cv.id}
@@ -3494,7 +3770,7 @@ export default function App() {
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 font-bold text-xs shrink-0">
-                                AI
+                                {isCloneLocked ? <Lock className="w-3.5 h-3.5 text-amber-300" /> : 'AI'}
                               </div>
                               <div className="min-w-0">
                                 <div className="text-xs font-semibold truncate">{cv.name}</div>
@@ -3949,7 +4225,9 @@ export default function App() {
                   <div className="p-3 rounded-xl bg-slate-950/90 border border-emerald-500/30 flex items-center justify-between gap-2 text-left">
                     <div>
                       <div className="text-xs font-bold text-emerald-300">
-                        ✅ {scannedVoiceProfile ? scannedVoiceProfile.toneLabel : 'Sample Ready'}
+                        {isAnalyzingClone
+                          ? '⏳ Scanning...'
+                          : `✅ ${scannedVoiceProfile ? scannedVoiceProfile.toneLabel : 'Sample Ready'}`}
                       </div>
                       <div className="text-[10px] text-slate-400">
                         Base: {scannedVoiceProfile?.voiceName || 'Charon'} • Warmth: +{scannedVoiceProfile?.warmth || 6}dB • Pitch: {detectedPitchFactor}x
@@ -3993,9 +4271,11 @@ export default function App() {
 
                 <button
                   onClick={saveClonedProfile}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 shadow-md"
+                  disabled={isAnalyzingClone}
+                  className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 shadow-md disabled:opacity-60"
                 >
-                  <CheckCircle2 className="w-4 h-4" /> {ui.cloneSaveBtn}
+                  <CheckCircle2 className="w-4 h-4" />
+                  {isAnalyzingClone ? ui.cloneScanning : ui.cloneSaveBtn}
                 </button>
               </div>
             </div>
@@ -4248,6 +4528,26 @@ export default function App() {
                 <p className="text-xs text-slate-300 mt-1 leading-relaxed">
                   {ui.settingsDesc}
                 </p>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-slate-800/50 border border-slate-700 text-xs flex items-center justify-between gap-2">
+                <div>
+                  <div className="font-bold text-white">
+                    {isAdminUnlocked
+                      ? '👑 Admin VIP (Unlimited)'
+                      : hasActivePaidPlan
+                      ? `✅ Active Plan: ${activePlanId.toUpperCase()}`
+                      : '🎁 Free Trial Plan'}
+                  </div>
+                  <div className="text-[11px] text-slate-400">
+                    {isAdminUnlocked
+                      ? 'No minute limit'
+                      : `Used: ${minutesUsed} min • Remaining: ${remainingMinutes} min`}
+                  </div>
+                </div>
+                <span className="text-[10px] px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">
+                  {user ? 'Cloud Synced' : 'Guest Mode'}
+                </span>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-800/40 border border-slate-800 space-y-2.5">
@@ -4557,8 +4857,17 @@ export default function App() {
                   <Crown className="w-3.5 h-3.5" /> DESIVOICE BHARAT PRO
                 </span>
                 <h3 className="text-base font-extrabold text-white">
-                  {isEnUi ? '90 AI Voices • 4x Cheaper than ElevenLabs' : '90 AI आवाज़ें • ElevenLabs से 4 गुना सस्ता!'}
+                  {isEnUi
+                    ? '32 Languages • 160 AI Voices • 4x Cheaper than ElevenLabs'
+                    : '32 भाषाएं • 160 AI आवाज़ें • ElevenLabs से 4 गुना सस्ता!'}
                 </h3>
+                {!user && (
+                  <p className="text-[10px] text-amber-300/90">
+                    {isEnUi
+                      ? 'Note: Google Login is required before payment to save your plan securely.'
+                      : 'नोट: पेमेंट से पहले Google Login जरूरी है ताकि आपका प्लान हमेशा सुरक्षित रहे।'}
+                  </p>
+                )}
               </div>
 
               <div className="flex bg-slate-950 p-1 rounded-2xl border border-slate-800">
@@ -4660,6 +4969,8 @@ export default function App() {
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" /> Opening Razorpay...
                   </>
+                ) : !user ? (
+                  isEnUi ? 'Login with Google & Pay Securely' : 'पहले Google लॉगिन करें व पेमेंट करें'
                 ) : isEnUi ? (
                   'Pay Securely with Razorpay (UPI / Card)'
                 ) : (
@@ -4717,10 +5028,10 @@ export default function App() {
                   <>
                     <p className="text-[11px] text-slate-400">Last Updated: December 2026 • {OFFICIAL_DOMAIN}</p>
                     <p>
-                      <strong className="text-white">DesiVoice AI</strong> respects your privacy. We collect only the text scripts you enter for AI voice synthesis and basic usage preferences stored locally in your browser.
+                      <strong className="text-white">DesiVoice AI</strong> respects your privacy. We use Google Sign-In via Firebase to securely save your active plan minutes and custom voice profiles.
                     </p>
                     <p>
-                      Your voice recordings in the Voice Clone & Editor tools are processed locally in your browser and are never sold or shared with third-party advertisers.
+                      Your raw voice recordings in the Voice Clone & Editor tools are analyzed locally inside your browser and are never sold or shared with third-party advertisers.
                     </p>
                     <p>
                       For any privacy-related queries, email us at{' '}
@@ -4739,7 +5050,7 @@ export default function App() {
                       By using <strong className="text-white">DesiVoice AI</strong>, you agree to use generated AI voices responsibly and comply with Indian laws. You must not use this service to create deceptive, defamatory, or illegal impersonations.
                     </p>
                     <p>
-                      Paid plans grant the specified monthly audio minutes and commercial usage rights for YouTube, Reels, podcasts, and educational content.
+                      Paid plans grant the specified audio minutes and commercial usage rights for YouTube, Reels, podcasts, and educational content.
                     </p>
                   </>
                 )}
@@ -4799,3 +5110,4 @@ export default function App() {
     </div>
   );
 }
+```
