@@ -2436,7 +2436,8 @@ export default function App() {
       ACCENT_PRESETS.find((p) => p.id === (cv.accentStyle || 'hindi')) ||
       ACCENT_PRESETS[0];
     const greetingLine = basePreset.sample;
-    const fullPrompt = `${basePreset.styleInstruction}. ${cv.customStyle || ''}. Read the exact text below verbatim word-for-word:\n\n${greetingLine}`;
+    const fullPrompt = `${basePreset.styleInstruction}. ${cv.customStyle || ''}:\n\n${greetingLine}`;
+   
 
     setPreviewLoadingId(cv.id);
     try {
@@ -2801,7 +2802,7 @@ export default function App() {
               : `आवाज़ बन रही है...`
         });
 
-        const fullPrompt = `${styleInstruction}. Read the exact script below verbatim word-for-word with accurate pronunciation, without altering, adding, or omitting any word or negation:\n\n${chunkObjects[i].text}`;
+        const fullPrompt = `${styleInstruction}:\n\n${chunkObjects[i].text}`;
 
         const { audioData, sampleRate } = await fetchGeminiNeuralTTS(
           fullPrompt,
