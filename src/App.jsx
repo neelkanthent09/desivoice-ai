@@ -2805,7 +2805,8 @@ export default function App() {
               : `आवाज़ बन रही है...`
         });
 
-           const fullPrompt = `Read aloud: ${chunkObjects[i].text}`;
+           const fullPrompt = `Say the following text out loud in Hindi:\n\n${chunkObjects[i].text}`;
+
    
 
         const { audioData, sampleRate } = await fetchGeminiNeuralTTS(
