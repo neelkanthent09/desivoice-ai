@@ -803,6 +803,9 @@ async function fetchGeminiNeuralTTS(
       if (prodRes.status >= 500 && attempt < 2) {
         continue;
       }
+      if (prodRes.status === 400 && errMsg.includes('generate text') && attempt < 2) {
+        continue;
+      }
 
       if (prodRes.status === 429 && attempt < 2) {
         for (let s = 16; s > 0; s--) {
@@ -2802,7 +2805,8 @@ export default function App() {
               : `आवाज़ बन रही है...`
         });
 
-        const fullPrompt = `${styleInstruction}:\n\n${chunkObjects[i].text}`;
+           const fullPrompt = `Read aloud: ${chunkObjects[i].text}`;
+   
 
         const { audioData, sampleRate } = await fetchGeminiNeuralTTS(
           fullPrompt,
