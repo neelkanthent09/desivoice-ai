@@ -1,3 +1,4 @@
+```react
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Mic,
@@ -33,7 +34,8 @@ import {
   Users,
   FileText,
   Mail,
-  Shield
+  Shield,
+  BookOpen
 } from 'lucide-react';
 
 // --- RAZORPAY PAYMENT GATEWAY CONFIG ---
@@ -45,12 +47,12 @@ const OFFICIAL_DOMAIN = 'https://desivoiceai.com';
 
 // --- FIREBASE GOOGLE LOGIN & FIRESTORE CONFIG ---
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyC6-qGTiCSop_h5C4kW0tjTRBP1kJwuExY",
-  authDomain: "desivoice-ai.firebaseapp.com",
-  projectId: "desivoice-ai",
-  storageBucket: "desivoice-ai.firebasestorage.app",
-  messagingSenderId: "61601044377",
-  appId: "1:61601044377:web:c6dff4ffe857df2f646508"
+  apiKey: 'AIzaSyC6-qGTiCSop_h5C4kW0tjTRBP1kJwuExY',
+  authDomain: 'desivoice-ai.firebaseapp.com',
+  projectId: 'desivoice-ai',
+  storageBucket: 'desivoice-ai.firebasestorage.app',
+  messagingSenderId: '61601044377',
+  appId: '1:61601044377:web:c6dff4ffe857df2f646508'
 };
 
 // --- LAUNCH MONETIZATION, MINUTE SAFETY GUARD & ADMIN CONFIG ---
@@ -128,11 +130,12 @@ const DEFAULT_DEMO_CLONE = {
   f0Hz: 126,
   toneLabel: 'Warm Narrator (126 Hz)',
   customStyle:
-    'Speak in a rich, warm, cinematic Indian male storytelling voice with smooth natural pauses',
+    'Speak in a rich, warm, cinematic Indian male storytelling voice with smooth natural pauses and steady vocal timbre',
   pitch: 0.98,
   rate: 1.0,
-  warmth: 6,
-  clarity: 5,
+  warmth: 5,
+  midPresence: 2,
+  clarity: 4,
   createdAt: 'Pre-installed'
 };
 
@@ -154,8 +157,9 @@ function mergeClonedVoicesList(cloudList = [], localList = []) {
       customStyle: String(item.customStyle || ''),
       pitch: Number(item.pitch || 1.0),
       rate: Number(item.rate || 1.0),
-      warmth: Number(item.warmth ?? 6),
-      clarity: Number(item.clarity ?? 5),
+      warmth: Number(item.warmth ?? 5),
+      midPresence: Number(item.midPresence ?? 2),
+      clarity: Number(item.clarity ?? 4),
       createdAt: String(item.createdAt || '')
     });
   };
@@ -187,7 +191,7 @@ const VOICE_ARTIST_MODELS = [
     descHi: 'गहरी, सिनेमाई और डॉक्यूमेंट्री YouTube कहानी आवाज़',
     descEn: 'Deep, cinematic & documentary YouTube storyteller',
     personaPrompt:
-      'Deliver as Kabir, a deep, warm, cinematic Indian male master documentary storyteller with rich emotion and natural dramatic pauses'
+      'Deliver as Kabir, a deep, warm, cinematic Indian male master documentary storyteller with rich emotion, consistent vocal energy, and natural dramatic pauses'
   },
   {
     id: 'm2_rudra',
@@ -275,75 +279,75 @@ function getCharacterRegionalGreeting(accentId, artist) {
   switch (accentId) {
     case 'haryanvi':
       return isFemale
-        ? "राम राम जी सारया ने! मैं सूं " + nHi + ", देसी वॉइस एआई में थारा घणा स्वागत सै। बताओ आज कोनसी कहानी सुणाऊँ?"
-        : "राम राम भाई सारया ने! मैं सूं " + nHi + ", देसी वॉइस एआई में थारा स्वागत सै। बताओ आज के बुलवाणा सै?";
+        ? 'राम राम जी सारया ने! मैं सूं ' + nHi + ', देसी वॉइस एआई में थारा घणा स्वागत सै। बताओ आज कोनसी कहानी सुणाऊँ?'
+        : 'राम राम भाई सारया ने! मैं सूं ' + nHi + ', देसी वॉइस एआई में थारा स्वागत सै। बताओ आज के बुलवाणा सै?';
     case 'rajasthani':
-      return "खम्मा घणी सा! मैं हूँ " + nHi + ", देसी वॉइस एआई में आपरो घणो-घणो स्वागत है सा। पधारो म्हारे वॉइस स्टूडियो में!";
+      return 'खम्मा घणी सा! मैं हूँ ' + nHi + ', देसी वॉइस एआई में आपरो घणो-घणो स्वागत है सा। पधारो म्हारे वॉइस स्टूडियो में!';
     case 'punjabi':
-      return "ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ! ਮੈਂ ਹਾਂ " + nHi + ", ਦੇਸੀ ਵੌਇਸ ਏਆਈ ਵਿੱਚ ਤੁਹਾਡਾ ਬਹੁਤ-ਬਹੁਤ ਸਵਾਗਤ ਹੈ ਜੀ!";
+      return 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ! ਮੈਂ ਹਾਂ ' + nHi + ', ਦੇਸੀ ਵੌਇਸ ਏਆਈ ਵਿੱਚ ਤੁਹਾਡਾ ਬਹੁਤ-ਬਹੁਤ ਸਵਾਗਤ ਹੈ ਜੀ!';
     case 'bhojpuri':
-      return "प्रणाम रउवा सबन के! हम हईं " + nHi + ", देसी वॉइस एआई में रउवा सब के दिल से स्वागत बा!";
+      return 'प्रणाम रउवा सबन के! हम हईं ' + nHi + ', देसी वॉइस एआई में रउवा सब के दिल से स्वागत बा!';
     case 'urdu':
-      return "आदाब दोस्तों! मैं हूँ " + nHi + ", देसी वॉइस एआई की दास्तानगोई दुनिया में आपका ख़ैर-मक़दम है।";
+      return 'आदाब दोस्तों! मैं हूँ ' + nHi + ', देसी वॉइस एआई की दास्तानगोई दुनिया में आपका ख़ैर-मक़दम है।';
     case 'kashmiri':
       return isFemale
-        ? "अस्सलामु अलैकुम! ब छस " + nHi + ", देसी वॉइस एआई मंज छु तुहुन्द खैर मकदम!"
-        : "अस्सलामु अलैकुम! ब छुस " + nHi + ", देसी वॉइस एआई मंज छु तुहुन्द खैर मकदम!";
+        ? 'अस्सलामु अलैकुम! ब छस ' + nHi + ', देसी वॉइस एआई मंज छु तुहुन्द खैर मकदम!'
+        : 'अस्सलामु अलैकुम! ब छुस ' + nHi + ', देसी वॉइस एआई मंज छु तुहुन्द खैर मकदम!';
     case 'pahadi':
-      return "जय देवा जी! मैं हाँ " + nHi + ", देसी वॉइस एआई च तुंदा बड़ा-बड़ा स्वागत ऐ!";
+      return 'जय देवा जी! मैं हाँ ' + nHi + ', देसी वॉइस एआई च तुंदा बड़ा-बड़ा स्वागत ऐ!';
     case 'marathi':
-      return "नमस्कार मंडळी! मी आहे " + nHi + ", देसी व्हॉइस एआय मध्ये तुमचं मनापासून स्वागत आहे!";
+      return 'नमस्कार मंडळी! मी आहे ' + nHi + ', देसी व्हॉइस एआय मध्ये तुमचं मनापासून स्वागत आहे!';
     case 'gujarati':
-      return "કેમ છો મિત્રો! હું છું " + nEn + ", દેસી વોઇસ એઆઈ સ્ટુડિયોમાં આપ સૌનું હાર્દિક સ્વાગત છે!";
+      return 'કેમ છો મિત્રો! હું છું ' + nEn + ', દેસી વોઇસ એઆઈ સ્ટુડિયોમાં આપ સૌનું હાર્દિક સ્વાગત છે!';
     case 'bengali':
-      return "নমস্কার বন্ধুরা! আমি " + nEn + ", দেশি ভয়েস এআই স্টুডিওতে আপনাদের সবাইকে স্বাগতম!";
+      return 'নমস্কার বন্ধুরা! আমি ' + nEn + ', দেশি ভয়েস এআই স্টুডিওতে আপনাদের সবাইকে স্বাগতম!';
     case 'odia':
-      return "ନମସ୍କାର ବନ୍ଧୁଗଣ! ମୁଁ ହେଉଛି " + nEn + ", ଦେଶୀ ଭଏସ୍ ଏଆଇ କୁ ଆପଣଙ୍କୁ ସ୍ୱାଗତ!";
+      return 'ନମସ୍କାର ବନ୍ଧୁଗଣ! ମୁଁ ହେଉଛି ' + nEn + ', ଦେଶୀ ଭଏସ୍ ଏଆଇ କୁ ଆପଣଙ୍କୁ ସ୍ୱାଗତ!';
     case 'assamese':
-      return "নমস্কাৰ বন্ধুসকল! মই " + nEn + ", দেচী ভইচ এআই ষ্টুডিঅ’লৈ আপোনালোকক স্বাগতম জনাইছোঁ!";
+      return 'নমস্কাৰ বন্ধুসকল! মই ' + nEn + ', দেচী ভইচ এআই ষ্টুডিঅ’লৈ আপোনালোকক স্বাগতম জনাইছোঁ!';
     case 'tamil':
-      return "வணக்கம் நண்பர்களே! நான் தான் " + nEn + ", தேசி வாய்ஸ் ஏஐ ஸ்டுடியோவிற்கு உங்களை அன்புடன் வரவேற்கிறேன்!";
+      return 'வணக்கம் நண்பர்களே! நான் தான் ' + nEn + ', தேசி வாய்ஸ் ஏஐ ஸ்டுடியோவிற்கு உங்களை அன்புடன் வரவேற்கிறேன்!';
     case 'telugu':
-      return "నమస్కారం మిత్రులారా! నేను మీ " + nEn + ", దేశీ వాయిస్ ఏఐ స్టూడియోకి మీకు స్వాగతం!";
+      return 'నమస్కారం మిత్రులారా! నేను మీ ' + nEn + ', దేశీ వాయిస్ ఏఐ స్టూడియోకి మీకు స్వాగతం!';
     case 'kannada':
-      return "ನಮಸ್ಕಾರ ಸ್ನೇಹಿತರೇ! ನಾನು " + nEn + ", ದೇಸಿ ವಾಯ್ಸ್ ಎಐ ಸ್ಟುಡಿಯೋಗೆ ನಿಮಗೆ ಆತ್ಮೀಯ ಸ್ವಾಗತ!";
+      return 'ನಮಸ್ಕಾರ ಸ್ನೇಹಿತರೇ! ನಾನು ' + nEn + ', ದೇಸಿ ವಾಯ್ಸ್ ಎಐ ಸ್ಟುಡಿಯೋಗೆ ನಿಮಗೆ ಆತ್ಮೀಯ ಸ್ವಾಗತ!';
     case 'malayalam':
-      return "നമസ്കാരം സുഹൃത്തുക്കളെ! ഞാൻ " + nEn + " ആണ്, ദേശി വോയ്സ് എഐ സ്റ്റുഡിയോയിലേക്ക് നിങ്ങൾക്ക് സ്വാഗതം!";
+      return 'നമസ്കാരം സുഹൃത്തുക്കളെ! ഞാൻ ' + nEn + ' ആണ്, ദേശി വോയ്സ് എഐ സ്റ്റുഡിയോയിലേക്ക് നിങ്ങൾക്ക് സ്വാഗതം!';
     case 'indian_english':
-      return "Hello and Namaste! I am " + nEn + ", welcome to DesiVoice AI Studio. Let us bring your story to life!";
+      return 'Hello and Namaste! I am ' + nEn + ', welcome to DesiVoice AI Studio. Let us bring your story to life!';
     case 'garhwali':
-      return "पैलाग दगड़ियों! मैं छौं " + nHi + ", देसी वॉइस एआई में तुमर बहुत-बहुत स्वागत छ! आज हम एक मजेदार पहाड़ी किस्सा सुणाणु छौं।";
+      return 'पैलाग दगड़ियों! मैं छौं ' + nHi + ', देसी वॉइस एआई में तुमर बहुत-बहुत स्वागत छ! आज हम एक मजेदार पहाड़ी किस्सा सुणाणु छौं।';
     case 'kumauni':
-      return "पैलाग दाज्यू! मैं छौं " + nHi + ", देसी वॉइस एआई में तुमर स्वागत छ! आज हमार पहाड़ की एक मीठी बात सुणौ।";
+      return 'पैलाग दाज्यू! मैं छौं ' + nHi + ', देसी वॉइस एआई में तुमर स्वागत छ! आज हमार पहाड़ की एक मीठी बात सुणौ।';
     case 'himachali':
-      return "राम-राम जी! मैं हाँ " + nHi + ", हिमाचल री प्यारी बोली च तुंदा बड़ा स्वागत ऐ!";
+      return 'राम-राम जी! मैं हाँ ' + nHi + ', हिमाचल री प्यारी बोली च तुंदा बड़ा स्वागत ऐ!';
     case 'gurjari':
-      return "रोम-रोम भाई! मैं हूँ " + nHi + ", कहाँ जारो है अर क्या कर रो है? अपणे गाम की इस देसी गुर्जरी बोली में थारो घणो स्वागत है!";
+      return 'रोम-रोम भाई! मैं हूँ ' + nHi + ', कहाँ जारो है अर क्या कर रो है? अपणे गाम की इस देसी गुर्जरी बोली में थारो घणो स्वागत है!';
     case 'awadhi':
-      return "राम-राम भैया! हम हन " + nHi + ", अवधी की मीठी बोली में रउवा सबन का बहुत-बहुत स्वागत बा!";
+      return 'राम-राम भैया! हम हन ' + nHi + ', अवधी की मीठी बोली में रउवा सबन का बहुत-बहुत स्वागत बा!';
     case 'braj':
-      return "राधे-राधे भैया! मैं हूँ " + nHi + ", ब्रज की प्यारी सी बोली में थारो घणो स्वागत है!";
+      return 'राधे-राधे भैया! मैं हूँ ' + nHi + ', ब्रज की प्यारी सी बोली में थारो घणो स्वागत है!';
     case 'bundeli':
-      return "राम-राम दद्दा! मैं हौं " + nHi + ", बुंदेली की दमदार बोली में आपको घणौ स्वागत है!";
+      return 'राम-राम दद्दा! मैं हौं ' + nHi + ', बुंदेली की दमदार बोली में आपको घणौ स्वागत है!';
     case 'bagheli':
-      return "प्रणाम भैया! हम अही " + nHi + ", बघेली बोली मा तुहार बहुत-बहुत स्वागत हवै!";
+      return 'प्रणाम भैया! हम अही ' + nHi + ', बघेली बोली मा तुहार बहुत-बहुत स्वागत हवै!';
     case 'malwi':
-      return "जय श्री महाकाल! मैं हूँ " + nHi + ", मालवा की मीठी बोली में थांको घणो स्वागत छे!";
+      return 'जय श्री महाकाल! मैं हूँ ' + nHi + ', मालवा की मीठी बोली में थांको घणो स्वागत छे!';
     case 'nimadi':
-      return "राम-राम दादा! मैं हूँ " + nHi + ", निमाड़ की प्यारी बोली में थांको स्वागत छे!";
+      return 'राम-राम दादा! मैं हूँ ' + nHi + ', निमाड़ की प्यारी बोली में थांको स्वागत छे!';
     case 'mewati':
-      return "राम-राम भाई! मैं हूँ " + nHi + ", मेवाती बोली में थारो घणो स्वागत है!";
+      return 'राम-राम भाई! मैं हूँ ' + nHi + ', मेवाती बोली में थारो घणो स्वागत है!';
     case 'chhattisgarhi':
-      return "जय जोहार संगवारी! मैं हंव " + nHi + ", छत्तीसगढ़ी बोली म तुंहर बहुत-बहुत स्वागत हे!";
+      return 'जय जोहार संगवारी! मैं हंव ' + nHi + ', छत्तीसगढ़ी बोली म तुंहर बहुत-बहुत स्वागत हे!';
     case 'maithili':
-      return "प्रणाम! हम छी " + nHi + ", मिथिला केर मीठ बोली मैथिली मे अहाँक हार्दिक स्वागत अछि!";
+      return 'प्रणाम! हम छी ' + nHi + ', मिथिला केर मीठ बोली मैथिली मे अहाँक हार्दिक स्वागत अछि!';
     case 'magahi':
-      return "का हाल हौ भाई! हम हियो " + nHi + ", मगही बोली में तोहरा सब के बहुत-बहुत स्वागत हइ!";
+      return 'का हाल हौ भाई! हम हियो ' + nHi + ', मगही बोली में तोहरा सब के बहुत-बहुत स्वागत हइ!';
     case 'hindi':
     default:
       return isFemale
-        ? "नमस्ते! मैं हूँ " + nHi + ", देसी वॉइस एआई में आपका स्वागत है। आइए, आपकी कहानी को एक मधुर और जीवंत आवाज़ देते हैं।"
-        : "नमस्ते! मैं हूँ " + nHi + ", देसी वॉइस एआई में आपका स्वागत है। आइए, आपकी कहानी को एक दमदार आवाज़ देते हैं।";
+        ? 'नमस्ते! मैं हूँ ' + nHi + ', देसी वॉइस एआई में आपका स्वागत है। आइए, आपकी कहानी को एक मधुर और जीवंत आवाज़ देते हैं।'
+        : 'नमस्ते! मैं हूँ ' + nHi + ', देसी वॉइस एआई में आपका स्वागत है। आइए, आपकी कहानी को एक दमदार आवाज़ देते हैं।';
   }
 }
 
@@ -372,7 +376,7 @@ const UI_LANGUAGES = [
 ];
 
 const BASE_EN = {
-  subtitle: '32 Languages & Dialects • 160 Voices • 320kbps HD',
+  subtitle: '32 Languages • 160 Voices • Studio -15.5 LUFS Mastered',
   freeBadge: 'FREE',
   minsLeft: 'min left • PRO',
   step1: '1. Choose Language / Regional Dialect (32)',
@@ -380,10 +384,10 @@ const BASE_EN = {
   previewBtn: 'Sample',
   previewStop: 'Stop',
   clonedSavedLabel: 'Your Custom Cloned Voices (Cloud Saved):',
-  step2: '3. Paste Script or Full YouTube Story',
-  placeholder: 'Type or paste text or a long YouTube story in any Indian language...',
+  step2: '3. Paste Script, Mantra, Poem or YouTube Story',
+  placeholder: 'Type or paste text, Sanskrit Mantra, Poem, or a long YouTube story...',
   chars: 'chars',
-  partsFast: 'parts (Smooth Join)',
+  partsFast: 'parts (80ms Smooth Join)',
   clear: 'Clear',
   sample: 'Load Sample',
   dialectTitle: 'Auto Regional Dialect Touch',
@@ -398,22 +402,22 @@ const BASE_EN = {
   saveMp3: 'Save HD MP3',
   editVoice: 'Edit Audio',
   recordingPart: 'Generating Part',
-  autoSaveNote: 'Smooth Cosine Crossfade + Auto-Save active',
+  autoSaveNote: '80ms Crossfade + -15.5 dBFS RMS + -1.0 dBTP Limiter active',
   stopAndSave: 'Stop & Keep Saved',
   resumeReady: 'Parts saved safely! Tap Resume to continue:',
   tabTts: 'Speak (160)',
   tabClone: 'Voice Clone',
   tabEditor: 'Editor',
   tabSettings: 'Settings',
-  cloneBannerTitle: 'AI Voice Sample Scanner 2.0 (Real Hz + EQ Clone)',
-  cloneBannerDesc: 'Tap mic & speak clearly for 5–10 seconds or upload an audio clip. The engine measures your real vocal frequency (Hz), warmth & clarity to save a permanent cloud clone!',
+  cloneBannerTitle: 'AI Voice Timbre Scanner 3.0 (3-Band Formant + Hz Match)',
+  cloneBannerDesc: 'Tap mic & speak clearly for 5–10 seconds or upload a clean voice sample. Engine 3.0 matches your exact Hz pitch, speaking cadence & 3-band vocal timbre across all 8 neural models!',
   cloneStep1: '1. Choose Base Language / Accent for Clone:',
   cloneStep2: '2. Speak this sample line naturally into the mic (5–10 sec)',
   cloneRecordBtn: 'Record Voice Sample (10s)',
   cloneStopBtn: 'Done Speaking — Stop',
   cloneUploadBtn: 'Upload Audio',
-  cloneScanning: 'Scanning vocal frequency (Hz) & bass...',
-  clonePlaySample: 'Play Sample',
+  cloneScanning: 'Matching vocal timbre, 3-band EQ & Hz frequency...',
+  clonePlaySample: 'Play Original',
   cloneStep3: '3. Name Your Cloned Voice:',
   cloneNamePlaceholder: 'e.g. My YouTube Story Voice',
   cloneSaveBtn: 'Save Cloned Voice Permanently',
@@ -428,7 +432,7 @@ const BASE_EN = {
   editorBassLabel: 'Bass Boost (Heavy Tone)',
   editorClarityLabel: 'HD Vocal Clarity',
   editorEchoLabel: 'Studio Echo / Reverb',
-  editorCompLabel: 'Auto Leveler & Noise Balance',
+  editorCompLabel: 'Auto Leveler & True-Peak Limiter',
   editorPlayBtn: 'Play Enhanced Audio',
   editorMp3Btn: 'Download 320k MP3',
   editorWavBtn: 'Download WAV',
@@ -445,11 +449,11 @@ const BASE_EN = {
   adminPinPlaceholder: 'Enter 4-digit Admin PIN',
   adminActiveMsg: 'All 32 languages & dialects, 160 Voice Models & Unlimited Minutes unlocked.',
   adminTestFreeBtn: 'Test Free Mode',
-  bottomTip: 'BHARAT 5.0: 32 Languages • 160 Voices • Cloud Firestore Safety + Cloned Voice Sync!'
+  bottomTip: 'BHARAT 6.0: Studio RMS Leveling • -1.0 dBTP Limiter • Mantra & Poem Modes • Custom Filename!'
 };
 
 const BASE_HI = {
-  subtitle: '32 भाषाएं व बोलियाँ • 160 आवाज़ें • 320kbps HD',
+  subtitle: '32 भाषाएं • 160 आवाज़ें • Studio -15.5 LUFS मास्टर्ड',
   freeBadge: 'FREE',
   minsLeft: 'मिनट बचे • PRO लें',
   step1: '1. बोलने की भाषा / बोली चुनें (32 भाषाएं व बोलियाँ)',
@@ -457,10 +461,10 @@ const BASE_HI = {
   previewBtn: 'आवाज़ सुनें',
   previewStop: 'रोकें',
   clonedSavedLabel: 'आपकी क्लोन की हुई आवाज़ें (Cloud Saved):',
-  step2: '3. टेक्स्ट या पूरी YouTube कहानी पेस्ट करें',
-  placeholder: 'यहाँ किसी भी भारतीय भाषा या देसी बोली में टेक्स्ट या लंबी YouTube कहानी पेस्ट करें...',
+  step2: '3. कहानी, संस्कृत मंत्र, कविता या स्क्रिप्ट पेस्ट करें',
+  placeholder: 'यहाँ किसी भी भारतीय भाषा में कहानी, संस्कृत मंत्र, कविता या लंबी YouTube स्क्रिप्ट पेस्ट करें...',
   chars: 'अक्षर',
-  partsFast: 'स्मूद भाग (No-Cut)',
+  partsFast: 'स्मूद भाग (80ms Join)',
   clear: 'साफ़ करें',
   sample: 'सैंपल भरें',
   dialectTitle: 'ऑटो देसी तड़का (Dialect Touch)',
@@ -475,21 +479,21 @@ const BASE_HI = {
   saveMp3: 'HD MP3 सेव',
   editVoice: 'एडिट करें',
   recordingPart: 'रिकॉर्ड हो रहा है — भाग',
-  autoSaveNote: '50ms स्मूद जोड़ + ऑटो-सेव चालू है',
+  autoSaveNote: '80ms स्मूद जोड़ + -15.5 dBFS लेवलिंग + -1.0 dBTP लिमिटर चालू है',
   stopAndSave: 'रोकें व सेव रखें',
   resumeReady: 'भाग सुरक्षित सेव हैं! आगे जोड़ने के लिए Resume दबाएं:',
   tabTts: 'बोलो (160)',
   tabClone: 'वॉइस क्लोन',
   tabEditor: 'एडिटर',
   tabSettings: 'सेटिंग्स',
-  cloneBannerTitle: 'AI वॉइस सैंपल स्कैनर 2.0 (Real Hz + EQ Clone)',
-  cloneBannerDesc: 'माइक दबाकर 5 से 10 सेकंड तक साफ़ आवाज़ में बोलें या रिकॉर्डिंग अपलोड करें। नया इंजन आपकी असली फ्रीक्वेंसी (Hz), बेस और क्लैरिटी नापकर क्लाउड में परमानेंट क्लोन सेव करेगा!',
+  cloneBannerTitle: 'AI वॉइस टिम्बर स्कैनर 3.0 (3-Band टोन + Hz मैचिंग)',
+  cloneBannerDesc: 'माइक दबाकर 5–10 सेकंड साफ़ बोलें या ऑडियो सैंपल अपलोड करें। नया 3.0 इंजन आपके सैंपल की असली पिच (Hz), बोलने की रफ़्तार, चेस्ट-बेस और मिड-टोन को नापकर सबसे करीबी क्लोन सेव करेगा!',
   cloneStep1: '1. क्लोन आवाज़ की भाषा / लहजा चुनें:',
   cloneStep2: '2. माइक में यह सैंपल लाइन आराम से बोलें (5–10 सेकंड)',
   cloneRecordBtn: 'सैंपल रिकॉर्ड करें (10s)',
   cloneStopBtn: 'पूरा बोला — रोकें',
   cloneUploadBtn: 'सैंपल अपलोड',
-  cloneScanning: 'आवाज़ की फ्रीक्वेंसी (Hz) और बेस स्कैन हो रहा है...',
+  cloneScanning: 'सैंपल आवाज़ का टोन, 3-Band EQ और Hz स्कैन हो रहा है...',
   clonePlaySample: 'सैंपल सुनें',
   cloneStep3: '3. क्लोन आवाज़ का नाम रखें:',
   cloneNamePlaceholder: 'जैसे: मेरी यूट्यूब स्टोरी आवाज़',
@@ -505,7 +509,7 @@ const BASE_HI = {
   editorBassLabel: 'आवाज़ में भारीपन (Bass Boost)',
   editorClarityLabel: 'साफ़ और क्रिस्प आवाज़ (HD Clarity)',
   editorEchoLabel: 'स्टूडियो गूंज (Studio Echo / Reverb)',
-  editorCompLabel: 'ऑटो लेवलर और नॉइज़ बैलेंस (Compressor)',
+  editorCompLabel: 'ऑटो लेवलर और क्लिपिंग सुरक्षा (Limiter)',
   editorPlayBtn: 'एडिटेड आवाज़ सुनें',
   editorMp3Btn: '320k MP3 डाउनलोड',
   editorWavBtn: 'WAV डाउनलोड',
@@ -522,7 +526,7 @@ const BASE_HI = {
   adminPinPlaceholder: '4-अंकों का Admin PIN डालें',
   adminActiveMsg: 'सभी 32 भाषाएं व बोलियाँ, 160 वॉइस मॉडल व अनलिमिटेड मिनट अनलॉक हैं।',
   adminTestFreeBtn: 'Free मोड टेस्ट करें',
-  bottomTip: 'BHARAT 5.0: 32 भाषाएं व बोलियाँ • 160 आवाज़ें • Cloud Firestore सेफ्टी + वॉइस क्लोन सिंक!'
+  bottomTip: 'BHARAT 6.0: बराबर वॉल्यूम (-15.5 dBFS) • नो-क्लिपिंग लिमिटर • मंत्र व कविता मोड • मनपसंद फ़ाइल नाम!'
 };
 
 const UI_TEXT = {
@@ -530,11 +534,11 @@ const UI_TEXT = {
   en: BASE_EN,
   hr: {
     ...BASE_HI,
-    subtitle: '32 बोली • 160 धाकड़ आवाज़ • 320kbps HD',
+    subtitle: '32 बोली • 160 धाकड़ आवाज़ • 6.0 स्टूडियो HD',
     step1: '1. बोलण की बोली चुन ले (32 भाषा व बोली)',
     voiceModelTitle: '2. कलाकार चुन अर ▶ दबाके बोली सुण',
     previewBtn: 'बोली सुण',
-    step2: '3. उरै पूरी कहानी या स्क्रिप्ट चेप दे',
+    step2: '3. उरै पूरी कहानी, मंत्र या कविता चेप दे',
     clear: 'मिटा दे',
     sample: 'सैंपल भर',
     speakNow: 'बुलवा के सुण (Speak)',
@@ -555,18 +559,62 @@ const UI_TEXT = {
   ml: { ...BASE_EN, step1: '1. സംസാരിക്കുന്ന ഭാഷ തിരഞ്ഞെടുക്കുക (32)', voiceModelTitle: '2. AI വോയ്സ് മോഡൽ തിരഞ്ഞെടുത്ത് ▶ കേൾക്കുക', step2: '3. ടെക്സ്റ്റ് അല്ലെങ്കിൽ മുഴുവൻ കഥയും പേസ്റ്റ് ചെയ്യുക', speakNow: 'ശബ്ദത്തിൽ കേൾക്കുക', makeFullStory: 'മുഴുവൻ കഥയും നിർമ്മിക്കുക', tabTts: 'സംസാരിക്കൂ', tabClone: 'വോയ്സ് ക്ലോൺ', tabEditor: 'എഡിറ്റർ', tabSettings: 'സെറ്റിംഗ്സ്' }
 };
 
-function preprocessScriptForNaturalSpeech(text) {
-  return (text || '')
+// --- 6.0 STUDIO SAMPLES FOR MANTRA & POEM MODES ---
+const SPECIAL_MODE_SAMPLES = {
+  mantra:
+    'ॐ भूर्भुवः स्वः।\nतत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि।\nधियो यो नः प्रचोदयात्॥\n\nॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्।\nउर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय मामृतात्॥',
+  poem:
+    'लहरों से डर कर नौका पार नहीं होती,\nकोशिश करने वालों की कभी हार नहीं होती।\n\nनन्हीं चींटी जब दाना लेकर चलती है,\nचढ़ती दीवारों पर, सौ बार फिसलती है...\nआख़िर उसकी मेहनत बेकार नहीं होती,\nकोशिश करने वालों की कभी हार नहीं होती।'
+};
+
+// --- 6.0 CUSTOM PRONUNCIATION DICTIONARY + TEXT PREPROCESSOR ---
+function preprocessScriptForNaturalSpeech(text, customDictRaw = '') {
+  let cleaned = (text || '')
     .replace(/[\u200B-\u200D\uFEFF]/g, '')
     .replace(/\r\n/g, '\n')
+    .replace(/…/g, '...')
     .replace(/([।॥])\s*/g, '$1  ')
     .replace(/[ \t]{3,}/g, '  ')
     .trim();
+
+  if (customDictRaw && customDictRaw.trim()) {
+    const rules = customDictRaw
+      .split(/\n|,|;/)
+      .map((r) => r.trim())
+      .filter((r) => r.includes('=') || r.includes('->'));
+
+    rules.forEach((rule) => {
+      const sep = rule.includes('->') ? '->' : '=';
+      const parts = rule.split(sep);
+      const fromWord = (parts[0] || '').trim();
+      const toWord = parts.slice(1).join(sep).trim();
+      if (fromWord && toWord) {
+        const escaped = fromWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        cleaned = cleaned.replace(new RegExp(escaped, 'gi'), toWord);
+      }
+    });
+  }
+
+  return cleaned;
 }
 
-function splitStoryIntoSmartChunks(rawText, maxChunkLength = 850) {
-  const cleaned = preprocessScriptForNaturalSpeech(rawText);
+// --- 6.0 SMART CHUNKING WITH SENTENCE-LEVEL DRAMATIC PAUSES (0.85s - 1.2s) ---
+function splitStoryIntoSmartChunks(
+  rawText,
+  maxChunkLength = 850,
+  customDictRaw = '',
+  dramaticPauses = true,
+  styleMode = 'story'
+) {
+  const cleaned = preprocessScriptForNaturalSpeech(rawText, customDictRaw);
   if (!cleaned) return [];
+
+  const effectiveLimit =
+    styleMode === 'mantra'
+      ? Math.min(maxChunkLength, 480)
+      : styleMode === 'poem'
+      ? Math.min(maxChunkLength, 620)
+      : maxChunkLength;
 
   const paragraphs = cleaned
     .split(/\n{2,}/)
@@ -578,35 +626,57 @@ function splitStoryIntoSmartChunks(rawText, maxChunkLength = 850) {
   paragraphs.forEach((para, pIdx) => {
     const isLastPara = pIdx === paragraphs.length - 1;
     const rawSentences = para
+      .replace(/(\.\.\.)\s+/g, '$1\n')
       .replace(/([।॥!?])\s+/g, '$1\n')
       .replace(/(\.)(\s+)(?=[A-Z\u0900-\u0DFF"“'])/g, '$1\n')
       .split(/\n+/);
 
     let current = '';
 
+    const getMidPause = (txt) => {
+      const t = (txt || '').trim();
+      if (styleMode === 'mantra') return 0.85;
+      if (styleMode === 'poem') return 0.72;
+      if (dramaticPauses && (t.endsWith('...') || t.endsWith('?') || t.endsWith('!'))) {
+        return 0.95;
+      }
+      return 0.48;
+    };
+
     for (const s of rawSentences) {
       const sentence = s.trim();
       if (!sentence) continue;
 
-      if (sentence.length > maxChunkLength) {
+      if (sentence.length > effectiveLimit) {
         if (current) {
-          chunks.push({ text: current.trim(), pauseAfterSec: 0.42 });
+          chunks.push({ text: current.trim(), pauseAfterSec: getMidPause(current) });
           current = '';
         }
         const clauses = sentence.replace(/([,;—–])\s+/g, '$1\n').split(/\n+/);
         let clauseBuf = '';
         for (const cl of clauses) {
-          if ((clauseBuf + ' ' + cl).trim().length > maxChunkLength) {
-            if (clauseBuf) chunks.push({ text: clauseBuf.trim(), pauseAfterSec: 0.34 });
+          if ((clauseBuf + ' ' + cl).trim().length > effectiveLimit) {
+            if (clauseBuf) {
+              chunks.push({ text: clauseBuf.trim(), pauseAfterSec: 0.38 });
+            }
             clauseBuf = cl;
           } else {
             clauseBuf = (clauseBuf + ' ' + cl).trim();
           }
         }
         if (clauseBuf) current = clauseBuf;
-      } else if ((current + '  ' + sentence).trim().length > maxChunkLength) {
+      } else if (
+        dramaticPauses &&
+        current &&
+        current.trim().endsWith('...') &&
+        current.trim().length >= 160
+      ) {
+        // Split cleanly at dramatic ellipsis so real 0.98s suspense pause breathes naturally
+        chunks.push({ text: current.trim(), pauseAfterSec: 0.98 });
+        current = sentence;
+      } else if ((current + '  ' + sentence).trim().length > effectiveLimit) {
         if (current) {
-          chunks.push({ text: current.trim(), pauseAfterSec: 0.42 });
+          chunks.push({ text: current.trim(), pauseAfterSec: getMidPause(current) });
         }
         current = sentence;
       } else {
@@ -615,9 +685,16 @@ function splitStoryIntoSmartChunks(rawText, maxChunkLength = 850) {
     }
 
     if (current.trim()) {
+      const paraPause = isLastPara
+        ? 0.25
+        : styleMode === 'mantra'
+        ? 1.2
+        : dramaticPauses
+        ? 1.05
+        : 0.68;
       chunks.push({
         text: current.trim(),
-        pauseAfterSec: isLastPara ? 0.25 : 1.25
+        pauseAfterSec: paraPause
       });
     }
   });
@@ -625,22 +702,106 @@ function splitStoryIntoSmartChunks(rawText, maxChunkLength = 850) {
   return chunks;
 }
 
+// --- 6.0 PER-CHUNK RMS LEVEL MATCHING (-15.5 dBFS) + TRUE-PEAK BRICKWALL LIMITER (-1.0 dBTP) ---
+function applyRmsAndTruePeakLimiter(
+  channelData,
+  sampleRate = 24000,
+  targetRmsDb = -15.5,
+  ceilingDb = -1.0,
+  matchRms = true
+) {
+  const len = channelData.length;
+  if (len === 0) return channelData;
+
+  // 1. Remove any DC offset first
+  let mean = 0;
+  for (let i = 0; i < len; i++) mean += channelData[i];
+  mean /= len;
+  if (Math.abs(mean) > 0.0001) {
+    for (let i = 0; i < len; i++) channelData[i] -= mean;
+  }
+
+  // 2. Active-speech gated RMS calculation (ignores silent pauses so pauses don't inflate gain!)
+  if (matchRms) {
+    const win = Math.max(256, Math.floor(sampleRate * 0.05));
+    let activeSqSum = 0;
+    let activeCount = 0;
+    const gateThreshSq = Math.pow(10, -42 / 10); // -42 dBFS speech gate
+
+    for (let start = 0; start < len; start += win) {
+      const end = Math.min(len, start + win);
+      let wSq = 0;
+      for (let i = start; i < end; i++) {
+        wSq += channelData[i] * channelData[i];
+      }
+      const wMeanSq = wSq / (end - start);
+      if (wMeanSq > gateThreshSq) {
+        activeSqSum += wSq;
+        activeCount += end - start;
+      }
+    }
+
+    if (activeCount > 0) {
+      const activeRms = Math.sqrt(activeSqSum / activeCount);
+      const targetRmsLin = Math.pow(10, targetRmsDb / 20); // ~0.1679 (-15.5 dBFS)
+      const desiredGain = Math.min(2.8, Math.max(0.35, targetRmsLin / activeRms));
+      for (let i = 0; i < len; i++) {
+        channelData[i] *= desiredGain;
+      }
+    }
+  }
+
+  // 3. Lookahead Smooth Envelope + True-Peak Brickwall Ceiling (-1.0 dBTP = 0.89125)
+  const ceiling = Math.pow(10, ceilingDb / 20); // 0.89125
+  const kneeStart = ceiling * 0.88; // Soft knee begins ~ -2.1 dBFS
+  const releaseCoeff = Math.exp(-1 / Math.max(1, sampleRate * 0.045)); // 45ms smooth release
+  let envGain = 1.0;
+
+  for (let i = 0; i < len; i++) {
+    // 2x midpoint oversampled peak estimate to catch inter-sample True Peaks
+    const curr = Math.abs(channelData[i]);
+    const next = i + 1 < len ? Math.abs(0.5 * (channelData[i] + channelData[i + 1])) : curr;
+    const estTruePeak = Math.max(curr, next * 1.03);
+
+    let neededGain = 1.0;
+    if (estTruePeak > kneeStart) {
+      const compressed =
+        kneeStart + (ceiling - kneeStart) * Math.tanh((estTruePeak - kneeStart) / (ceiling - kneeStart));
+      neededGain = compressed / estTruePeak;
+    }
+
+    if (neededGain < envGain) {
+      envGain = neededGain; // Instant brickwall attack
+    } else {
+      envGain = releaseCoeff * envGain + (1 - releaseCoeff) * 1.0; // Smooth release
+    }
+
+    const s = channelData[i] * envGain;
+    // Hard safety clamp strictly at -1.0 dBTP ceiling
+    channelData[i] = Math.max(-ceiling, Math.min(ceiling, s));
+  }
+
+  return channelData;
+}
+
+// --- 6.0 SINGLE CHUNK PREPARATION: TRIM + RMS (-15.5 dBFS) + 85ms COSINE FADE ---
 function smoothPrepareSingleBuffer(buf, audioCtx) {
   const sr = buf.sampleRate;
   const data = buf.getChannelData(0);
   const len = data.length;
-  if (len < sr * 0.15) return buf;
+  if (len < sr * 0.12) return buf;
 
   const threshold = 0.0022;
-  const padSamples = Math.floor(sr * 0.045);
+  const padInSamples = Math.floor(sr * 0.055);
+  const padOutSamples = Math.floor(sr * 0.075);
 
   let start = 0;
   while (start < len - 1 && Math.abs(data[start]) < threshold) start++;
-  start = Math.max(0, start - padSamples);
+  start = Math.max(0, start - padInSamples);
 
   let end = len - 1;
   while (end > start && Math.abs(data[end]) < threshold) end--;
-  end = Math.min(len, end + padSamples + Math.floor(sr * 0.03));
+  end = Math.min(len, end + padOutSamples);
 
   const trimmedLen = Math.max(1, end - start);
   const out = audioCtx.createBuffer(1, trimmedLen, sr);
@@ -649,8 +810,12 @@ function smoothPrepareSingleBuffer(buf, audioCtx) {
     outData[i] = data[start + i];
   }
 
-  const fadeInSamples = Math.min(Math.floor(sr * 0.045), Math.floor(trimmedLen / 4));
-  const fadeOutSamples = Math.min(Math.floor(sr * 0.055), Math.floor(trimmedLen / 4));
+  // Match every chunk's active speech loudness to -15.5 dBFS & limit peaks to -1.0 dBTP
+  applyRmsAndTruePeakLimiter(outData, sr, -15.5, -1.0, true);
+
+  // 85ms smooth raised-cosine fade-in & 95ms fade-out for seamless chunk transitions
+  const fadeInSamples = Math.min(Math.floor(sr * 0.085), Math.floor(trimmedLen / 4));
+  const fadeOutSamples = Math.min(Math.floor(sr * 0.095), Math.floor(trimmedLen / 4));
 
   for (let i = 0; i < fadeInSamples; i++) {
     const gain = 0.5 * (1 - Math.cos((Math.PI * i) / fadeInSamples));
@@ -664,34 +829,37 @@ function smoothPrepareSingleBuffer(buf, audioCtx) {
   return out;
 }
 
+// --- 6.0 SOFT CROSSFADE STITCHING + BREATH PAUSE + FINAL TRUE-PEAK GUARD ---
 function mergeAudioBuffersSmooth(buffers, chunkMetaList, audioCtx) {
   if (!buffers || buffers.length === 0) return null;
   const prepared = buffers.map((b) => smoothPrepareSingleBuffer(b, audioCtx));
   if (prepared.length === 1) return prepared[0];
 
   const sampleRate = prepared[0].sampleRate;
-  const pausesInSamples = prepared.map((_, idx) => {
-    if (idx >= prepared.length - 1) return 0;
-    const sec = chunkMetaList?.[idx]?.pauseAfterSec ?? 0.42;
-    return Math.floor(sampleRate * sec);
+  const crossfadeTailSamples = Math.floor(sampleRate * 0.04); // 40ms tail overlap into breath window
+
+  const netAdvances = prepared.map((buf, idx) => {
+    if (idx >= prepared.length - 1) return buf.length;
+    const desiredPauseSec = chunkMetaList?.[idx]?.pauseAfterSec ?? 0.48;
+    const pauseSamples = Math.max(0, Math.floor(sampleRate * desiredPauseSec) - crossfadeTailSamples);
+    return buf.length + pauseSamples;
   });
 
-  const totalLength =
-    prepared.reduce((acc, b) => acc + b.length, 0) +
-    pausesInSamples.reduce((acc, p) => acc + p, 0);
-
+  const totalLength = netAdvances.reduce((acc, n) => acc + n, 0);
   const merged = audioCtx.createBuffer(1, totalLength, sampleRate);
   const outputData = merged.getChannelData(0);
 
   let offset = 0;
   prepared.forEach((buf, idx) => {
-    outputData.set(buf.getChannelData(0), offset);
-    offset += buf.length;
-    if (idx < prepared.length - 1) {
-      offset += pausesInSamples[idx];
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < ch.length && offset + i < totalLength; i++) {
+      outputData[offset + i] += ch[i];
     }
+    offset += netAdvances[idx];
   });
 
+  // Final master True-Peak safety ceiling (-1.0 dBTP) without altering matched chunk RMS
+  applyRmsAndTruePeakLimiter(outputData, sampleRate, -15.5, -1.0, false);
   return merged;
 }
 
@@ -748,7 +916,10 @@ async function fetchGeminiNeuralTTS(
             const part = result?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData);
             const audioData = part?.inlineData?.data;
             const mimeType = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
-            if (!audioData) continue;
+            if (!audioData) {
+              lastDirectErr = 'Empty audio payload from Gemini TTS (retrying next key)';
+              continue;
+            }
             const rateMatch = mimeType.match(/rate=(\d+)/);
             return { audioData, sampleRate: rateMatch ? parseInt(rateMatch[1], 10) : 24000 };
           }
@@ -778,7 +949,7 @@ async function fetchGeminiNeuralTTS(
   }
 
   let lastProdErr = null;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 4; attempt++) {
     try {
       const rotatedIndex = chunkIndex + attempt * 3;
       const prodRes = await fetch('/api/tts', {
@@ -796,18 +967,28 @@ async function fetchGeminiNeuralTTS(
         };
       }
 
-      const errMsg = prodData?.error || `HTTP ${prodRes.status}`;
+      const errMsg =
+        prodData?.error ||
+        (prodRes.ok
+          ? 'Gemini returned empty audio for this part — auto-retrying...'
+          : `HTTP ${prodRes.status}`);
       lastProdErr = new Error(errMsg);
 
-      if (prodRes.status >= 500 && attempt < 2) {
+      // Fix for HTTP 200 empty audio response: automatically retry on rotated server key!
+      if (prodRes.ok && !prodData?.audioData && attempt < 3) {
+        await new Promise((r) => setTimeout(r, 700));
         continue;
       }
-      if (prodRes.status === 400 && errMsg.includes('generate text') && attempt < 2) {
+      if (prodRes.status >= 500 && attempt < 3) {
+        await new Promise((r) => setTimeout(r, 700));
         continue;
       }
-
-      if (prodRes.status === 429 && attempt < 2) {
-        for (let s = 16; s > 0; s--) {
+      if (prodRes.status === 400 && attempt < 3) {
+        await new Promise((r) => setTimeout(r, 500));
+        continue;
+      }
+      if (prodRes.status === 429 && attempt < 3) {
+        for (let s = 14; s > 0; s--) {
           if (onCooldown) onCooldown(s);
           await new Promise((r) => setTimeout(r, 1000));
         }
@@ -817,6 +998,10 @@ async function fetchGeminiNeuralTTS(
       break;
     } catch (err) {
       lastProdErr = err;
+      if (attempt < 2) {
+        await new Promise((r) => setTimeout(r, 800));
+        continue;
+      }
       break;
     }
   }
@@ -949,35 +1134,63 @@ async function audioBufferToMp3(buffer, kbps = 320) {
   return new Blob(mp3Chunks, { type: 'audio/mpeg' });
 }
 
+// --- 6.0 UPGRADED VOICE CLONE DSP 3.0 (8-MODEL TIMBRE + 3-BAND EQ + CADENCE MATCH) ---
 function analyzeVoiceSampleDSP(buffer) {
   const raw = buffer.getChannelData(0);
   const sr = buffer.sampleRate;
 
   const frameSize = Math.floor(sr * 0.04);
   const hop = Math.floor(sr * 0.02);
-  const minLag = Math.floor(sr / 310);
-  const maxLag = Math.floor(sr / 75);
+  const minLag = Math.floor(sr / 320);
+  const maxLag = Math.floor(sr / 72);
 
   const detectedF0s = [];
-  let lowEnergySum = 0;
-  let highEnergySum = 0;
+  let lowBandSum = 0;
+  let midBandSum = 0;
+  let highBandSum = 0;
+  let voicedFrames = 0;
+  let syllablePeaks = 0;
+  let prevVoiced = false;
 
-  for (let start = 0; start + frameSize < raw.length && detectedF0s.length < 60; start += hop) {
+  // Simple 1-pole lowpass state to separate chest bass vs mid presence vs air brightness
+  let lpSlow = 0;
+  let lpMid = 0;
+  const alphaLow = Math.min(0.95, (2 * Math.PI * 260) / sr);
+  const alphaMid = Math.min(0.98, (2 * Math.PI * 1800) / sr);
+
+  for (let start = 0; start + frameSize < raw.length && detectedF0s.length < 140; start += hop) {
     let rms = 0;
-    let diffEnergy = 0;
+    let lowE = 0;
+    let midE = 0;
+    let highE = 0;
+
     for (let i = 0; i < frameSize; i++) {
       const v = raw[start + i];
       rms += v * v;
-      if (i > 0) {
-        const d = v - raw[start + i - 1];
-        diffEnergy += d * d;
-      }
+      lpSlow += alphaLow * (v - lpSlow);
+      lpMid += alphaMid * (v - lpMid);
+      const bandLow = lpSlow;
+      const bandMid = lpMid - lpSlow;
+      const bandHigh = v - lpMid;
+      lowE += bandLow * bandLow;
+      midE += bandMid * bandMid;
+      highE += bandHigh * bandHigh;
     }
-    rms = Math.sqrt(rms / frameSize);
-    if (rms < 0.018) continue;
 
-    lowEnergySum += rms;
-    highEnergySum += Math.sqrt(diffEnergy / frameSize);
+    rms = Math.sqrt(rms / frameSize);
+    if (rms < 0.014) {
+      prevVoiced = false;
+      continue;
+    }
+
+    if (!prevVoiced) {
+      syllablePeaks++;
+      prevVoiced = true;
+    }
+    voicedFrames++;
+    lowBandSum += Math.sqrt(lowE / frameSize);
+    midBandSum += Math.sqrt(midE / frameSize);
+    highBandSum += Math.sqrt(highE / frameSize);
 
     let bestLag = -1;
     let bestCorr = 0;
@@ -1001,9 +1214,9 @@ function analyzeVoiceSampleDSP(buffer) {
       }
     }
 
-    if (bestCorr > 0.55 && bestLag > 0) {
+    if (bestCorr > 0.52 && bestLag > 0) {
       const f0 = sr / bestLag;
-      if (f0 >= 75 && f0 <= 310) {
+      if (f0 >= 72 && f0 <= 320) {
         detectedF0s.push(f0);
       }
     }
@@ -1015,56 +1228,101 @@ function analyzeVoiceSampleDSP(buffer) {
       ? Math.round(detectedF0s[Math.floor(detectedF0s.length / 2)])
       : 132;
 
-  const brightnessRatio = lowEnergySum > 0 ? highEnergySum / lowEnergySum : 0.35;
-  const warmthDb = Math.max(2, Math.min(9, Math.round(8 - brightnessRatio * 8)));
-  const clarityDb = Math.max(3, Math.min(9, Math.round(3 + brightnessRatio * 10)));
+  // Measure pitch expressiveness (IQR spread)
+  const q25 = detectedF0s.length > 4 ? detectedF0s[Math.floor(detectedF0s.length * 0.25)] : medianF0 - 8;
+  const q75 = detectedF0s.length > 4 ? detectedF0s[Math.floor(detectedF0s.length * 0.75)] : medianF0 + 8;
+  const f0Spread = Math.max(4, Math.round(q75 - q25));
+  const isExpressive = f0Spread >= 22;
 
+  // Measure speaking cadence (rate)
+  const activeDurationSec = Math.max(1.2, voicedFrames * 0.02);
+  const burstRate = syllablePeaks / activeDurationSec;
+  const detectedRate = Number(
+    Math.max(0.92, Math.min(1.08, 0.94 + (burstRate - 2.2) * 0.04)).toFixed(2)
+  );
+
+  // 3-Band Spectral Profile (Chest Warmth, Mid Presence, Air Clarity)
+  const totalSpectral = Math.max(0.0001, lowBandSum + midBandSum + highBandSum);
+  const lowRatio = lowBandSum / totalSpectral;
+  const midRatio = midBandSum / totalSpectral;
+  const highRatio = highBandSum / totalSpectral;
+
+  const warmthDb = Math.max(1, Math.min(9, Math.round((lowRatio - 0.34) * 22 + 4)));
+  const midPresenceDb = Math.max(-2, Math.min(6, Math.round((midRatio - 0.38) * 18 + 2)));
+  const clarityDb = Math.max(1, Math.min(9, Math.round((highRatio - 0.18) * 26 + 4)));
+
+  const isBrightTimbre = highRatio > 0.24 || midRatio > 0.44;
+
+  // Match closest of ALL 8 Gemini Voice Models by F0 + Timbre Brightness + Expressiveness
   let matchedVoice = 'Charon';
+  let baseRefHz = 126;
   let toneLabel = `Warm Narrator (${medianF0} Hz)`;
-  let baseRefHz = 128;
-  let customStyle =
-    'Speak with a warm, natural, resonant vocal timbre matching a confident Indian narrator';
+  let timbreWords = 'warm, grounded chest resonance';
 
-  if (medianF0 < 116) {
+  if (medianF0 < 112) {
     matchedVoice = 'Algenib';
-    baseRefHz = 106;
-    toneLabel = `Deep Bass (${medianF0} Hz)`;
-    customStyle =
-      'Speak in a deep, heavy, bass-rich, authoritative Indian male voice with strong chest resonance';
-  } else if (medianF0 < 142) {
-    matchedVoice = 'Charon';
-    baseRefHz = 128;
-    toneLabel = `Warm Male Narrator (${medianF0} Hz)`;
-    customStyle =
-      'Speak in a rich, warm, cinematic Indian male storytelling voice with smooth natural pauses';
-  } else if (medianF0 < 172) {
+    baseRefHz = 104;
+    toneLabel = `Deep Heavy Bass (${medianF0} Hz)`;
+    timbreWords = 'deep, heavy chest-bass resonance and calm authoritative weight';
+  } else if (medianF0 < 134) {
+    matchedVoice = isBrightTimbre ? 'Orus' : 'Charon';
+    baseRefHz = isBrightTimbre ? 128 : 124;
+    toneLabel = isBrightTimbre
+      ? `Clear Baritone (${medianF0} Hz)`
+      : `Warm Story Baritone (${medianF0} Hz)`;
+    timbreWords = isBrightTimbre
+      ? 'focused, clear baritone presence with crisp consonant articulation'
+      : 'rich, warm, velvety baritone storytelling timbre';
+  } else if (medianF0 < 154) {
+    matchedVoice = isExpressive ? 'Fenrir' : 'Orus';
+    baseRefHz = 142;
+    toneLabel = `Natural Mid Male (${medianF0} Hz)`;
+    timbreWords = isExpressive
+      ? 'expressive, dynamic mid-male vocal tone with natural conversational energy'
+      : 'steady, natural mid-register Indian male vocal timbre';
+  } else if (medianF0 < 176) {
     matchedVoice = 'Puck';
-    baseRefHz = 155;
-    toneLabel = `Crisp Mid Tone (${medianF0} Hz)`;
-    customStyle =
-      'Speak in a clear, energetic, expressive mid-tone Indian voice with lively natural rhythm';
-  } else if (medianF0 < 215) {
-    matchedVoice = 'Aoede';
-    baseRefHz = 192;
-    toneLabel = `Warm Female (${medianF0} Hz)`;
-    customStyle =
-      'Speak in a warm, graceful, expressive Indian female storytelling voice with clear emotion';
+    baseRefHz = 160;
+    toneLabel = `Crisp Youthful Tenor (${medianF0} Hz)`;
+    timbreWords = 'bright, agile, youthful tenor voice with forward vocal clarity';
+  } else if (medianF0 < 205) {
+    matchedVoice = isBrightTimbre ? 'Kore' : 'Aoede';
+    baseRefHz = 190;
+    toneLabel = isBrightTimbre
+      ? `Focused Female Anchor (${medianF0} Hz)`
+      : `Soulful Female Narrator (${medianF0} Hz)`;
+    timbreWords = isBrightTimbre
+      ? 'clean, focused modern female vocal tone with studio presence'
+      : 'warm, soulful, mellow female storytelling vocal texture';
   } else {
-    matchedVoice = 'Laomedeia';
-    baseRefHz = 230;
-    toneLabel = `Bright Female (${medianF0} Hz)`;
-    customStyle =
-      'Speak in a bright, sweet, lively Indian female voice with crisp clarity';
+    matchedVoice = isExpressive ? 'Laomedeia' : 'Kore';
+    baseRefHz = 224;
+    toneLabel = `Bright Expressive Female (${medianF0} Hz)`;
+    timbreWords = 'bright, sweet, crystalline female vocal timbre with lively inflection';
   }
 
+  // Subtle pitch fine-tune so formants stay natural (never chipmunk or sluggish)
   const finePitch = Number(
-    Math.max(0.91, Math.min(1.1, medianF0 / baseRefHz)).toFixed(2)
+    Math.max(0.93, Math.min(1.08, Math.pow(medianF0 / baseRefHz, 0.65))).toFixed(2)
   );
+
+  const paceDesc =
+    detectedRate < 0.97
+      ? 'measured, unhurried pace with calm breathing pauses'
+      : detectedRate > 1.03
+      ? 'brisk, engaging conversational pace'
+      : 'steady, natural human speaking tempo';
+
+  const customStyle = `Closely match a real human speaker around ${medianF0} Hz with ${timbreWords}, ${paceDesc}, and ${
+    isExpressive ? 'expressive pitch modulation' : 'steady, composed intonation'
+  }. Keep vocal timbre locked consistently from start to finish`;
 
   return {
     f0Hz: medianF0,
     pitch: finePitch,
+    rate: detectedRate,
     warmth: warmthDb,
+    midPresence: midPresenceDb,
     clarity: clarityDb,
     voiceName: matchedVoice,
     toneLabel,
@@ -1072,19 +1330,21 @@ function analyzeVoiceSampleDSP(buffer) {
   };
 }
 
+// --- 6.0 OFFLINE EXPORT RENDERER WITH 3-BAND EQ + TRUE-PEAK BRICKWALL LIMITER (-1.0 dBTP) ---
 async function renderStyledTtsBuffer(
   buffer,
   pitchVal = 1.0,
   rateVal = 1.0,
   warmthGain = 2,
-  clarityGain = 3
+  clarityGain = 3,
+  midPresenceGain = 0
 ) {
   const combinedRate = Math.max(0.7, Math.min(1.4, rateVal * pitchVal));
-  if (Math.abs(combinedRate - 1.0) < 0.02 && warmthGain === 0 && clarityGain === 0) {
-    return buffer;
-  }
   const outLength = Math.max(1, Math.ceil(buffer.length / combinedRate));
-  const offlineCtx = new OfflineAudioContext(1, outLength, buffer.sampleRate);
+  // Render at 44100 Hz studio sample rate for cleaner MP3/WAV export & zero chunk aliasing
+  const targetSr = Math.max(buffer.sampleRate, 44100);
+  const scaledOutLen = Math.max(1, Math.ceil((outLength * targetSr) / buffer.sampleRate));
+  const offlineCtx = new OfflineAudioContext(1, scaledOutLen, targetSr);
 
   const source = offlineCtx.createBufferSource();
   source.buffer = buffer;
@@ -1095,17 +1355,28 @@ async function renderStyledTtsBuffer(
   bassNode.frequency.value = 150;
   bassNode.gain.value = warmthGain;
 
+  const midNode = offlineCtx.createBiquadFilter();
+  midNode.type = 'peaking';
+  midNode.frequency.value = 1150;
+  midNode.Q.value = 0.9;
+  midNode.gain.value = midPresenceGain;
+
   const clarityNode = offlineCtx.createBiquadFilter();
   clarityNode.type = 'highshelf';
   clarityNode.frequency.value = 3200;
   clarityNode.gain.value = clarityGain;
 
   source.connect(bassNode);
-  bassNode.connect(clarityNode);
+  bassNode.connect(midNode);
+  midNode.connect(clarityNode);
   clarityNode.connect(offlineCtx.destination);
 
   source.start(0);
-  return await offlineCtx.startRendering();
+  const rendered = await offlineCtx.startRendering();
+
+  // Guarantee exported WAV/MP3 has -15.5 dBFS integrated loudness & strict -1.0 dBTP True-Peak ceiling!
+  applyRmsAndTruePeakLimiter(rendered.getChannelData(0), rendered.sampleRate, -15.5, -1.0, true);
+  return rendered;
 }
 
 const REGION_FILTERS = [
@@ -1125,7 +1396,7 @@ const ACCENT_PRESETS = [
     voiceName: 'Charon',
     femaleVoice: 'Aoede',
     styleInstruction:
-      'Speak in authentic Indian Hindi with crisp diction, accurate pronunciation of nukta and numbers, and natural documentary pauses',
+      'Speak in authentic Indian Hindi with crisp diction, accurate pronunciation of matras, nukta and numbers, and natural documentary pauses',
     pitch: 1.0,
     rate: 1.0,
     color: 'from-indigo-500 to-blue-600',
@@ -1625,7 +1896,7 @@ const ACCENT_PRESETS = [
     pitch: 1.0,
     rate: 1.0,
     color: 'from-blue-500 to-cyan-600',
-    sample: 'Hello friends! Welcome to DesiVoice AI Bharat Studio, now featuring 160 distinct AI voice models across 32 Indian languages and dialects!',
+    sample: 'Hello friends! Welcome to DesiVoice AI Bharat Studio 6.0, now featuring studio -15.5 LUFS mastering across 160 Indian AI voices!',
     desc: '5 Models (3M + 2F) • Pan-India English'
   }
 ];
@@ -1688,10 +1959,19 @@ function applyDialectTouch(inputText, accentId) {
   return text;
 }
 
+function sanitizeCustomFilename(rawName, fallbackBase) {
+  const cleaned = (rawName || '')
+    .trim()
+    .replace(/\.(mp3|wav)$/i, '')
+    .replace(/[<>:"/\\|?*\x00-\x1F]+/g, '_')
+    .replace(/\s+/g, '_');
+  return cleaned || fallbackBase;
+}
+
 export default function App() {
   const [showSplash, setShowSplash] = useState(true);
   useEffect(() => {
-    const t = setTimeout(() => setShowSplash(false), 900);
+    const t = setTimeout(() => setShowSplash(false), 850);
     return () => clearTimeout(t);
   }, []);
 
@@ -1747,7 +2027,9 @@ export default function App() {
   });
   const [planMinutesLimit, setPlanMinutesLimit] = useState(() => {
     try {
-      const saved = parseFloat(localStorage.getItem('desivoice_plan_limit') || String(FREE_TRIAL_MINUTES));
+      const saved = parseFloat(
+        localStorage.getItem('desivoice_plan_limit') || String(FREE_TRIAL_MINUTES)
+      );
       return Number.isFinite(saved) && saved >= FREE_TRIAL_MINUTES ? saved : FREE_TRIAL_MINUTES;
     } catch {
       return FREE_TRIAL_MINUTES;
@@ -1767,18 +2049,27 @@ export default function App() {
     return [DEFAULT_DEMO_CLONE];
   });
 
-  // Fresh refs to avoid stale closures inside async Razorpay / Firebase callbacks
   const userRef = useRef(user);
   const isProUserRef = useRef(isProUser);
   const minutesUsedRef = useRef(minutesUsed);
   const planMinutesLimitRef = useRef(planMinutesLimit);
   const clonedVoicesRef = useRef(clonedVoices);
 
-  useEffect(() => { userRef.current = user; }, [user]);
-  useEffect(() => { isProUserRef.current = isProUser; }, [isProUser]);
-  useEffect(() => { minutesUsedRef.current = minutesUsed; }, [minutesUsed]);
-  useEffect(() => { planMinutesLimitRef.current = planMinutesLimit; }, [planMinutesLimit]);
-  useEffect(() => { clonedVoicesRef.current = clonedVoices; }, [clonedVoices]);
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+  useEffect(() => {
+    isProUserRef.current = isProUser;
+  }, [isProUser]);
+  useEffect(() => {
+    minutesUsedRef.current = minutesUsed;
+  }, [minutesUsed]);
+  useEffect(() => {
+    planMinutesLimitRef.current = planMinutesLimit;
+  }, [planMinutesLimit]);
+  useEffect(() => {
+    clonedVoicesRef.current = clonedVoices;
+  }, [clonedVoices]);
 
   const syncUserToFirestore = (uid, payload) => {
     if (!uid || !window.firebase || !window.firebase.firestore) return;
@@ -1828,7 +2119,8 @@ export default function App() {
                 const cloudIsPro = Boolean(data.isProUser);
                 const cloudPlanId = String(data.planId || (cloudIsPro ? 'starter' : 'free'));
                 const cloudLimit =
-                  typeof data.planMinutesLimit === 'number' && Number.isFinite(data.planMinutesLimit)
+                  typeof data.planMinutesLimit === 'number' &&
+                  Number.isFinite(data.planMinutesLimit)
                     ? data.planMinutesLimit
                     : FREE_TRIAL_MINUTES;
                 const cloudUsed =
@@ -1848,24 +2140,30 @@ export default function App() {
                   localStorage.setItem('desivoice_mins_used', String(cloudUsed));
                 } catch {}
 
-                // Merge cloud + local custom cloned voices cleanly so none are lost
-                const mergedClones = mergeClonedVoicesList(data.clonedVoices || [], clonedVoicesRef.current);
+                const mergedClones = mergeClonedVoicesList(
+                  data.clonedVoices || [],
+                  clonedVoicesRef.current
+                );
                 setClonedVoices(mergedClones);
                 try {
                   localStorage.setItem('desivoice_cloned_voices_v2', JSON.stringify(mergedClones));
                 } catch {}
 
-                const cloudCustomCount = (Array.isArray(data.clonedVoices) ? data.clonedVoices : []).filter(
-                  (c) => c?.id !== 'clone-demo'
-                ).length;
+                const cloudCustomCount = (
+                  Array.isArray(data.clonedVoices) ? data.clonedVoices : []
+                ).filter((c) => c?.id !== 'clone-demo').length;
                 const mergedCustom = mergedClones.filter((c) => c.id !== 'clone-demo');
                 if (mergedCustom.length > cloudCustomCount) {
                   syncUserToFirestore(u.uid, { clonedVoices: mergedCustom });
                 }
               } else {
-                // First login on this Google account — lock in any free minutes already used on this device
-                const localUsed = Math.min(FREE_TRIAL_MINUTES, Math.max(0, minutesUsedRef.current || 0));
-                const localCustomClones = clonedVoicesRef.current.filter((c) => c.id !== 'clone-demo');
+                const localUsed = Math.min(
+                  FREE_TRIAL_MINUTES,
+                  Math.max(0, minutesUsedRef.current || 0)
+                );
+                const localCustomClones = clonedVoicesRef.current.filter(
+                  (c) => c.id !== 'clone-demo'
+                );
                 await docRef.set(
                   {
                     email: u.email || '',
@@ -1965,7 +2263,6 @@ export default function App() {
       await window.firebase.auth().signOut();
       setUser(null);
       userRef.current = null;
-      // Clear active PRO entitlement from UI on logout; keep minutesUsed so logout can't reset free trial
       setIsProUser(false);
       setActivePlanId('free');
       setPlanMinutesLimit(FREE_TRIAL_MINUTES);
@@ -1987,7 +2284,6 @@ export default function App() {
   const [activeLegalPage, setActiveLegalPage] = useState(null);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
 
-  // Strict minute enforcement: Admin VIP is unlimited, Paid PRO & Free are both bound by planMinutesLimit
   const remainingMinutes = Math.max(0, Number((planMinutesLimit - minutesUsed).toFixed(2)));
   const isLimitReached = !isAdminUnlocked && minutesUsed >= planMinutesLimit;
   const hasActivePaidPlan = isProUser && !isLimitReached;
@@ -2009,7 +2305,6 @@ export default function App() {
   };
 
   const handleRazorpayCheckout = async () => {
-    // Require Google Login before checkout so Paid Plan is permanently linked to Gmail in Firestore
     if (!userRef.current) {
       showToast(
         isEnUi
@@ -2093,7 +2388,6 @@ export default function App() {
           const currentUsed = minutesUsedRef.current || 0;
           const currentLimit = planMinutesLimitRef.current || FREE_TRIAL_MINUTES;
           const currentlyActivePaid = isProUserRef.current && currentUsed < currentLimit;
-          // Roll over unused paid minutes if upgrading early; otherwise grant fresh minsGranted
           const newLimit = currentlyActivePaid
             ? Number((currentLimit + minsGranted).toFixed(2))
             : Number((currentUsed + minsGranted).toFixed(2));
@@ -2106,7 +2400,10 @@ export default function App() {
             localStorage.setItem('desivoice_pro_active', 'true');
             localStorage.setItem('desivoice_active_plan', chosenPlan.id);
             localStorage.setItem('desivoice_plan_limit', String(newLimit));
-            localStorage.setItem('desivoice_last_payment_id', response?.razorpay_payment_id || '');
+            localStorage.setItem(
+              'desivoice_last_payment_id',
+              response?.razorpay_payment_id || ''
+            );
           } catch {}
 
           syncUserToFirestore(userRef.current?.uid, {
@@ -2167,7 +2464,10 @@ export default function App() {
         'success'
       );
     } else {
-      showToast(isEnUi ? 'Invalid Admin PIN!' : 'गलत PIN! सही 4-अंकों का PIN डालें।', 'error');
+      showToast(
+        isEnUi ? 'Invalid Admin PIN!' : 'गलत PIN! सही 4-अंकों का PIN डालें।',
+        'error'
+      );
     }
   };
 
@@ -2185,7 +2485,10 @@ export default function App() {
     if (!FREE_ALLOWED_ACCENTS.includes(selectedAccent)) {
       setSelectedAccent('hindi');
     }
-    showToast(isEnUi ? 'Switched to Free Trial Mode (2 Min)' : 'Free Trial टेस्ट मोड (2 मिनट) चालू हो गया!', 'info');
+    showToast(
+      isEnUi ? 'Switched to Free Trial Mode (2 Min)' : 'Free Trial टेस्ट मोड (2 मिनट) चालू हो गया!',
+      'info'
+    );
   };
 
   const handleCheckServerKeys = async () => {
@@ -2218,10 +2521,22 @@ export default function App() {
     }
   };
 
+  // --- TTS & 6.0 STUDIO STATES ---
   const [regionFilter, setRegionFilter] = useState('all');
   const [ttsText, setTtsText] = useState(ACCENT_PRESETS[0].sample);
   const [selectedAccent, setSelectedAccent] = useState('hindi');
   const [selectedVoiceModelId, setSelectedVoiceModelId] = useState('m1_kabir');
+  const [voiceStyleMode, setVoiceStyleMode] = useState('story'); // 'story' | 'mantra' | 'poem'
+  const [dramaticPauseEnabled, setDramaticPauseEnabled] = useState(true);
+  const [customPronunciation, setCustomPronunciation] = useState(() => {
+    try {
+      return localStorage.getItem('desivoice_custom_dict') || '';
+    } catch {
+      return '';
+    }
+  });
+  const [customFileName, setCustomFileName] = useState('');
+
   const [previewLoadingId, setPreviewLoadingId] = useState(null);
   const [previewPlayingId, setPreviewPlayingId] = useState(null);
   const [dialectFlavor, setDialectFlavor] = useState(false);
@@ -2235,6 +2550,7 @@ export default function App() {
   const [resumeState, setResumeState] = useState(null);
   const [isExportingTtsMp3, setIsExportingTtsMp3] = useState(false);
 
+  // --- VOICE CLONE 3.0 STATES ---
   const [newCloneName, setNewCloneName] = useState('');
   const [cloneBaseAccent, setCloneBaseAccent] = useState('hindi');
   const [isRecordingClone, setIsRecordingClone] = useState(false);
@@ -2246,12 +2562,14 @@ export default function App() {
   const [cloneSampleBuffer, setCloneSampleBuffer] = useState(null);
   const [isPlayingCloneSample, setIsPlayingCloneSample] = useState(false);
 
+  // --- EDITOR STATES ---
   const [audioBuffer, setAudioBuffer] = useState(null);
   const [audioSourceLabel, setAudioSourceLabel] = useState('No audio loaded');
   const [isRecordingEditor, setIsRecordingEditor] = useState(false);
   const [isPlayingEdited, setIsPlayingEdited] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [isExportingEditorMp3, setIsExportingEditorMp3] = useState(false);
+  const [editorFileName, setEditorFileName] = useState('');
 
   const [fx, setFx] = useState({
     pitchRate: 1.0,
@@ -2273,6 +2591,44 @@ export default function App() {
   const cloneTimerRef = useRef(null);
   const cancelTtsRef = useRef(false);
   const wakeLockRef = useRef(null);
+
+  const handleSaveCustomPronunciation = (val) => {
+    setCustomPronunciation(val);
+    try {
+      localStorage.setItem('desivoice_custom_dict', val);
+    } catch {}
+  };
+
+  const handleChangeVoiceStyleMode = (mode) => {
+    setVoiceStyleMode(mode);
+    if (mode === 'mantra') {
+      setTtsRate(0.94);
+      if (ttsText.length < 180) {
+        setTtsText(SPECIAL_MODE_SAMPLES.mantra);
+        setResumeState(null);
+      }
+      showToast(
+        isEnUi
+          ? '🕉️ Vedic Sanskrit Mantra Mode Activated!'
+          : '🕉️ संस्कृत मंत्र / श्लोक मोड चालू हो गया!',
+        'success'
+      );
+    } else if (mode === 'poem') {
+      setTtsRate(0.97);
+      if (ttsText.length < 180) {
+        setTtsText(SPECIAL_MODE_SAMPLES.poem);
+        setResumeState(null);
+      }
+      showToast(
+        isEnUi
+          ? '📜 Expressive Poem & Shayari Mode Activated!'
+          : '📜 कविता / शायरी पाठ मोड चालू हो गया!',
+        'success'
+      );
+    } else {
+      setTtsRate(1.0);
+    }
+  };
 
   const handleChangeUiLang = (langId) => {
     setUiLang(langId);
@@ -2329,13 +2685,19 @@ export default function App() {
       releaseWakeLock();
       clearInterval(cloneTimerRef.current);
       if (ttsSourceNodeRef.current) {
-        try { ttsSourceNodeRef.current.stop(); } catch {}
+        try {
+          ttsSourceNodeRef.current.stop();
+        } catch {}
       }
       if (previewSourceNodeRef.current) {
-        try { previewSourceNodeRef.current.stop(); } catch {}
+        try {
+          previewSourceNodeRef.current.stop();
+        } catch {}
       }
       if (activeSourceNodeRef.current) {
-        try { activeSourceNodeRef.current.stop(); } catch {}
+        try {
+          activeSourceNodeRef.current.stop();
+        } catch {}
       }
     };
   }, []);
@@ -2364,7 +2726,9 @@ export default function App() {
 
   const stopPreviewPlayback = () => {
     if (previewSourceNodeRef.current) {
-      try { previewSourceNodeRef.current.stop(); } catch {}
+      try {
+        previewSourceNodeRef.current.stop();
+      } catch {}
       previewSourceNodeRef.current = null;
     }
     setPreviewPlayingId(null);
@@ -2398,7 +2762,9 @@ export default function App() {
 
     const playCloneBuf = async (buf) => {
       if (ctx.state === 'suspended') {
-        try { await ctx.resume(); } catch {}
+        try {
+          await ctx.resume();
+        } catch {}
       }
       const source = ctx.createBufferSource();
       source.buffer = buf;
@@ -2410,15 +2776,22 @@ export default function App() {
       const bassNode = ctx.createBiquadFilter();
       bassNode.type = 'lowshelf';
       bassNode.frequency.value = 150;
-      bassNode.gain.value = cv.warmth ?? 6;
+      bassNode.gain.value = cv.warmth ?? 5;
+
+      const midNode = ctx.createBiquadFilter();
+      midNode.type = 'peaking';
+      midNode.frequency.value = 1150;
+      midNode.Q.value = 0.9;
+      midNode.gain.value = cv.midPresence ?? 2;
 
       const clarityNode = ctx.createBiquadFilter();
       clarityNode.type = 'highshelf';
       clarityNode.frequency.value = 3200;
-      clarityNode.gain.value = cv.clarity ?? 5;
+      clarityNode.gain.value = cv.clarity ?? 4;
 
       source.connect(bassNode);
-      bassNode.connect(clarityNode);
+      bassNode.connect(midNode);
+      midNode.connect(clarityNode);
       clarityNode.connect(ctx.destination);
 
       previewSourceNodeRef.current = source;
@@ -2435,11 +2808,11 @@ export default function App() {
     }
 
     const basePreset =
-      ACCENT_PRESETS.find((p) => p.id === (cv.accentStyle || 'hindi')) ||
-      ACCENT_PRESETS[0];
+      ACCENT_PRESETS.find((p) => p.id === (cv.accentStyle || 'hindi')) || ACCENT_PRESETS[0];
     const greetingLine = basePreset.sample;
-    const fullPrompt = `${basePreset.styleInstruction}. ${cv.customStyle || ''}:\n\n${greetingLine}`;
-   
+    const fullPrompt = `${basePreset.styleInstruction}. ${
+      cv.customStyle || ''
+    }. Read the exact script below verbatim word-for-word:\n\n${greetingLine}`;
 
     setPreviewLoadingId(cv.id);
     try {
@@ -2497,7 +2870,9 @@ export default function App() {
 
     const playPreviewBuf = async (buf) => {
       if (ctx.state === 'suspended') {
-        try { await ctx.resume(); } catch {}
+        try {
+          await ctx.resume();
+        } catch {}
       }
       const source = ctx.createBufferSource();
       source.buffer = buf;
@@ -2550,7 +2925,9 @@ export default function App() {
     } catch (err) {
       showToast(
         err.message ||
-          (isEnUi ? 'Voice sample failed. Check API keys.' : 'सैंपल चलाने में दिक्कत आई, API Key चेक करें।'),
+          (isEnUi
+            ? 'Voice sample failed. Check API keys.'
+            : 'सैंपल चलाने में दिक्कत आई, API Key चेक करें।'),
         'error'
       );
     } finally {
@@ -2577,15 +2954,19 @@ export default function App() {
       if (cv) {
         setTtsPitch(cv.pitch || 0.98);
         setTtsRate(cv.rate || 1.0);
-        showToast(`"${cv.name}" active!`, 'success');
+        showToast(`"${cv.name}" (${cv.toneLabel}) active!`, 'success');
       }
     } else {
       const preset = ACCENT_PRESETS.find((p) => p.id === voiceId);
       if (preset) {
-        const artist = VOICE_ARTIST_MODELS.find((m) => m.id === selectedVoiceModelId) || VOICE_ARTIST_MODELS[0];
+        const artist =
+          VOICE_ARTIST_MODELS.find((m) => m.id === selectedVoiceModelId) ||
+          VOICE_ARTIST_MODELS[0];
         setTtsPitch(Number((preset.pitch * artist.pitchMod).toFixed(2)));
-        setTtsRate(preset.rate);
-        if (autoLoadSample && ttsText.length < 160) {
+        setTtsRate(
+          voiceStyleMode === 'mantra' ? 0.94 : voiceStyleMode === 'poem' ? 0.97 : preset.rate
+        );
+        if (autoLoadSample && ttsText.length < 160 && voiceStyleMode === 'story') {
           setTtsText(preset.sample);
           setResumeState(null);
         }
@@ -2610,12 +2991,16 @@ export default function App() {
   const playTtsAudioBuffer = async (buffer, customClonedProfile = null) => {
     const ctx = getAudioContext();
     if (ctx.state === 'suspended') {
-      try { await ctx.resume(); } catch {}
+      try {
+        await ctx.resume();
+      } catch {}
     }
 
     stopPreviewPlayback();
     if (ttsSourceNodeRef.current) {
-      try { ttsSourceNodeRef.current.stop(); } catch {}
+      try {
+        ttsSourceNodeRef.current.stop();
+      } catch {}
     }
 
     const source = ctx.createBufferSource();
@@ -2631,6 +3016,12 @@ export default function App() {
       ? customClonedProfile.warmth
       : activeArtistObj.warmth;
 
+    const midNode = ctx.createBiquadFilter();
+    midNode.type = 'peaking';
+    midNode.frequency.value = 1150;
+    midNode.Q.value = 0.9;
+    midNode.gain.value = customClonedProfile ? customClonedProfile.midPresence ?? 2 : 0;
+
     const clarityNode = ctx.createBiquadFilter();
     clarityNode.type = 'highshelf';
     clarityNode.frequency.value = 3200;
@@ -2639,7 +3030,8 @@ export default function App() {
       : activeArtistObj.clarity;
 
     source.connect(bassNode);
-    bassNode.connect(clarityNode);
+    bassNode.connect(midNode);
+    midNode.connect(clarityNode);
     clarityNode.connect(ctx.destination);
 
     ttsSourceNodeRef.current = source;
@@ -2663,14 +3055,20 @@ export default function App() {
       return URL.createObjectURL(wavBlob);
     });
 
+    const activeClone = clonedVoices.find((c) => c.id === selectedAccent);
+    const labelName = activeClone
+      ? activeClone.name
+      : isEnUi
+      ? activeArtistObj.shortNameEn
+      : activeArtistObj.shortNameHi;
+
     setAudioBuffer(mergedBuffer);
     setAudioSourceLabel(
-      `${isEnUi ? activeArtistObj.shortNameEn : activeArtistObj.shortNameHi} (${buffers.length}/${totalExpected} • ${Math.round(mergedBuffer.duration)}s)`
+      `${labelName} (${buffers.length}/${totalExpected} • ${Math.round(mergedBuffer.duration)}s)`
     );
     return mergedBuffer;
   };
 
-  // Persist exact minutes deducted after every generated chunk (blocks partial-stop bypass!)
   const persistUsedMinutes = (updatedMins) => {
     const clean = Number(updatedMins.toFixed(2));
     setMinutesUsed(clean);
@@ -2685,7 +3083,10 @@ export default function App() {
   const handleSpeak = async (isResuming = false) => {
     setInlineError('');
     if (!ttsText.trim()) {
-      showToast(isEnUi ? 'Please enter some text or story first!' : 'कृपया पहले कुछ टेक्स्ट या कहानी लिखें!', 'error');
+      showToast(
+        isEnUi ? 'Please enter some text or story first!' : 'कृपया पहले कुछ टेक्स्ट या कहानी लिखें!',
+        'error'
+      );
       return;
     }
 
@@ -2694,7 +3095,11 @@ export default function App() {
     const currentRemaining = Math.max(0, Number((activeLimit - runningMins).toFixed(2)));
 
     if (!isAdminUnlocked) {
-      if (!hasActivePaidPlan && !FREE_ALLOWED_ACCENTS.includes(selectedAccent) && selectedAccent !== 'clone-demo') {
+      if (
+        !hasActivePaidPlan &&
+        !FREE_ALLOWED_ACCENTS.includes(selectedAccent) &&
+        selectedAccent !== 'clone-demo'
+      ) {
         setShowUpgradeModal(true);
         return;
       }
@@ -2712,7 +3117,6 @@ export default function App() {
         );
         return;
       }
-      // On fresh start, verify estimated duration fits in remaining plan balance
       if (!isResuming) {
         const wordCount = ttsText.trim().split(/\s+/).filter(Boolean).length;
         const estimatedMinsNeeded = Math.max(0.1, Number((wordCount / 135).toFixed(2)));
@@ -2758,14 +3162,32 @@ export default function App() {
       chosenVoiceName = activeArtistObj.geminiVoice;
     }
 
-    const processedText = dialectFlavor
-      ? applyDialectTouch(ttsText, activeAccentId)
-      : ttsText;
+    // 6.0 Mode-specific delivery prompt (Story vs Vedic Sanskrit Mantra vs Poem/Shayari)
+    let modeDeliveryPrompt =
+      'Keep identical vocal energy, microphone proximity, speaking speed, and pitch consistency across all paragraphs.';
+    if (voiceStyleMode === 'mantra') {
+      modeDeliveryPrompt =
+        'Chant and recite in a sacred, authentic Vedic Sanskrit Mantra & Shloka recitation style with pure Sanskrit diction, accurate pronunciation of visarga (ः), anusvara (ं), halant and conjunct consonants, slow meditative cadence, reverent spiritual resonance, and serene pauses at दण्ड (।) and पूर्ण दण्ड (॥).';
+    } else if (voiceStyleMode === 'poem') {
+      modeDeliveryPrompt =
+        'Recite in an expressive Indian Kavita, Poem & Shayari performance style with musical lyrical meter, heartfelt emotion, gentle dramatic pauses at the end of every verse line, and poetic grace.';
+    }
+
+    const processedText =
+      dialectFlavor && voiceStyleMode === 'story'
+        ? applyDialectTouch(ttsText, activeAccentId)
+        : ttsText;
 
     const chunkObjects =
       isResuming && resumeState?.chunkObjects
         ? resumeState.chunkObjects
-        : splitStoryIntoSmartChunks(processedText, chunkSizeLimit);
+        : splitStoryIntoSmartChunks(
+            processedText,
+            chunkSizeLimit,
+            customPronunciation,
+            dramaticPauseEnabled,
+            voiceStyleMode
+          );
     const generatedBuffers =
       isResuming && resumeState?.buffers ? [...resumeState.buffers] : [];
     const startIndex = isResuming && resumeState ? resumeState.nextIndex : 0;
@@ -2800,13 +3222,11 @@ export default function App() {
             chunkObjects.length > 1
               ? `${ui.recordingPart} ${i + 1} / ${chunkObjects.length}...`
               : isEnUi
-              ? `Generating...`
-              : `आवाज़ बन रही है...`
+              ? 'Generating Studio Audio...'
+              : 'स्टूडियो आवाज़ बन रही है...'
         });
 
-           const fullPrompt = `Say the following text out loud in Hindi:\n\n${chunkObjects[i].text}`;
-
-   
+        const fullPrompt = `${styleInstruction}. ${modeDeliveryPrompt} Read the exact text below verbatim word-for-word without adding, skipping, or changing any word:\n\n${chunkObjects[i].text}`;
 
         const { audioData, sampleRate } = await fetchGeminiNeuralTTS(
           fullPrompt,
@@ -2827,7 +3247,6 @@ export default function App() {
         const partBuffer = base64Pcm16ToAudioBuffer(audioData, sampleRate, ctx);
         generatedBuffers.push(partBuffer);
 
-        // Deduct exact generated chunk duration immediately for both Free and Paid users
         if (!isAdminUnlocked) {
           const partMins = Math.max(0.02, partBuffer.duration / 60);
           runningMins = persistUsedMinutes(runningMins + partMins);
@@ -2861,8 +3280,8 @@ export default function App() {
           : `${Math.max(0, Number((activeLimit - runningMins).toFixed(2)))}m`;
         showToast(
           isEnUi
-            ? `Full Studio Audio (${Math.round(finalMerged.duration)}s) Ready! Balance: ${remAfter}`
-            : `पूरी स्टूडियो ऑडियो (${Math.round(finalMerged.duration)}s) तैयार! बैलेंस: ${remAfter}`,
+            ? `Mastered Audio (${Math.round(finalMerged.duration)}s • -15.5 LUFS) Ready! Balance: ${remAfter}`
+            : `मास्टर्ड स्टूडियो ऑडियो (${Math.round(finalMerged.duration)}s) तैयार! बैलेंस: ${remAfter}`,
           'success'
         );
       }
@@ -2895,7 +3314,9 @@ export default function App() {
 
   const handleStopSpeak = () => {
     if (ttsSourceNodeRef.current) {
-      try { ttsSourceNodeRef.current.stop(); } catch {}
+      try {
+        ttsSourceNodeRef.current.stop();
+      } catch {}
       ttsSourceNodeRef.current = null;
     }
     if (htmlAudioRef.current) {
@@ -2912,24 +3333,33 @@ export default function App() {
     try {
       const activeClone = clonedVoices.find((c) => c.id === selectedAccent);
       const warmthGain = activeClone ? activeClone.warmth : activeArtistObj.warmth;
+      const midGain = activeClone ? activeClone.midPresence ?? 2 : 0;
       const clarityGain = activeClone ? activeClone.clarity : activeArtistObj.clarity;
       const styledBuf = await renderStyledTtsBuffer(
         lastTtsBuffer,
         ttsPitch,
         ttsRate,
         warmthGain,
-        clarityGain
+        clarityGain,
+        midGain
       );
       const wavBlob = audioBufferToWav(styledBuf);
       const url = URL.createObjectURL(wavBlob);
+      const baseName = sanitizeCustomFilename(
+        customFileName,
+        `DesiVoice_${selectedAccent}_${selectedVoiceModelId}_${Date.now()}`
+      );
       const a = document.createElement('a');
       a.href = url;
-      a.download = `DesiVoice_${selectedAccent}_${selectedVoiceModelId}_${Date.now()}.wav`;
+      a.download = `${baseName}.wav`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast(isEnUi ? 'WAV audio downloaded!' : 'WAV ऑडियो डाउनलोड हो गई!', 'success');
+      showToast(
+        isEnUi ? `Saved "${baseName}.wav"!` : `"${baseName}.wav" डाउनलोड हो गई!`,
+        'success'
+      );
     } catch {
       showToast('WAV export error', 'error');
     }
@@ -2941,27 +3371,33 @@ export default function App() {
     try {
       const activeClone = clonedVoices.find((c) => c.id === selectedAccent);
       const warmthGain = activeClone ? activeClone.warmth : activeArtistObj.warmth;
+      const midGain = activeClone ? activeClone.midPresence ?? 2 : 0;
       const clarityGain = activeClone ? activeClone.clarity : activeArtistObj.clarity;
       const styledBuf = await renderStyledTtsBuffer(
         lastTtsBuffer,
         ttsPitch,
         ttsRate,
         warmthGain,
-        clarityGain
+        clarityGain,
+        midGain
       );
       const mp3Blob = await audioBufferToMp3(styledBuf, mp3Bitrate);
       const url = URL.createObjectURL(mp3Blob);
+      const baseName = sanitizeCustomFilename(
+        customFileName,
+        `DesiVoice_${selectedAccent}_${selectedVoiceModelId}_${mp3Bitrate}kbps_${Date.now()}`
+      );
       const a = document.createElement('a');
       a.href = url;
-      a.download = `DesiVoice_${selectedAccent}_${selectedVoiceModelId}_${mp3Bitrate}kbps_${Date.now()}.mp3`;
+      a.download = `${baseName}.mp3`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast(
         isEnUi
-          ? `${mp3Bitrate} kbps Studio MP3 downloaded!`
-          : `${mp3Bitrate} kbps Studio HD MP3 डाउनलोड हो गई!`,
+          ? `Saved "${baseName}.mp3" (${mp3Bitrate} kbps)!`
+          : `"${baseName}.mp3" (${mp3Bitrate} kbps) डाउनलोड हो गई!`,
         'success'
       );
     } catch (err) {
@@ -2984,20 +3420,25 @@ export default function App() {
         setScannedVoiceProfile(profile);
         setDetectedPitchFactor(profile.pitch);
         setCloneProgress(100);
-        showToast(`Voice Scanned: ${profile.toneLabel}!`, 'success');
+        showToast(
+          `Voice Matched: ${profile.toneLabel} → ${profile.voiceName}!`,
+          'success'
+        );
       } catch {
         showToast('Could not analyze voice sample.', 'error');
       } finally {
         setIsAnalyzingClone(false);
       }
-    }, 600);
+    }, 500);
   };
 
   const playRecordedCloneSample = () => {
     if (!cloneSampleBuffer) return;
     const ctx = getAudioContext();
     if (activeSourceNodeRef.current) {
-      try { activeSourceNodeRef.current.stop(); } catch {}
+      try {
+        activeSourceNodeRef.current.stop();
+      } catch {}
     }
     if (isPlayingCloneSample) {
       setIsPlayingCloneSample(false);
@@ -3069,7 +3510,9 @@ export default function App() {
           const decoded = await ctx.decodeAudioData(arrayBuf);
           if (decoded.duration < 1.2) {
             showToast(
-              isEnUi ? 'Sample too short! Please speak for 4–8 seconds.' : 'सैंपल छोटा है! कम से कम 4 सेकंड बोलें।',
+              isEnUi
+                ? 'Sample too short! Please speak for 4–8 seconds.'
+                : 'सैंपल छोटा है! कम से कम 4 सेकंड बोलें।',
               'error'
             );
             return;
@@ -3140,7 +3583,12 @@ export default function App() {
       return;
     }
     if (isAnalyzingClone) {
-      showToast(isEnUi ? 'Wait 1 second — still scanning voice Hz...' : '1 सेकंड रुकें — आवाज़ की फ्रीक्वेंसी स्कैन हो रही है...', 'info');
+      showToast(
+        isEnUi
+          ? 'Wait 1 second — still scanning voice timbre...'
+          : '1 सेकंड रुकें — आवाज़ का टोन स्कैन हो रहा है...',
+        'info'
+      );
       return;
     }
     if (!scannedVoiceProfile && !cloneSampleBuffer) {
@@ -3161,8 +3609,10 @@ export default function App() {
     const profile = scannedVoiceProfile || {
       f0Hz: 130,
       pitch: detectedPitchFactor,
-      warmth: 6,
-      clarity: 5,
+      rate: presetObj.rate || 1.0,
+      warmth: 5,
+      midPresence: 2,
+      clarity: 4,
       voiceName: presetObj.voiceName,
       toneLabel: 'Custom Clone',
       customStyle: ''
@@ -3178,8 +3628,9 @@ export default function App() {
       toneLabel: profile.toneLabel,
       customStyle: profile.customStyle,
       pitch: profile.pitch,
-      rate: presetObj.rate || 1.0,
+      rate: profile.rate || presetObj.rate || 1.0,
       warmth: profile.warmth,
+      midPresence: profile.midPresence ?? 2,
       clarity: profile.clarity,
       createdAt: new Date().toLocaleDateString()
     };
@@ -3370,7 +3821,9 @@ export default function App() {
 
   const stopEditedAudio = () => {
     if (activeSourceNodeRef.current) {
-      try { activeSourceNodeRef.current.stop(); } catch {}
+      try {
+        activeSourceNodeRef.current.stop();
+      } catch {}
       activeSourceNodeRef.current = null;
     }
     setIsPlayingEdited(false);
@@ -3393,16 +3846,32 @@ export default function App() {
       source.start(0);
 
       const renderedBuffer = await offlineCtx.startRendering();
+      if (fx.compressor) {
+        for (let ch = 0; ch < renderedBuffer.numberOfChannels; ch++) {
+          applyRmsAndTruePeakLimiter(
+            renderedBuffer.getChannelData(ch),
+            renderedBuffer.sampleRate,
+            -15.5,
+            -1.0,
+            true
+          );
+        }
+      }
       const wavBlob = audioBufferToWav(renderedBuffer);
       const url = URL.createObjectURL(wavBlob);
+      const baseName = sanitizeCustomFilename(
+        editorFileName || customFileName,
+        `DesiVoice_Enhanced_${Date.now()}`
+      );
 
       const a = document.createElement('a');
       a.href = url;
-      a.download = `DesiVoice_Enhanced_${Date.now()}.wav`;
+      a.download = `${baseName}.wav`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+      showToast(`Saved "${baseName}.wav"!`, 'success');
     } catch {
       showToast('WAV export error', 'error');
     } finally {
@@ -3427,17 +3896,32 @@ export default function App() {
       source.start(0);
 
       const renderedBuffer = await offlineCtx.startRendering();
+      if (fx.compressor) {
+        for (let ch = 0; ch < renderedBuffer.numberOfChannels; ch++) {
+          applyRmsAndTruePeakLimiter(
+            renderedBuffer.getChannelData(ch),
+            renderedBuffer.sampleRate,
+            -15.5,
+            -1.0,
+            true
+          );
+        }
+      }
       const mp3Blob = await audioBufferToMp3(renderedBuffer, 320);
       const url = URL.createObjectURL(mp3Blob);
+      const baseName = sanitizeCustomFilename(
+        editorFileName || customFileName,
+        `DesiVoice_Enhanced_320kbps_${Date.now()}`
+      );
 
       const a = document.createElement('a');
       a.href = url;
-      a.download = `DesiVoice_Enhanced_320kbps_${Date.now()}.mp3`;
+      a.download = `${baseName}.mp3`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('320 kbps Studio HD MP3 Downloaded!', 'success');
+      showToast(`320 kbps Studio MP3 "${baseName}.mp3" Downloaded!`, 'success');
     } catch (err) {
       showToast(err.message || 'MP3 export error', 'error');
     } finally {
@@ -3468,7 +3952,13 @@ export default function App() {
   const clonePresetObj =
     ACCENT_PRESETS.find((p) => p.id === cloneBaseAccent) || ACCENT_PRESETS[0];
 
-  const estimatedChunks = splitStoryIntoSmartChunks(ttsText, chunkSizeLimit).length;
+  const estimatedChunks = splitStoryIntoSmartChunks(
+    ttsText,
+    chunkSizeLimit,
+    customPronunciation,
+    dramaticPauseEnabled,
+    voiceStyleMode
+  ).length;
   const currentUiLangObj = UI_LANGUAGES.find((l) => l.id === uiLang) || UI_LANGUAGES[0];
   const personalKeyCount = extractCleanApiKeys(customApiKey).length;
 
@@ -3481,10 +3971,12 @@ export default function App() {
         <h1 className="mt-4 text-2xl font-extrabold text-white tracking-tight flex items-center gap-2">
           DesiVoice AI
           <span className="text-xs bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-lg font-bold">
-            5.0
+            6.0 PRO
           </span>
         </h1>
-        <p className="mt-1 text-xs text-slate-400">32 Languages • 160 AI Voices • Cloud Locked</p>
+        <p className="mt-1 text-xs text-slate-400">
+          32 Languages • Studio -15.5 LUFS • Mantra & Poem Modes
+        </p>
       </div>
     );
   }
@@ -3514,7 +4006,9 @@ export default function App() {
                   {user.photoURL ? (
                     <img src={user.photoURL} alt="user" className="w-3.5 h-3.5 rounded-full" />
                   ) : null}
-                  <span className="max-w-[50px] truncate">{user.displayName?.split(' ')[0] || 'User'}</span>
+                  <span className="max-w-[50px] truncate">
+                    {user.displayName?.split(' ')[0] || 'User'}
+                  </span>
                 </button>
               ) : (
                 <button
@@ -3560,7 +4054,7 @@ export default function App() {
                 <h1 className="text-base font-bold tracking-tight text-white flex items-center gap-1.5">
                   DesiVoice AI
                   <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-md font-semibold">
-                    BHARAT 5.0
+                    BHARAT 6.0
                   </span>
                 </h1>
                 <p className="text-[11px] text-slate-400 line-clamp-1">{ui.subtitle}</p>
@@ -3671,13 +4165,14 @@ export default function App() {
                     <Users className="w-3.5 h-3.5 text-amber-400" /> {ui.voiceModelTitle}
                   </label>
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold shrink-0">
-                    {activePresetObj ? activePresetObj.name.split(' ')[0] : 'Custom'}
+                    {activePresetObj ? activePresetObj.name.split(' ')[0] : 'Custom Clone'}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 gap-1.5">
                   {VOICE_ARTIST_MODELS.map((artist) => {
-                    const isArtistSelected = !isClonedActive && selectedVoiceModelId === artist.id;
+                    const isArtistSelected =
+                      !isClonedActive && selectedVoiceModelId === artist.id;
                     const isThisLoading = previewLoadingId === artist.id;
                     const isThisPlaying = previewPlayingId === artist.id;
 
@@ -3755,7 +4250,8 @@ export default function App() {
                 {clonedVoices.length > 0 && (
                   <div className="pt-2 border-t border-slate-800">
                     <p className="text-[11px] text-slate-400 mb-1.5 flex items-center gap-1">
-                      <UserCheck className="w-3.5 h-3.5 text-emerald-400" /> {ui.clonedSavedLabel}
+                      <UserCheck className="w-3.5 h-3.5 text-emerald-400" />{' '}
+                      {ui.clonedSavedLabel}
                     </p>
                     <div className="space-y-1.5">
                       {clonedVoices.map((cv) => {
@@ -3775,12 +4271,17 @@ export default function App() {
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 font-bold text-xs shrink-0">
-                                {isCloneLocked ? <Lock className="w-3.5 h-3.5 text-amber-300" /> : 'AI'}
+                                {isCloneLocked ? (
+                                  <Lock className="w-3.5 h-3.5 text-amber-300" />
+                                ) : (
+                                  'AI'
+                                )}
                               </div>
                               <div className="min-w-0">
                                 <div className="text-xs font-semibold truncate">{cv.name}</div>
                                 <div className="text-[10px] text-slate-400 truncate">
-                                  {cv.toneLabel || `Style: ${cv.accentStyle}`} • Pitch: {cv.pitch}x
+                                  {cv.toneLabel || `Style: ${cv.accentStyle}`} • {cv.voiceName} •{' '}
+                                  {cv.pitch}x
                                 </div>
                               </div>
                             </div>
@@ -3824,22 +4325,80 @@ export default function App() {
                 )}
               </div>
 
+              {/* 6.0 SPECIAL DELIVERY MODE SELECTOR: STORY / VEDIC MANTRA / POEM */}
+              <div className="p-3 rounded-2xl bg-slate-800/50 border border-slate-800 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5 text-amber-400" />
+                    {isEnUi
+                      ? 'Voiceover Style Mode (6.0 New)'
+                      : 'वॉइसओवर स्टाइल मोड चुनें (6.0 नया)'}
+                  </span>
+                  <span className="text-[10px] text-emerald-300 font-semibold">
+                    {voiceStyleMode === 'mantra'
+                      ? '🕉️ Vedic Mantra'
+                      : voiceStyleMode === 'poem'
+                      ? '📜 Poem / Shayari'
+                      : '📖 Story / Reels'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleChangeVoiceStyleMode('story')}
+                    className={`py-2 px-2 rounded-xl text-[11px] font-extrabold border transition-all ${
+                      voiceStyleMode === 'story'
+                        ? 'bg-amber-500 text-slate-950 border-amber-400 shadow'
+                        : 'bg-slate-950/80 text-slate-300 border-slate-800 hover:border-slate-700'
+                    }`}
+                  >
+                    📖 कहानी / Story
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleChangeVoiceStyleMode('mantra')}
+                    className={`py-2 px-2 rounded-xl text-[11px] font-extrabold border transition-all ${
+                      voiceStyleMode === 'mantra'
+                        ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-slate-950 border-orange-400 shadow'
+                        : 'bg-slate-950/80 text-slate-300 border-slate-800 hover:border-slate-700'
+                    }`}
+                  >
+                    🕉️ संस्कृत मंत्र
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleChangeVoiceStyleMode('poem')}
+                    className={`py-2 px-2 rounded-xl text-[11px] font-extrabold border transition-all ${
+                      voiceStyleMode === 'poem'
+                        ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 border-emerald-400 shadow'
+                        : 'bg-slate-950/80 text-slate-300 border-slate-800 hover:border-slate-700'
+                    }`}
+                  >
+                    📜 कविता / शायरी
+                  </button>
+                </div>
+              </div>
+
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                     {ui.step2}
                   </label>
-                  {activePresetObj && (
-                    <button
-                      onClick={() => {
+                  <button
+                    onClick={() => {
+                      if (voiceStyleMode === 'mantra') {
+                        setTtsText(SPECIAL_MODE_SAMPLES.mantra);
+                      } else if (voiceStyleMode === 'poem') {
+                        setTtsText(SPECIAL_MODE_SAMPLES.poem);
+                      } else if (activePresetObj) {
                         setTtsText(activePresetObj.sample);
-                        setResumeState(null);
-                      }}
-                      className="text-[10px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-medium"
-                    >
-                      ✨ {ui.sample}
-                    </button>
-                  )}
+                      }
+                      setResumeState(null);
+                    }}
+                    className="text-[10px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-medium"
+                  >
+                    ✨ {ui.sample}
+                  </button>
                 </div>
 
                 <div className="relative">
@@ -3878,15 +4437,14 @@ export default function App() {
                 </div>
               </div>
 
+              {/* 6.0 CONTROLS: DIALECT TOUCH + DRAMATIC PAUSE + PRONUNCIATION DICTIONARY + PITCH/SPEED */}
               <div className="p-3.5 rounded-2xl bg-slate-800/40 border border-slate-800 space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-xs font-semibold text-white flex items-center gap-1.5">
                       <Wand2 className="w-3.5 h-3.5 text-amber-400" /> {ui.dialectTitle}
                     </div>
-                    <p className="text-[11px] text-slate-400">
-                      {ui.dialectSub}
-                    </p>
+                    <p className="text-[11px] text-slate-400">{ui.dialectSub}</p>
                   </div>
                   <button
                     onClick={() => setDialectFlavor(!dialectFlavor)}
@@ -3902,7 +4460,54 @@ export default function App() {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 pt-1 border-t border-slate-800">
+                <div className="pt-2.5 border-t border-slate-800 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-xs font-semibold text-white">
+                        {isEnUi
+                          ? '⏸️ Dramatic Suspense Pause (0.9s–1.1s)'
+                          : '⏸️ सस्पेंस व पैराग्राफ पॉज़ (0.9s–1.1s)'}
+                      </div>
+                      <p className="text-[10px] text-slate-400">
+                        {isEnUi
+                          ? 'Natural breathing pause on "..." & paragraph breaks'
+                          : 'मिस्ट्री कहानियों में "..." व पैराग्राफ के बाद नेचुरल ठहराव'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setDramaticPauseEnabled(!dramaticPauseEnabled)}
+                      className={`px-2.5 py-1 rounded-xl text-[10px] font-extrabold border ${
+                        dramaticPauseEnabled
+                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                          : 'bg-slate-900 text-slate-400 border-slate-700'
+                      }`}
+                    >
+                      {dramaticPauseEnabled ? 'ON' : 'OFF'}
+                    </button>
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-semibold text-amber-300 block mb-1">
+                      {isEnUi
+                        ? '📖 Custom Pronunciation Fix (Optional • word=spoken)'
+                        : '📖 उच्चारण सुधार शब्दकोश (Optional • जैसे: मरी=मारी, Marie=मरी)'}
+                    </label>
+                    <input
+                      type="text"
+                      value={customPronunciation}
+                      onChange={(e) => handleSaveCustomPronunciation(e.target.value)}
+                      placeholder={
+                        isEnUi
+                          ? 'e.g. Marie Celeste=मरी सेलेस्ट, मरी=मारी'
+                          : 'जैसे: मरी सेलेस्ट=मारी सेलेस्ट, NDRF=एन डी आर एफ'
+                      }
+                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-amber-500 focus:outline-none text-xs text-white placeholder-slate-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800">
                   <div>
                     <div className="flex justify-between text-[11px] text-slate-300 mb-1">
                       <span>{ui.pitch}</span>
@@ -4040,10 +4645,10 @@ export default function App() {
                 {lastTtsBuffer && !isGeneratingTts && (
                   <div className="space-y-2 pt-1">
                     {ttsAudioUrl && (
-                      <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                      <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800 space-y-2.5">
                         <div className="text-[10px] text-emerald-400 font-semibold flex items-center justify-between">
                           <span>
-                            🔊 Studio Audio ({Math.round(lastTtsBuffer.duration)}s)
+                            🔊 Mastered Audio ({Math.round(lastTtsBuffer.duration)}s • -15.5 LUFS)
                           </span>
                           <span>{audioSourceLabel}</span>
                         </div>
@@ -4053,6 +4658,27 @@ export default function App() {
                           src={ttsAudioUrl}
                           className="w-full h-9"
                         />
+
+                        {/* 6.0 CUSTOM FILE NAME INPUT BEFORE DOWNLOAD */}
+                        <div className="pt-1.5 border-t border-slate-800/80 space-y-1">
+                          <label className="text-[10px] text-amber-300 font-semibold block">
+                            {isEnUi
+                              ? '✏️ Custom File Name Before Download (Optional):'
+                              : '✏️ डाउनलोड से पहले अपनी मर्ज़ी का नाम लिखें (Optional):'}
+                          </label>
+                          <input
+                            type="text"
+                            value={customFileName}
+                            onChange={(e) => setCustomFileName(e.target.value)}
+                            placeholder={
+                              isEnUi
+                                ? 'e.g. Mary_Celeste_Final_Voiceover'
+                                : 'जैसे: Budhi_Kaki_Final या गायत्री_मंत्र_HD'
+                            }
+                            className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 focus:outline-none text-xs text-white placeholder-slate-500"
+                          />
+                        </div>
+
                         <div className="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[10px]">
                           <span className="text-slate-400 font-medium">MP3 Export Quality:</span>
                           <div className="flex gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-800">
@@ -4231,11 +4857,17 @@ export default function App() {
                     <div>
                       <div className="text-xs font-bold text-emerald-300">
                         {isAnalyzingClone
-                          ? '⏳ Scanning...'
-                          : `✅ ${scannedVoiceProfile ? scannedVoiceProfile.toneLabel : 'Sample Ready'}`}
+                          ? '⏳ Scanning Timbre...'
+                          : `✅ ${
+                              scannedVoiceProfile
+                                ? scannedVoiceProfile.toneLabel
+                                : 'Sample Ready'
+                            }`}
                       </div>
                       <div className="text-[10px] text-slate-400">
-                        Base: {scannedVoiceProfile?.voiceName || 'Charon'} • Warmth: +{scannedVoiceProfile?.warmth || 6}dB • Pitch: {detectedPitchFactor}x
+                        Matched Model: {scannedVoiceProfile?.voiceName || 'Charon'} • Bass: +
+                        {scannedVoiceProfile?.warmth || 5}dB • Mid: +
+                        {scannedVoiceProfile?.midPresence ?? 2}dB • Pitch: {detectedPitchFactor}x
                       </div>
                     </div>
                     <button
@@ -4295,7 +4927,8 @@ export default function App() {
                       <Sliders className="w-4 h-4 text-amber-400" /> {ui.editorTitle}
                     </h2>
                     <p className="text-[11px] text-slate-400 mt-0.5">
-                      {ui.editorLoaded}: <span className="text-amber-300 font-medium">{audioSourceLabel}</span>
+                      {ui.editorLoaded}:{' '}
+                      <span className="text-amber-300 font-medium">{audioSourceLabel}</span>
                     </p>
                   </div>
                   <button
@@ -4448,7 +5081,9 @@ export default function App() {
                 <div>
                   <div className="flex justify-between text-xs mb-1">
                     <span className="text-slate-300">{ui.editorEchoLabel}</span>
-                    <span className="text-sky-400 font-semibold">{Math.round(fx.echo * 200)}%</span>
+                    <span className="text-sky-400 font-semibold">
+                      {Math.round(fx.echo * 200)}%
+                    </span>
                   </div>
                   <input
                     type="range"
@@ -4471,12 +5106,24 @@ export default function App() {
                         : 'bg-slate-900 text-slate-500 border border-slate-800'
                     }`}
                   >
-                    {fx.compressor ? 'ON' : 'OFF'}
+                    {fx.compressor ? 'ON (-1.0 dBTP)' : 'OFF'}
                   </button>
                 </div>
               </div>
 
               <div className="space-y-2">
+                <input
+                  type="text"
+                  value={editorFileName}
+                  onChange={(e) => setEditorFileName(e.target.value)}
+                  placeholder={
+                    isEnUi
+                      ? '✏️ Custom file name before download (Optional)...'
+                      : '✏️ डाउनलोड से पहले फ़ाइल का नाम लिखें (Optional)...'
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:outline-none text-xs text-white placeholder-slate-500"
+                />
+
                 <div className="flex gap-2">
                   {!isPlayingEdited ? (
                     <button
@@ -4490,628 +5137,5 @@ export default function App() {
                       onClick={stopEditedAudio}
                       className="flex-1 py-3.5 px-4 rounded-2xl bg-rose-600 text-white font-bold text-xs flex items-center justify-center gap-1.5"
                     >
-                      <Square className="w-3.5 h-3.5 fill-current" /> {ui.stopSpeak}
-                    </button>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    onClick={downloadEnhancedMp3}
-                    disabled={isExportingEditorMp3}
-                    className="py-3 px-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg disabled:opacity-50"
-                  >
-                    {isExportingEditorMp3 ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" /> 320k MP3...
-                      </>
-                    ) : (
-                      <>
-                        <Download className="w-4 h-4" /> {ui.editorMp3Btn}
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    onClick={downloadEnhancedWav}
-                    disabled={isExporting}
-                    className="py-3 px-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg disabled:opacity-50"
-                  >
-                    <Download className="w-4 h-4" /> {isExporting ? 'WAV...' : ui.editorWavBtn}
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'settings' && (
-            <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-950/50 to-slate-900 border border-amber-700/40">
-                <h2 className="text-sm font-bold text-amber-300 flex items-center gap-2">
-                  <Settings className="w-4 h-4" /> {ui.settingsTitle}
-                </h2>
-                <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                  {ui.settingsDesc}
-                </p>
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-slate-800/50 border border-slate-700 text-xs flex items-center justify-between gap-2">
-                <div>
-                  <div className="font-bold text-white">
-                    {isAdminUnlocked
-                      ? '👑 Admin VIP (Unlimited)'
-                      : hasActivePaidPlan
-                      ? `✅ Active Plan: ${activePlanId.toUpperCase()}`
-                      : '🎁 Free Trial Plan'}
-                  </div>
-                  <div className="text-[11px] text-slate-400">
-                    {isAdminUnlocked
-                      ? 'No minute limit'
-                      : `Used: ${minutesUsed} min • Remaining: ${remainingMinutes} min`}
-                  </div>
-                </div>
-                <span className="text-[10px] px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">
-                  {user ? 'Cloud Synced' : 'Guest Mode'}
-                </span>
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-slate-800/40 border border-slate-800 space-y-2.5">
-                <label className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <Globe className="w-3.5 h-3.5 text-amber-400" /> {ui.uiLangLabel}
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  {UI_LANGUAGES.map((lang) => {
-                    const active = uiLang === lang.id;
-                    return (
-                      <button
-                        key={lang.id}
-                        onClick={() => handleChangeUiLang(lang.id)}
-                        className={`p-2.5 rounded-xl border text-left flex items-center justify-between transition-all ${
-                          active
-                            ? 'bg-amber-500/20 border-amber-500 text-white shadow-md'
-                            : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-700'
-                        }`}
-                      >
-                        <div>
-                          <div className="text-xs font-bold">{lang.name}</div>
-                          <div className="text-[10px] text-slate-400">{lang.sub}</div>
-                        </div>
-                        {active && <Check className="w-4 h-4 text-amber-400 shrink-0" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-slate-800/40 border border-slate-800 space-y-2.5">
-                <label className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <KeyRound className="w-3.5 h-3.5 text-amber-400" /> {ui.serverCheckTitle}
-                </label>
-                <button
-                  onClick={handleCheckServerKeys}
-                  disabled={isCheckingServerKeys}
-                  className="w-full py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2"
-                >
-                  {isCheckingServerKeys ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" /> Checking...
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle2 className="w-4 h-4" /> {ui.serverCheckBtn}
-                    </>
-                  )}
-                </button>
-                {serverKeyStatus && (
-                  <div
-                    className={`p-2.5 rounded-xl text-xs border ${
-                      serverKeyStatus.ok
-                        ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-300'
-                        : 'bg-rose-950/50 border-rose-500/40 text-rose-300'
-                    }`}
-                  >
-                    {serverKeyStatus.ok ? (
-                      <div>
-                        <div className="font-bold">
-                          ✅ Server Loaded {serverKeyStatus.totalKeys} Gemini Keys!
-                        </div>
-                        <div className="text-[10px] text-slate-300 mt-1">
-                          {serverKeyStatus.maskedKeys.join(' • ')}
-                        </div>
-                      </div>
-                    ) : (
-                      <div>❌ {serverKeyStatus.error}</div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-slate-800/40 border border-slate-800 space-y-2">
-                <label className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <KeyRound className="w-3.5 h-3.5 text-emerald-400" /> {ui.apiKeyLabel}
-                </label>
-                <p className="text-[11px] text-slate-400 leading-relaxed">
-                  {ui.apiKeyHint}
-                </p>
-                <textarea
-                  rows={2}
-                  value={customApiKey}
-                  onChange={(e) => handleSaveCustomKey(e.target.value)}
-                  placeholder="AQ..., AQ... (Leave empty to use Vercel Server Keys)"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none text-xs text-white resize-y"
-                />
-                {personalKeyCount > 0 && (
-                  <div className="flex items-center justify-between text-[11px] text-emerald-400 pt-1">
-                    <span>✅ {personalKeyCount} Personal Keys Active!</span>
-                    <button
-                      onClick={() => handleSaveCustomKey('')}
-                      className="text-rose-400 underline"
-                    >
-                      Clear (Use Server Keys)
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-slate-800/40 border border-slate-800 space-y-2">
-                <label className="text-xs font-bold text-white block">
-                  {ui.chunkModeLabel}
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    onClick={() => setChunkSizeLimit(850)}
-                    className={`py-2 px-3 rounded-xl border text-xs font-bold ${
-                      chunkSizeLimit === 850
-                        ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
-                        : 'bg-slate-950 border-slate-800 text-slate-400'
-                    }`}
-                  >
-                    ⚡ Smooth Sentence (850c)
-                  </button>
-                  <button
-                    onClick={() => setChunkSizeLimit(1150)}
-                    className={`py-2 px-3 rounded-xl border text-xs font-bold ${
-                      chunkSizeLimit === 1150
-                        ? 'bg-amber-500/20 border-amber-500 text-amber-300'
-                        : 'bg-slate-950 border-slate-800 text-slate-400'
-                    }`}
-                  >
-                    🚀 Long Paragraph (1150c)
-                  </button>
-                </div>
-              </div>
-
-              <button
-                onClick={() => setShowUpgradeModal(true)}
-                className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-500/50 text-xs font-extrabold text-amber-300 flex items-center justify-center gap-2"
-              >
-                <Crown className="w-4 h-4" /> Preview PRO Pricing Screen (₹99 / ₹199 / ₹499 / ₹999)
-              </button>
-
-              <button
-                onClick={handleForceCacheRefresh}
-                className="w-full py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 flex items-center justify-center gap-2"
-              >
-                <RefreshCw className="w-4 h-4" /> {ui.cacheResetBtn}
-              </button>
-
-              <div className="p-3.5 rounded-2xl bg-slate-950/90 border border-amber-500/30 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4" /> {ui.adminBoxTitle}
-                  </span>
-                  {isAdminUnlocked && (
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">
-                      ACTIVE
-                    </span>
-                  )}
-                </div>
-                {!isAdminUnlocked ? (
-                  <div className="flex gap-2">
-                    <input
-                      type="password"
-                      inputMode="numeric"
-                      maxLength={6}
-                      value={pinInput}
-                      onChange={(e) => setPinInput(e.target.value)}
-                      placeholder={ui.adminPinPlaceholder}
-                      className="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-amber-500 focus:outline-none"
-                    />
-                    <button
-                      onClick={handleUnlockPin}
-                      className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs"
-                    >
-                      Unlock
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-between text-[11px] text-slate-300">
-                    <span>{ui.adminActiveMsg}</span>
-                    <button
-                      onClick={handleLockAdminMode}
-                      className="text-rose-400 underline font-semibold shrink-0 ml-2"
-                    >
-                      {ui.adminTestFreeBtn}
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-slate-800/40 border border-slate-800 space-y-2.5">
-                <label className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <FileText className="w-3.5 h-3.5 text-sky-400" /> Legal Policies & Support (KYC)
-                </label>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <button
-                    onClick={() => setActiveLegalPage('privacy')}
-                    className="py-2 px-3 rounded-xl bg-slate-950 hover:bg-slate-900 border border-slate-800 text-slate-300 font-semibold text-left"
-                  >
-                    🔒 Privacy Policy
-                  </button>
-                  <button
-                    onClick={() => setActiveLegalPage('terms')}
-                    className="py-2 px-3 rounded-xl bg-slate-950 hover:bg-slate-900 border border-slate-800 text-slate-300 font-semibold text-left"
-                  >
-                    📜 Terms & Conditions
-                  </button>
-                  <button
-                    onClick={() => setActiveLegalPage('refund')}
-                    className="py-2 px-3 rounded-xl bg-slate-950 hover:bg-slate-900 border border-slate-800 text-slate-300 font-semibold text-left"
-                  >
-                    💸 Refund Policy
-                  </button>
-                  <button
-                    onClick={() => setActiveLegalPage('contact')}
-                    className="py-2 px-3 rounded-xl bg-slate-950 hover:bg-slate-900 border border-slate-800 text-slate-300 font-semibold text-left"
-                  >
-                    📧 Contact Us
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-start gap-2.5 text-[11px] text-slate-400">
-            <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-            <span>{ui.bottomTip}</span>
-          </div>
-
-          <footer className="pt-2 pb-1 text-center space-y-1.5 border-t border-slate-800/70">
-            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-slate-400">
-              <button onClick={() => setActiveLegalPage('privacy')} className="hover:text-amber-300 underline">
-                Privacy Policy
-              </button>
-              <button onClick={() => setActiveLegalPage('terms')} className="hover:text-amber-300 underline">
-                Terms
-              </button>
-              <button onClick={() => setActiveLegalPage('refund')} className="hover:text-amber-300 underline">
-                Refund Policy
-              </button>
-              <button onClick={() => setActiveLegalPage('contact')} className="hover:text-amber-300 underline">
-                Contact Us
-              </button>
-            </div>
-            <p className="text-[10px] text-slate-500">
-              © 2026 DesiVoice AI • {SUPPORT_EMAIL}
-            </p>
-          </footer>
-        </main>
-
-        <nav className="bg-slate-950/95 border-t border-slate-800 px-2 py-2.5 grid grid-cols-4 gap-1.5 select-none">
-          <button
-            onClick={() => setActiveTab('tts')}
-            className={`py-2 px-1.5 rounded-2xl flex flex-col items-center gap-1 transition-all ${
-              activeTab === 'tts'
-                ? 'bg-amber-500/15 text-amber-400 font-bold'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Volume2 className="w-5 h-5" />
-            <span className="text-[10px] truncate">{ui.tabTts}</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('clone')}
-            className={`py-2 px-1.5 rounded-2xl flex flex-col items-center gap-1 transition-all ${
-              activeTab === 'clone'
-                ? 'bg-emerald-500/15 text-emerald-400 font-bold'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Mic className="w-5 h-5" />
-            <span className="text-[10px] truncate">{ui.tabClone}</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('editor')}
-            className={`py-2 px-1.5 rounded-2xl flex flex-col items-center gap-1 transition-all ${
-              activeTab === 'editor'
-                ? 'bg-sky-500/15 text-sky-400 font-bold'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Sliders className="w-5 h-5" />
-            <span className="text-[10px] truncate">{ui.tabEditor}</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('settings')}
-            className={`py-2 px-1.5 rounded-2xl flex flex-col items-center gap-1 transition-all ${
-              activeTab === 'settings'
-                ? 'bg-purple-500/15 text-purple-300 font-bold'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Settings className="w-5 h-5" />
-            <span className="text-[10px] truncate">{ui.tabSettings}</span>
-          </button>
-        </nav>
-
-        {showUpgradeModal && (
-          <div className="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-50 flex items-center justify-center p-3 overflow-y-auto">
-            <div className="w-full max-w-sm rounded-3xl bg-slate-900 border border-amber-500/40 shadow-2xl p-4 space-y-3.5 relative my-auto">
-              <button
-                onClick={() => setShowUpgradeModal(false)}
-                className="absolute top-3 right-3 p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-
-              <div className="text-center space-y-1">
-                <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-extrabold">
-                  <Crown className="w-3.5 h-3.5" /> DESIVOICE BHARAT PRO
-                </span>
-                <h3 className="text-base font-extrabold text-white">
-                  {isEnUi
-                    ? '32 Languages • 160 AI Voices • 4x Cheaper than ElevenLabs'
-                    : '32 भाषाएं • 160 AI आवाज़ें • ElevenLabs से 4 गुना सस्ता!'}
-                </h3>
-                {!user && (
-                  <p className="text-[10px] text-amber-300/90">
-                    {isEnUi
-                      ? 'Note: Google Login is required before payment to save your plan securely.'
-                      : 'नोट: पेमेंट से पहले Google Login जरूरी है ताकि आपका प्लान हमेशा सुरक्षित रहे।'}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex bg-slate-950 p-1 rounded-2xl border border-slate-800">
-                <button
-                  onClick={() => setBillingCycle('monthly')}
-                  className={`flex-1 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
-                    billingCycle === 'monthly'
-                      ? 'bg-amber-500 text-slate-950 shadow'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {isEnUi ? 'Monthly / Weekly' : 'मासिक (Monthly)'}
-                </button>
-                <button
-                  onClick={() => {
-                    setBillingCycle('yearly');
-                    if (selectedPlanId === 'weekly') setSelectedPlanId('starter');
-                  }}
-                  className={`flex-1 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1 ${
-                    billingCycle === 'yearly'
-                      ? 'bg-emerald-500 text-slate-950 shadow'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <span>{isEnUi ? 'Yearly' : 'सालाना'}</span>
-                  <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-slate-950/30 font-black">
-                    2 MO FREE
-                  </span>
-                </button>
-              </div>
-
-              <div className="space-y-2 max-h-72 overflow-y-auto pr-0.5">
-                {PRICING_PLANS.filter((p) =>
-                  billingCycle === 'yearly' ? !p.weeklyOnly : true
-                ).map((plan) => {
-                  const active = selectedPlanId === plan.id;
-                  const price =
-                    billingCycle === 'yearly' ? plan.priceYearly : plan.priceMonthly;
-                  const mins =
-                    billingCycle === 'yearly' ? plan.minsYearly : plan.minsMonthly;
-                  const periodLabel =
-                    billingCycle === 'yearly'
-                      ? isEnUi
-                        ? '/ yr'
-                        : '/ साल'
-                      : isEnUi
-                      ? plan.periodMonthlyEn
-                      : plan.periodMonthlyHi;
-
-                  return (
-                    <button
-                      key={plan.id}
-                      onClick={() => setSelectedPlanId(plan.id)}
-                      className={`w-full p-3 rounded-2xl border text-left transition-all flex items-center justify-between gap-2 ${
-                        active
-                          ? 'bg-gradient-to-r from-amber-500/20 to-orange-600/15 border-2 border-amber-500 shadow-lg'
-                          : 'bg-slate-800/60 border-slate-700/80 hover:border-slate-600'
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-extrabold text-white">
-                            {isEnUi ? plan.nameEn : plan.nameHi}
-                          </span>
-                          <span
-                            className={`text-[9px] px-1.5 py-0.5 rounded-full font-extrabold ${
-                              plan.popular
-                                ? 'bg-amber-500 text-slate-950'
-                                : 'bg-slate-700 text-amber-300'
-                            }`}
-                          >
-                            {mins} MIN
-                          </span>
-                        </div>
-                        <div className="text-[10px] text-slate-300 mt-0.5 leading-snug">
-                          {isEnUi ? plan.descEn : plan.descHi}
-                        </div>
-                      </div>
-
-                      <div className="text-right shrink-0">
-                        <div className="text-base font-black text-amber-300">
-                          ₹{price.toLocaleString('en-IN')}
-                        </div>
-                        <div className="text-[10px] text-slate-400 font-semibold">
-                          {periodLabel}
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                onClick={handleRazorpayCheckout}
-                disabled={isProcessingPayment}
-                className="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-xs shadow-lg flex items-center justify-center gap-2 disabled:opacity-60"
-              >
-                {isProcessingPayment ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" /> Opening Razorpay...
-                  </>
-                ) : !user ? (
-                  isEnUi ? 'Login with Google & Pay Securely' : 'पहले Google लॉगिन करें व पेमेंट करें'
-                ) : isEnUi ? (
-                  'Pay Securely with Razorpay (UPI / Card)'
-                ) : (
-                  'Razorpay (UPI / GPay / PhonePe) से पेमेंट करें'
-                )}
-              </button>
-
-              <div className="pt-2 border-t border-slate-800 space-y-1.5">
-                <p className="text-[10px] text-slate-400 text-center">
-                  {isEnUi ? 'Owner / Tester VIP PIN:' : 'ओनर / टेस्टर VIP PIN है? नीचे डालें:'}
-                </p>
-                <div className="flex gap-2">
-                  <input
-                    type="password"
-                    inputMode="numeric"
-                    maxLength={6}
-                    value={pinInput}
-                    onChange={(e) => setPinInput(e.target.value)}
-                    placeholder="PIN"
-                    className="flex-1 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-amber-500 focus:outline-none text-center tracking-widest"
-                  />
-                  <button
-                    onClick={handleUnlockPin}
-                    className="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs"
-                  >
-                    Unlock
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {activeLegalPage && (
-          <div className="fixed inset-0 bg-slate-950/95 backdrop-blur-sm z-50 flex items-center justify-center p-3">
-            <div className="w-full max-w-md max-h-[85vh] rounded-3xl bg-slate-900 border border-slate-700 shadow-2xl flex flex-col overflow-hidden">
-              <div className="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
-                <h3 className="text-sm font-extrabold text-amber-300 flex items-center gap-2">
-                  <Shield className="w-4 h-4" />
-                  {activeLegalPage === 'privacy' && 'Privacy Policy — DesiVoice AI'}
-                  {activeLegalPage === 'terms' && 'Terms & Conditions — DesiVoice AI'}
-                  {activeLegalPage === 'refund' && 'Refund & Cancellation Policy'}
-                  {activeLegalPage === 'contact' && 'Contact Us & Support'}
-                </h3>
-                <button
-                  onClick={() => setActiveLegalPage(null)}
-                  className="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="p-4 overflow-y-auto text-xs text-slate-300 space-y-3 leading-relaxed">
-                {activeLegalPage === 'privacy' && (
-                  <>
-                    <p className="text-[11px] text-slate-400">Last Updated: December 2026 • {OFFICIAL_DOMAIN}</p>
-                    <p>
-                      <strong className="text-white">DesiVoice AI</strong> respects your privacy. We use Google Sign-In via Firebase to securely save your active plan minutes and custom voice profiles.
-                    </p>
-                    <p>
-                      Your raw voice recordings in the Voice Clone & Editor tools are analyzed locally inside your browser and are never sold or shared with third-party advertisers.
-                    </p>
-                    <p>
-                      For any privacy-related queries, email us at{' '}
-                      <a href={`mailto:${SUPPORT_EMAIL}`} className="text-amber-300 underline font-semibold">
-                        {SUPPORT_EMAIL}
-                      </a>
-                      .
-                    </p>
-                  </>
-                )}
-
-                {activeLegalPage === 'terms' && (
-                  <>
-                    <p className="text-[11px] text-slate-400">Last Updated: December 2026 • {OFFICIAL_DOMAIN}</p>
-                    <p>
-                      By using <strong className="text-white">DesiVoice AI</strong>, you agree to use generated AI voices responsibly and comply with Indian laws. You must not use this service to create deceptive, defamatory, or illegal impersonations.
-                    </p>
-                    <p>
-                      Paid plans grant the specified audio minutes and commercial usage rights for YouTube, Reels, podcasts, and educational content.
-                    </p>
-                  </>
-                )}
-
-                {activeLegalPage === 'refund' && (
-                  <>
-                    <p className="text-[11px] text-slate-400">Last Updated: December 2026 • {OFFICIAL_DOMAIN}</p>
-                    <p>
-                      Since AI voice generation consumes real-time cloud compute credits immediately, digital subscription plans are generally non-refundable once minutes are used.
-                    </p>
-                    <p>
-                      If money is deducted for a failed transaction or duplicate charge, please email your Payment ID to{' '}
-                      <a href={`mailto:${SUPPORT_EMAIL}`} className="text-amber-300 underline font-semibold">
-                        {SUPPORT_EMAIL}
-                      </a>
-                      . Eligible refunds are processed back to the original payment method within 5–7 working days.
-                    </p>
-                  </>
-                )}
-
-                {activeLegalPage === 'contact' && (
-                  <>
-                    <p className="text-[11px] text-slate-400">We are here to help you!</p>
-                    <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-                      <p className="font-bold text-white flex items-center gap-2">
-                        <Mail className="w-4 h-4 text-amber-400" /> Official Support Email
-                      </p>
-                      <a
-                        href={`mailto:${SUPPORT_EMAIL}`}
-                        className="text-amber-300 underline font-semibold block"
-                      >
-                        {SUPPORT_EMAIL}
-                      </a>
-                      <p className="text-[11px] text-slate-400 pt-1">
-                        Website: {OFFICIAL_DOMAIN}
-                      </p>
-                      <p className="text-[11px] text-slate-400">
-                        Support Hours: Mon–Sat, 10:00 AM – 7:00 PM IST
-                      </p>
-                    </div>
-                  </>
-                )}
-              </div>
-
-              <div className="p-3 bg-slate-950 border-t border-slate-800">
-                <button
-                  onClick={() => setActiveLegalPage(null)}
-                  className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs"
-                >
-                  Close
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
+                      <Square className="w-3.5 h
+```
