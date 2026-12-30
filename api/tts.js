@@ -27,7 +27,7 @@ export default async function handler(req, res) {
     });
   }
 
-  const { action, promptText, voiceName = 'Charon', chunkIndex = 0 } = req.body || {};
+  const { action, promptText, voiceName = 'Charon', chunkIndex, referenceAudioBase64 = null } = req.body || {};
 
   // Settings टैब से 1-क्लिक में चेक करने के लिए कि सर्वर पर कितनी Keys लोड हुई हैं
   if (action === 'checkKeys') {
@@ -68,12 +68,22 @@ export default async function handler(req, res) {
 
     try {
       triedCount++;
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: safeText }] }],
+              const parts = [{ text: safeText }];
+        if (referenceAudioBase64 && typeof referenceAudioBase64 === 'string') {
+          parts.unshift({
+            inlineData: {
+              mimeType: 'audio/wav',
+              data: referenceAudioBase64
+            }
+          });
+        }
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [{ parts }],
+
           generationConfig: {
             responseModalities: ['AUDIO'],
             speechConfig: {
