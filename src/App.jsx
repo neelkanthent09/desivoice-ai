@@ -1412,7 +1412,7 @@ export default function App() {
   const [customApiKey, setCustomApiKey] = useState(() => {
     try { return localStorage.getItem('desivoice_custom_key') || ''; } catch { return ''; }
   });
-  const [chunkSizeLimit, setChunkSizeLimit] = useState(850);
+  const [chunkSizeLimit, setChunkSizeLimit] = useState(2500);
   const [mp3Bitrate, setMp3Bitrate] = useState(320);
 
   const ui = UI_TEXT[uiLang] || UI_TEXT.hi;
